@@ -21,10 +21,8 @@ export class Header implements OnInit {
 
   shrinkSideNav = output<boolean>();
 
-  // p-menubar (top nav) is unaffected — still PrimeNG, still using MenuItem[]
   menuItems: MenuItem[] = [];
 
-  // Custom account dropdown state — replaces p-menu for this one piece
   accountMenuOpen = signal(false);
 
   shrinkSideBar = false;
@@ -61,7 +59,6 @@ export class Header implements OnInit {
     this.logout();
   }
 
-  // Click-outside-to-close: manual, since there's no PrimeNG overlay handling this for us anymore.
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
     if (this.accountMenuOpen() && !this.elementRef.nativeElement.contains(event.target)) {

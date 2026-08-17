@@ -1,7 +1,13 @@
 import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { AppCommonModule } from '../../../shared/common.module';
 import { CommonService } from '../../../shared/services/common.service';
-import { AbstractControl, FormBuilder, FormGroup, Validators, ValidationErrors } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormGroup,
+  Validators,
+  ValidationErrors,
+} from '@angular/forms';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { Subscription } from 'rxjs';
 import { CustomerService } from '../../customers/customers.service';
@@ -10,7 +16,7 @@ import { CustomerService } from '../../customers/customers.service';
   selector: 'app-add-realm',
   imports: [AppCommonModule],
   templateUrl: './add-realm.html',
-  styleUrl: './add-realm.scss'
+  styleUrl: './add-realm.scss',
 })
 export class AddRealm implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
@@ -40,18 +46,21 @@ export class AddRealm implements OnInit, OnDestroy {
   }
 
   constructor() {
-    this.form = this.fb.group({
-      realmName: ['', [Validators.required]],
-      startDate: ['', [Validators.required]],
-      endDate: ['', [Validators.required]],
-      product: ['', [Validators.required]],
-      allowDatasource: ['NO', [Validators.required]],
-      customerID: [localStorage.getItem('CustomerID') || '', [Validators.required]],
-      _id: [''],
-      mode: ['']
-    }, {
-      validators: this.dateRangeValidator
-    });
+    this.form = this.fb.group(
+      {
+        realmName: ['', [Validators.required]],
+        startDate: ['', [Validators.required]],
+        endDate: ['', [Validators.required]],
+        product: ['', [Validators.required]],
+        allowDatasource: ['NO', [Validators.required]],
+        customerID: [localStorage.getItem('CustomerID') || '', [Validators.required]],
+        _id: [''],
+        mode: [''],
+      },
+      {
+        validators: this.dateRangeValidator,
+      },
+    );
   }
 
   ngOnInit(): void {
@@ -103,7 +112,7 @@ export class AddRealm implements OnInit, OnDestroy {
   }
 
   markFormGroupTouched(formGroup: FormGroup) {
-    Object.values(formGroup.controls).forEach(control => {
+    Object.values(formGroup.controls).forEach((control) => {
       control.markAsTouched();
       if (control instanceof FormGroup) {
         this.markFormGroupTouched(control);
@@ -120,7 +129,7 @@ export class AddRealm implements OnInit, OnDestroy {
       product: data.product,
       allowDatasource: data.allow_datasource,
       mode: data.mode,
-      _id: data._id
+      _id: data._id,
     });
   }
 
@@ -138,7 +147,7 @@ export class AddRealm implements OnInit, OnDestroy {
             if (this.mode !== 'Add') {
               setTimeout(() => {
                 this.form.patchValue({
-                  product: this.dataPassed.product._id
+                  product: this.dataPassed.product._id,
                 });
               }, 100);
             }
@@ -147,13 +156,16 @@ export class AddRealm implements OnInit, OnDestroy {
           }
         },
         error: (err) => {
-          this.commonService.showError('Products', err.error?.message ?? 'Something went wrong, Please try again!');
-        }
-      })
+          this.commonService.showError(
+            'Products',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
+        },
+      }),
     );
   }
 
   ngOnDestroy() {
-    this.subscriptions.forEach(sub => sub.unsubscribe());
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
 }

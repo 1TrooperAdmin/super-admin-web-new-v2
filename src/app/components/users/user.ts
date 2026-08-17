@@ -38,7 +38,7 @@ export class User implements OnInit, OnDestroy {
 
   form: FormGroup;
   customers: any[] = [];
-  products: any[] = []; // Stores array of product objects
+  products: any[] = [];
 
   ref: DynamicDialogRef | null = null;
   private subscriptions: Subscription[] = [];
@@ -90,8 +90,6 @@ export class User implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    // Note: Removed initial updateUserStatus() call that failed due to missing params.
-
     this.subscriptions.push(
       this.route.params.subscribe((params) => {
         this.isViewMode = params['id'] === 'view';
@@ -138,23 +136,20 @@ export class User implements OnInit, OnDestroy {
       }),
     );
 
-    // Initial list fetch
     this.getList();
   }
 
-  // Helper method to display Product Name from Product ID
-getProductName(productId: string): string {
-  if (!productId || !this.products.length) return '-';
-  const prod = this.products.find((p) => p._id === productId);
-  return prod ? prod.name : '-';
-}
+  getProductName(productId: string): string {
+    if (!productId || !this.products.length) return '-';
+    const prod = this.products.find((p) => p._id === productId);
+    return prod ? prod.name : '-';
+  }
 
   getAllProducts() {
     this.subscriptions.push(
       this.productService.getAll(null).subscribe({
         next: (resData) => {
           if (resData.status) {
-            // Keep full product objects for multi-select dropdown and name resolution
             this.products = resData.data.products;
           } else {
             this.commonService.showError('Products', resData.message);
@@ -242,7 +237,6 @@ getProductName(productId: string): string {
       this.userService.getList(reqData).subscribe({
         next: (resData) => {
           if (resData.status) {
-            // Updated using signal setter
             this.totalRecords.set(resData.data.total);
             this.data.set(resData.data.users);
           } else {
@@ -492,12 +486,12 @@ getProductName(productId: string): string {
   resetSearch() {
     this.form.reset();
   }
-pageChange(ev: any) {
-  this.limit = ev.rows;
-  this.offset = ev.first;
-  this.first.set(ev.first);   
-  this.getList();
-}
+  pageChange(ev: any) {
+    this.limit = ev.rows;
+    this.offset = ev.first;
+    this.first.set(ev.first);
+    this.getList();
+  }
   goToNext() {
     this.submitEvent.emit('complete');
   }
@@ -513,38 +507,38 @@ pageChange(ev: any) {
     this.subscriptions.forEach((sub) => sub?.unsubscribe());
   }
 
-get productsControl() {
-  return this.form.get('products'); // adjust 'form' / 'products' if this component uses different names
-}
-
-allProductsSelected(): boolean {
-  const selected = this.productsControl?.value ?? [];
-  return this.products.length > 0 && selected.length === this.products.length;
-}
-
-someProductsSelected(): boolean {
-  const selected = this.productsControl?.value ?? [];
-  return selected.length > 0 && !this.allProductsSelected();
-}
-
-isProductSelected(product: any): boolean {
-  const selected = this.productsControl?.value ?? [];
-  return selected.includes(product._id);
-}
-
-onToggleAllProducts(checked: boolean) {
-  this.productsControl?.setValue(checked ? this.products.map(p => p._id) : []);
-}
-
-selectedProductsLabel(): string {
-  const selected = this.productsControl?.value ?? [];
-  if (selected.length === 0) return '';
-  if (selected.length > 3) {
-    return `${selected.length} items selected`;
+  get productsControl() {
+    return this.form.get('products');
   }
-  return selected
-    .map((id: string) => this.products.find(p => p._id === id)?.name)
-    .filter(Boolean)
-    .join(', ');
-}
+
+  allProductsSelected(): boolean {
+    const selected = this.productsControl?.value ?? [];
+    return this.products.length > 0 && selected.length === this.products.length;
+  }
+
+  someProductsSelected(): boolean {
+    const selected = this.productsControl?.value ?? [];
+    return selected.length > 0 && !this.allProductsSelected();
+  }
+
+  isProductSelected(product: any): boolean {
+    const selected = this.productsControl?.value ?? [];
+    return selected.includes(product._id);
+  }
+
+  onToggleAllProducts(checked: boolean) {
+    this.productsControl?.setValue(checked ? this.products.map((p) => p._id) : []);
+  }
+
+  selectedProductsLabel(): string {
+    const selected = this.productsControl?.value ?? [];
+    if (selected.length === 0) return '';
+    if (selected.length > 3) {
+      return `${selected.length} items selected`;
+    }
+    return selected
+      .map((id: string) => this.products.find((p) => p._id === id)?.name)
+      .filter(Boolean)
+      .join(', ');
+  }
 }

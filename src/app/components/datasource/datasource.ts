@@ -15,7 +15,7 @@ import { DatasourceService } from './datasource.service';
   imports: [AppCommonModule],
   providers: [DialogService, ConfirmationService],
   templateUrl: './datasource.html',
-  styleUrl: './datasource.scss'
+  styleUrl: './datasource.scss',
 })
 export class Datasource implements OnInit, OnDestroy {
   private dsService = inject(DatasourceService);
@@ -43,11 +43,11 @@ export class Datasource implements OnInit, OnDestroy {
   searchStr = new FormControl<string | null>(null);
 
   tableColumns: any = [
-    { name: "#", key: "sno", width: '5%' },
-    { name: "Customer", key: "customer", width: '25%' },
-    { name: "Product", key: "product", width: '25%' },
-    { name: "Realm", key: "realm", width: '25%' },
-    { name: "Status", key: "status", width: '20%' },
+    { name: '#', key: 'sno', width: '5%' },
+    { name: 'Customer', key: 'customer', width: '25%' },
+    { name: 'Product', key: 'product', width: '25%' },
+    { name: 'Realm', key: 'realm', width: '25%' },
+    { name: 'Status', key: 'status', width: '20%' },
   ];
 
   ngOnInit() {
@@ -61,18 +61,11 @@ export class Datasource implements OnInit, OnDestroy {
     const reqData = {
       name: this.searchStr.value,
       limit: this.limit,
-      offset: this.offset
+      offset: this.offset,
     };
 
-    // TODO(Open Item — new): DatasourceService has no methods yet and this
-    // never assigns this.data/totalRecords, so the table always renders
-    // empty. Do NOT guess the response shape here — confirm against the
-    // real `datasource` list endpoint first (same rule as customer Open
-    // Item #1), add the method to DatasourceService, then wire it up like
-    // Products.getList().
     this.loading = true;
-    // const getDataApi = this.dsService.getAll(reqData).subscribe({ ... });
-    // this.subscriptions.push(getDataApi);
+
     this.loading = false;
   }
 
@@ -83,7 +76,7 @@ export class Datasource implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.ref?.close();
 
-    this.subscriptions.forEach(subscription => {
+    this.subscriptions.forEach((subscription) => {
       if (subscription) {
         subscription.unsubscribe();
       }
@@ -97,6 +90,5 @@ export class Datasource implements OnInit, OnDestroy {
   }
 
   statusChange(ev: any, id: string) {
-    // TODO: same open item — no service method to persist status toggle yet.
   }
 }

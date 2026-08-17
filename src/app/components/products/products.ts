@@ -27,11 +27,11 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
     ButtonModule,
     InputTextModule,
     TooltipModule,
-    ConfirmDialogModule
+    ConfirmDialogModule,
   ],
   providers: [DialogService, ConfirmationService],
   templateUrl: './products.html',
-  styleUrl: './products.scss'
+  styleUrl: './products.scss',
 })
 export class Products implements OnInit, OnDestroy {
   private productService = inject(ProductService);
@@ -46,27 +46,25 @@ export class Products implements OnInit, OnDestroy {
 
   rowPerPage = [10, 20, 50];
 
-    data = signal<any[]>([]);
+  data = signal<any[]>([]);
   loading = signal(false);
   totCount = signal(0);
 
   searchStr = new FormControl('');
 
   tableColumns: any[] = [
-    { name: "#", key: "sno", width: '5%' },
-    { name: "Name", key: "name", width: '20%' },
-    { name: "Description", key: "desc", width: '55%' },
-    { name: "Action", key: "action", width: '20%' },
+    { name: '#', key: 'sno', width: '5%' },
+    { name: 'Name', key: 'name', width: '20%' },
+    { name: 'Description', key: 'desc', width: '55%' },
+    { name: 'Action', key: 'action', width: '20%' },
   ];
 
   ngOnInit() {
     this.getList();
 
-    const searchSub = this.searchStr.valueChanges
-      .pipe(debounceTime(300))
-      .subscribe(() => {
-        this.getList();
-      });
+    const searchSub = this.searchStr.valueChanges.pipe(debounceTime(300)).subscribe(() => {
+      this.getList();
+    });
 
     this.subscriptions.push(searchSub);
   }
@@ -77,13 +75,13 @@ export class Products implements OnInit, OnDestroy {
       message: 'Do you want to delete this record?',
       header: 'Delete Confirmation',
       icon: 'pi pi-info-circle',
-      acceptButtonStyleClass: "p-button-danger p-button-text",
-      rejectButtonStyleClass: "p-button-text p-button-text",
-      acceptIcon: "none",
-      rejectIcon: "none",
+      acceptButtonStyleClass: 'p-button-danger p-button-text',
+      rejectButtonStyleClass: 'p-button-text p-button-text',
+      acceptIcon: 'none',
+      rejectIcon: 'none',
       accept: () => {
         this.delete(_id);
-      }
+      },
     });
   }
 
@@ -108,7 +106,7 @@ export class Products implements OnInit, OnDestroy {
       modal: true,
       closable: true,
       maximizable: false,
-      data: dataForModal
+      data: dataForModal,
     });
 
     this.ref?.onClose.subscribe((data: any) => {
@@ -127,13 +125,13 @@ export class Products implements OnInit, OnDestroy {
       api: {
         ds_upload_url: data.dataSourceURL,
         base_url: data.baseURL,
-        s3_url: data.amazonS3URL
+        s3_url: data.amazonS3URL,
       },
       web: {
-        base_url: data.webURL
+        base_url: data.webURL,
       },
       superUserId: this.storageService.getUser()?._id,
-      code: data.productName.toUpperCase()
+      code: data.productName.toUpperCase(),
     };
 
     this.loader.show();
@@ -146,7 +144,10 @@ export class Products implements OnInit, OnDestroy {
         }
       },
       error: (err) => {
-        this.commonService.showError('Products', err.error?.message || 'Something went wrong, Please try again!');
+        this.commonService.showError(
+          'Products',
+          err.error?.message || 'Something went wrong, Please try again!',
+        );
       },
       complete: () => {
         this.loader.hide();
@@ -163,19 +164,19 @@ export class Products implements OnInit, OnDestroy {
       api: {
         ds_upload_url: data.dataSourceURL,
         base_url: data.baseURL,
-        s3_url: data.amazonS3URL
+        s3_url: data.amazonS3URL,
       },
       web: {
-        base_url: data.webURL
+        base_url: data.webURL,
       },
       superUserId: this.storageService.getUser()?._id,
       _id: data._id,
-      code: data.productName.toUpperCase()
+      code: data.productName.toUpperCase(),
     };
 
     this.loader.show();
     const updateApi = this.productService.update(reqData).subscribe({
-      next: resData => {
+      next: (resData) => {
         if (resData.status) {
           this.commonService.showSuccess('Products', resData.message);
           this.getList();
@@ -183,8 +184,11 @@ export class Products implements OnInit, OnDestroy {
           this.commonService.showError('Products', resData.message);
         }
       },
-      error: err => {
-        this.commonService.showError('Products', err.error?.message || 'Something went wrong, Please try again!');
+      error: (err) => {
+        this.commonService.showError(
+          'Products',
+          err.error?.message || 'Something went wrong, Please try again!',
+        );
       },
       complete: () => {
         this.loader.hide();
@@ -197,7 +201,7 @@ export class Products implements OnInit, OnDestroy {
   delete(id: string) {
     this.loader.show();
     const deleteApi = this.productService.delete({ _id: id }).subscribe({
-      next: resData => {
+      next: (resData) => {
         if (resData.status) {
           this.commonService.showSuccess('Products', 'Deleted successfully');
           this.getList();
@@ -205,8 +209,11 @@ export class Products implements OnInit, OnDestroy {
           this.commonService.showError('Products', resData.message);
         }
       },
-      error: err => {
-        this.commonService.showError('Products', err.error?.message || 'Something went wrong, Please try again!');
+      error: (err) => {
+        this.commonService.showError(
+          'Products',
+          err.error?.message || 'Something went wrong, Please try again!',
+        );
       },
       complete: () => {
         this.loader.hide();
@@ -216,10 +223,10 @@ export class Products implements OnInit, OnDestroy {
     this.subscriptions.push(deleteApi);
   }
 
-    getList() {
+  getList() {
     const reqData: any = {
       limit: 1000,
-      offset: 0
+      offset: 0,
     };
 
     if (this.searchStr.value) {
@@ -227,12 +234,11 @@ export class Products implements OnInit, OnDestroy {
     }
 
     this.loading.set(true);
-    const getDataApi = this.productService.getAll(reqData)
-      .pipe(
-        finalize(() => this.loading.set(false))
-      )
+    const getDataApi = this.productService
+      .getAll(reqData)
+      .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData?.status) {
             this.data.set(resData.data?.products || []);
             this.totCount.set(resData.data?.total || this.data().length);
@@ -242,19 +248,18 @@ export class Products implements OnInit, OnDestroy {
             this.commonService.showError('Products', resData?.message);
           }
         },
-        error: err => {
+        error: (err) => {
           this.data.set([]);
           this.totCount.set(0);
           this.commonService.showError(
             'Products',
-            err.error?.message || 'Something went wrong, Please try again!'
+            err.error?.message || 'Something went wrong, Please try again!',
           );
-        }
+        },
       });
 
     this.subscriptions.push(getDataApi);
   }
-
 
   resetSearch() {
     this.searchStr.setValue('');
@@ -262,6 +267,6 @@ export class Products implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.ref?.close();
-    this.subscriptions.forEach(sub => sub?.unsubscribe());
+    this.subscriptions.forEach((sub) => sub?.unsubscribe());
   }
 }

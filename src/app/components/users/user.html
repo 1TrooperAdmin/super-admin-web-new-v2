@@ -20,34 +20,35 @@
                     <div class="input-group mr-3">
                         <button pButton type="button" icon="pi pi-filter" (click)="openFilterDialog()">Filter</button>
                     </div>
-  <div class="input-group mr-3">
-    <p-select [options]="filteredTableColumns" [(ngModel)]="selectedColumns"
-        [ngModelOptions]="{standalone: true}" [multiple]="true" optionLabel="name" appendTo="body"
-        placeholder="Select a column" (onChange)="onColumnSelectionChange($event)"
-        styleClass="column-select-trigger">
+                    <div class="input-group mr-3">
+                        <p-select [options]="filteredTableColumns" [(ngModel)]="selectedColumns"
+                            [ngModelOptions]="{standalone: true}" [multiple]="true" optionLabel="name" appendTo="body"
+                            placeholder="Select a column" (onChange)="onColumnSelectionChange($event)"
+                            styleClass="column-select-trigger">
 
-        <ng-template #header>
-            <div class="p-3 flex align-items-center gap-2">
-                <p-checkbox inputId="selectAllColumns" [ngModel]="allColumnsSelectedGetter" [binary]="true"
-                    [ngModelOptions]="{standalone: true}" [indeterminate]="someColumnsSelectedGetter"
-                    (ngModelChange)="onToggleAllColumns($event)" />
-                <label for="selectAllColumns" class="cursor-pointer select-none">Select All</label>
-            </div>
-        </ng-template>
+                            <ng-template #header>
+                                <div class="p-3 flex align-items-center gap-2">
+                                    <p-checkbox inputId="selectAllColumns" [ngModel]="allColumnsSelectedGetter"
+                                        [binary]="true" [ngModelOptions]="{standalone: true}"
+                                        [indeterminate]="someColumnsSelectedGetter"
+                                        (ngModelChange)="onToggleAllColumns($event)" />
+                                    <label for="selectAllColumns" class="cursor-pointer select-none">Select All</label>
+                                </div>
+                            </ng-template>
 
-        <ng-template let-col #item>
-            <div class="flex items-center gap-2">
-                <p-checkbox [ngModel]="isColumnSelected(col)" [binary]="true" [tabindex]="-1"
-                    [readonly]="true" [ngModelOptions]="{standalone: true}" />
-                <span>{{ col.name }}</span>
-            </div>
-        </ng-template>
+                            <ng-template let-col #item>
+                                <div class="flex items-center gap-2">
+                                    <p-checkbox [ngModel]="isColumnSelected(col)" [binary]="true" [tabindex]="-1"
+                                        [readonly]="true" [ngModelOptions]="{standalone: true}" />
+                                    <span>{{ col.name }}</span>
+                                </div>
+                            </ng-template>
 
-        <ng-template #selectedItem>
-            <span>{{ getSelectedColumnsLabel() }}</span>
-        </ng-template>
-    </p-select>
-</div>
+                            <ng-template #selectedItem>
+                                <span>{{ getSelectedColumnsLabel() }}</span>
+                            </ng-template>
+                        </p-select>
+                    </div>
                     <button pButton type="button" (click)="resetSearch()" severity="secondary"
                         class="p-button-sm">Reset</button>
                 </div>
@@ -92,9 +93,9 @@
                                 <div [pTooltip]="row[col.key]" tooltipPosition="bottom">{{ row[col.key] }}</div>
                                 }
                                 @if (col.key === 'sno') {
-                               <div class="text-center" [pTooltip]="first() + rowIndex + 1" tooltipPosition="bottom">
-    {{ first() + rowIndex + 1 }}
-</div>
+                                <div class="text-center" [pTooltip]="first() + rowIndex + 1" tooltipPosition="bottom">
+                                    {{ first() + rowIndex + 1 }}
+                                </div>
                                 }
                                 @if (col.key === 'start_date' || col.key === 'end_date') {
                                 <div>{{ row[col.key] | date:"dd-MM-yyyy" }}</div>
@@ -189,28 +190,31 @@
                                     </p-select>
                                     }
                                     @if (col.key === 'products') {
-                                <p-select [options]="products" formControlName="products" optionLabel="name"
-    optionValue="_id" placeholder="Products" [showClear]="true" [filter]="true"
-    filterBy="name" appendTo="body" [multiple]="true">
-    <ng-template #header>
-        <div class="p-3">
-            <p-checkbox inputId="selectAllColumns" [ngModel]="allProductsSelected()" [ngModelOptions]="{ standalone: true }"
-                        [binary]="true" [indeterminate]="someProductsSelected()"
-                        (ngModelChange)="onToggleAllProducts($event)" label="Select All" />
-                        <label for="selectAllColumns" class="cursor-pointer select-none">Select All</label>
-        </div>
-    </ng-template>
-    <ng-template let-product #item>
-        <div class="flex items-center gap-2">
-            <p-checkbox [ngModel]="isProductSelected(product)" [ngModelOptions]="{ standalone: true }"
-                        [binary]="true" [tabindex]="-1" [readonly]="true" />
-            <span>{{ product.name }}</span>
-        </div>
-    </ng-template>
-    <ng-template #selectedItem>
-        <span>{{ selectedProductsLabel() }}</span>
-    </ng-template>
-</p-select>
+                                    <p-select [options]="products" formControlName="products" optionLabel="name"
+                                        optionValue="_id" placeholder="Products" [showClear]="true" [filter]="true"
+                                        filterBy="name" appendTo="body" [multiple]="true">
+                                        <ng-template #header>
+                                            <div class="p-3">
+                                                <p-checkbox inputId="selectAllColumns" [ngModel]="allProductsSelected()"
+                                                    [ngModelOptions]="{ standalone: true }" [binary]="true"
+                                                    [indeterminate]="someProductsSelected()"
+                                                    (ngModelChange)="onToggleAllProducts($event)" label="Select All" />
+                                                <label for="selectAllColumns" class="cursor-pointer select-none">Select
+                                                    All</label>
+                                            </div>
+                                        </ng-template>
+                                        <ng-template let-product #item>
+                                            <div class="flex items-center gap-2">
+                                                <p-checkbox [ngModel]="isProductSelected(product)"
+                                                    [ngModelOptions]="{ standalone: true }" [binary]="true"
+                                                    [tabindex]="-1" [readonly]="true" />
+                                                <span>{{ product.name }}</span>
+                                            </div>
+                                        </ng-template>
+                                        <ng-template #selectedItem>
+                                            <span>{{ selectedProductsLabel() }}</span>
+                                        </ng-template>
+                                    </p-select>
                                     }
                                     @if (col.key !== 'customer' && col.key !== 'status' && col.key !== 'products' &&
                                     col.key !== 'start_date' && col.key !== 'end_date' && col.key !== 'createdAt' &&
@@ -251,9 +255,10 @@
                                     <div [pTooltip]="row[col.key]" tooltipPosition="bottom">{{ row[col.key] }}</div>
                                     }
                                     @if (col.key === 'sno') {
-                                  <div class="text-center" [pTooltip]="first() + rowIndex + 1" tooltipPosition="bottom">
-    {{ first() + rowIndex + 1 }}
-</div>
+                                    <div class="text-center" [pTooltip]="first() + rowIndex + 1"
+                                        tooltipPosition="bottom">
+                                        {{ first() + rowIndex + 1 }}
+                                    </div>
                                     }
                                     @if (col.key === 'start_date' || col.key === 'end_date' || col.key === 'createdAt'
                                     || col.key === 'updatedAt') {
@@ -272,21 +277,21 @@
                                             (onChange)="statusChange($event, row)"></p-toggleswitch>
                                     </div>
                                     }
-                             @if (col.key === 'products') {
-<div class="text-center">
-    @if (row.customer && row.customer.products?.length) {
-    <div class="products-list">
-        @for (list of row.customer.products; track list._id; let lastItem = $last) {
-        <span>{{ list.name }}</span>
-        @if (!lastItem) { <span>, </span> }
-        }
-    </div>
-    }
-    @if (!row.customer || !row.customer.products?.length) {
-    <div class="products-list"><span>-</span></div>
-    }
-</div>
-}
+                                    @if (col.key === 'products') {
+                                    <div class="text-center">
+                                        @if (row.customer && row.customer.products?.length) {
+                                        <div class="products-list">
+                                            @for (list of row.customer.products; track list._id; let lastItem = $last) {
+                                            <span>{{ list.name }}</span>
+                                            @if (!lastItem) { <span>, </span> }
+                                            }
+                                        </div>
+                                        }
+                                        @if (!row.customer || !row.customer.products?.length) {
+                                        <div class="products-list"><span>-</span></div>
+                                        }
+                                    </div>
+                                    }
                                 </td>
                                 }
                                 }

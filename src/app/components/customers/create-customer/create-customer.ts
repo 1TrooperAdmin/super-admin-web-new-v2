@@ -10,7 +10,7 @@ import { Router } from '@angular/router';
   selector: 'app-create-customer',
   imports: [AppCommonModule, AddCustomer, Realm, User],
   templateUrl: './create-customer.html',
-  styleUrl: './create-customer.scss'
+  styleUrl: './create-customer.scss',
 })
 export class CreateCustomer implements OnInit {
   messageService = inject(MessageService);
@@ -18,7 +18,7 @@ export class CreateCustomer implements OnInit {
 
   steps = [{ label: 'Customer' }, { label: 'Realm' }, { label: 'User' }];
 
-  activeStep = 1; 
+  activeStep = 1;
   activeForm: 'customer' | 'realm' | 'user' = 'customer';
 
   ngOnInit() {}
@@ -41,9 +41,9 @@ export class CreateCustomer implements OnInit {
     }
   }
 
-onCancel(): void {
-  this.router.navigate(['/customers']);
-}
+  onCancel(): void {
+    this.router.navigate(['/customers']);
+  }
 
   goToPre(ev: string) {
     if (ev === 'customer' && this.activeStep === 2) {

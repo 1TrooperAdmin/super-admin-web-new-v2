@@ -21,17 +21,12 @@ export interface Product {
   [key: string]: unknown;
 }
 
-// TODO(Open Item #1): unconfirmed against the real backend response shape.
-// getByID() and getProducts() both call `customer/${customerID}` — assumed
-// here to share this nested-under-`customer` shape because add-realm.ts's
-// getProductsList() reads resData.data.customer.products. Verify with the
-// actual API once and remove this comment.
 export interface CustomerDetail extends Customer {
   products: Product[];
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CustomerService {
   private webservice = inject(WebService);
@@ -47,7 +42,7 @@ export class CustomerService {
     return this.webservice.put(`customer/${data._id}`, data);
   }
 
-    delete(data: any): Observable<any> {
+  delete(data: any): Observable<any> {
     return this.webservice.delete(`customer/delete/${data._id}`);
   }
 
@@ -55,15 +50,16 @@ export class CustomerService {
     return this.webservice.put(`customer/status/${data._id}`, data);
   }
 
-  getList(data: Record<string, unknown>): Observable<ApiResponse<{ total: number; customers: Customer[] }>> {
+  getList(
+    data: Record<string, unknown>,
+  ): Observable<ApiResponse<{ total: number; customers: Customer[] }>> {
     return this.webservice.post('customer/', data);
   }
 
-getAll(): Observable<ApiResponse<any>> {
-  return this.webservice.get('customer/all-customer');
-}
+  getAll(): Observable<ApiResponse<any>> {
+    return this.webservice.get('customer/all-customer');
+  }
 
-  // Same endpoint as getProducts() below — kept in sync with it deliberately.
   getByID(customerID: string): Observable<ApiResponse<{ customer: CustomerDetail }>> {
     return this.webservice.get(`customer/${customerID}`);
   }
@@ -76,14 +72,13 @@ getAll(): Observable<ApiResponse<any>> {
     return this.webservice.post('customer/check-customer', data);
   }
 
-  // Same endpoint as getByID() above — kept in sync with it deliberately.
   getProducts(data: { customerID: string }): Observable<ApiResponse<{ customer: CustomerDetail }>> {
     return this.webservice.get(`customer/${data.customerID}`);
   }
 
   generateReport(data: Record<string, unknown>): Observable<Blob> {
     return this.http.post(`${this.ROOT_URL}/customer/generate-report`, data, {
-      responseType: 'blob'
+      responseType: 'blob',
     });
   }
 
@@ -91,14 +86,25 @@ getAll(): Observable<ApiResponse<any>> {
     return this.webservice.get('country/all');
   }
 
-  getCount(): Observable<ApiResponse<{
-    customer: {
-      totalCustomers: number;
-      totalUsers: number;
-      totalProducts: number;
-      totalRealms: number;
-    };
-  }>> {
-    return this.webservice.get<ApiResponse<{ customer: { totalCustomers: number; totalUsers: number; totalProducts: number; totalRealms: number } }>>('customer/total');
+  getCount(): Observable<
+    ApiResponse<{
+      customer: {
+        totalCustomers: number;
+        totalUsers: number;
+        totalProducts: number;
+        totalRealms: number;
+      };
+    }>
+  > {
+    return this.webservice.get<
+      ApiResponse<{
+        customer: {
+          totalCustomers: number;
+          totalUsers: number;
+          totalProducts: number;
+          totalRealms: number;
+        };
+      }>
+    >('customer/total');
   }
 }

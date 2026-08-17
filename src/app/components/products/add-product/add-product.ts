@@ -12,7 +12,7 @@ import { Subscription } from 'rxjs';
   imports: [AppCommonModule],
   providers: [],
   templateUrl: './add-product.html',
-  styleUrl: './add-product.scss'
+  styleUrl: './add-product.scss',
 })
 export class AddProduct implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
@@ -39,7 +39,7 @@ export class AddProduct implements OnInit, OnDestroy {
       amazonS3URL: ['', [Validators.required, Validators.pattern('https?://.+')]],
       webURL: ['', [Validators.required, Validators.pattern('https?://.+')]],
       _id: [''],
-      mode: ['']
+      mode: [''],
     });
   }
 
@@ -80,7 +80,7 @@ export class AddProduct implements OnInit, OnDestroy {
   }
 
   markFormGroupTouched(formGroup: FormGroup) {
-    Object.values(formGroup.controls).forEach(control => {
+    Object.values(formGroup.controls).forEach((control) => {
       control.markAsTouched();
 
       if (control instanceof FormGroup) {
@@ -98,7 +98,7 @@ export class AddProduct implements OnInit, OnDestroy {
       dataSourceURL: data.api.ds_upload_url,
       amazonS3URL: data.api.s3_url,
       webURL: data.web.base_url,
-      _id: data._id
+      _id: data._id,
     });
   }
 
@@ -110,24 +110,29 @@ export class AddProduct implements OnInit, OnDestroy {
       return;
     }
 
-    const checkProductNameAPI = this.productService.checkProductName({ name: productName }).subscribe({
-      next: (resData) => {
-        if (resData.status) {
-          this.form.get('productName')?.setErrors(null);
-        } else {
-          this.form.get('productName')?.setErrors({ unavailable: true });
-        }
-      },
-      error: (err) => {
-        this.commonService.showError('Validation', err.error.message || 'Something went wrong, Please try again!');
-      }
-    });
+    const checkProductNameAPI = this.productService
+      .checkProductName({ name: productName })
+      .subscribe({
+        next: (resData) => {
+          if (resData.status) {
+            this.form.get('productName')?.setErrors(null);
+          } else {
+            this.form.get('productName')?.setErrors({ unavailable: true });
+          }
+        },
+        error: (err) => {
+          this.commonService.showError(
+            'Validation',
+            err.error.message || 'Something went wrong, Please try again!',
+          );
+        },
+      });
 
     this.subscriptions.push(checkProductNameAPI);
   }
 
   ngOnDestroy() {
-    this.subscriptions.forEach(subscription => {
+    this.subscriptions.forEach((subscription) => {
       if (subscription) {
         subscription.unsubscribe();
       }

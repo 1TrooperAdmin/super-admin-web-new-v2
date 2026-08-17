@@ -17,7 +17,7 @@ import { UserService } from '../users/user.service';
   imports: [AppCommonModule],
   providers: [DialogService, ConfirmationService],
   templateUrl: './reports.html',
-  styleUrl: './reports.scss'
+  styleUrl: './reports.scss',
 })
 export class Reports implements OnDestroy {
   public dialogService = inject(DialogService);
@@ -32,21 +32,23 @@ export class Reports implements OnDestroy {
   ref: DynamicDialogRef | null = null;
   private subscriptions: Subscription[] = [];
 
-  reportDetails: any = [{
-    heading: 'Customers with User and their Realm Report',
-    desc: 'Generate report of Trooper customers with list of Users and their Realms.',
-    key: 'customer-user'
-  },
-  {
-    heading: 'Customers with products Report',
-    desc: 'Generate report of Trooper customers & their products in detail.',
-    key: 'customer-product'
-  },
-  {
-    heading: 'Products Report',
-    desc: 'Generate reports of products provided by Trooper.',
-    key: 'product'
-  }];
+  reportDetails: any = [
+    {
+      heading: 'Customers with User and their Realm Report',
+      desc: 'Generate report of Trooper customers with list of Users and their Realms.',
+      key: 'customer-user',
+    },
+    {
+      heading: 'Customers with products Report',
+      desc: 'Generate report of Trooper customers & their products in detail.',
+      key: 'customer-product',
+    },
+    {
+      heading: 'Products Report',
+      desc: 'Generate reports of products provided by Trooper.',
+      key: 'product',
+    },
+  ];
 
   showDialog(dialogFor: string, data: any = {}) {
     this.ref = this.dialogService.open(ReportGen, {
@@ -55,7 +57,7 @@ export class Reports implements OnDestroy {
       modal: true,
       closable: true,
       maximizable: false,
-      data
+      data,
     });
 
     this.ref?.onClose.subscribe((data: any) => {
@@ -68,7 +70,7 @@ export class Reports implements OnDestroy {
   genReport(data: any) {
     let reqData: any = {
       ...data,
-      products: JSON.stringify(data.products)
+      products: JSON.stringify(data.products),
     };
 
     if (data.key === 'customer-user') {
@@ -80,12 +82,17 @@ export class Reports implements OnDestroy {
       this.loader.show();
       const genReportApi = this.productService.generateReport(reqData).subscribe({
         next: (response) => {
-          const blob = new Blob([response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          const blob = new Blob([response], {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          });
           this.download(blob, reqData);
         },
         error: (err) => {
           this.loader.hide();
-          this.commonService.showError('Report', err.error.message || 'Something went wrong, Please try again!');
+          this.commonService.showError(
+            'Report',
+            err.error.message || 'Something went wrong, Please try again!',
+          );
         },
         complete: () => {
           this.loader.hide();
@@ -100,12 +107,17 @@ export class Reports implements OnDestroy {
     this.loader.show();
     const genReportApi = this.userService.generateReport(reqData).subscribe({
       next: (response) => {
-        const blob = new Blob([response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const blob = new Blob([response], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        });
         this.download(blob, reqData);
       },
       error: (err) => {
         this.loader.hide();
-        this.commonService.showError('Report', err.error.message ? err.error.message : 'Something went wrong, Please try again!');
+        this.commonService.showError(
+          'Report',
+          err.error.message ? err.error.message : 'Something went wrong, Please try again!',
+        );
       },
       complete: () => {
         this.loader.hide();
@@ -135,7 +147,7 @@ export class Reports implements OnDestroy {
   ngOnDestroy() {
     this.ref?.close();
 
-    this.subscriptions.forEach(subscription => {
+    this.subscriptions.forEach((subscription) => {
       if (subscription) {
         subscription.unsubscribe();
       }

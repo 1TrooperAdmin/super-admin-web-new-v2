@@ -17,11 +17,11 @@
                                 <label>Customer*</label>
                             </span>
                             @if ((formSubmitted || formAbsCtrl['customer'].touched) && formAbsCtrl['customer'].errors) {
-                                <div class="mt-1">
-                                    @if (formAbsCtrl['customer'].errors?.['required']) {
-                                        <small class="invalid">Customer is required!</small>
-                                    }
-                                </div>
+                            <div class="mt-1">
+                                @if (formAbsCtrl['customer'].errors?.['required']) {
+                                <small class="invalid">Customer is required!</small>
+                                }
+                            </div>
                             }
                         </div>
                         <div class="col-12 input-group mt-3">
@@ -31,11 +31,11 @@
                                 <label>Product*</label>
                             </span>
                             @if ((formSubmitted || formAbsCtrl['product'].touched) && formAbsCtrl['product'].errors) {
-                                <div class="mt-1">
-                                    @if (formAbsCtrl['product'].errors?.['required']) {
-                                        <small class="invalid">Product is required!</small>
-                                    }
-                                </div>
+                            <div class="mt-1">
+                                @if (formAbsCtrl['product'].errors?.['required']) {
+                                <small class="invalid">Product is required!</small>
+                                }
+                            </div>
                             }
                         </div>
                         <div class="col-12 input-group mt-3">
@@ -45,18 +45,18 @@
                                 <label>Realm*</label>
                             </span>
                             @if ((formSubmitted || formAbsCtrl['realm'].touched) && formAbsCtrl['realm'].errors) {
-                                <div class="mt-1">
-                                    @if (formAbsCtrl['realm'].errors?.['required']) {
-                                        <small class="invalid">Realm is required!</small>
-                                    }
-                                </div>
+                            <div class="mt-1">
+                                @if (formAbsCtrl['realm'].errors?.['required']) {
+                                <small class="invalid">Realm is required!</small>
+                                }
+                            </div>
                             }
                         </div>
 
                         <div class="col-12 input-group mt-3">
-                           <p-fileupload name="excelFile" [auto]="true" (onSelect)="onFileSelect($event)"
-    chooseLabel="Upload Zip" (onRemove)="onFileRemove()" accept=".zip">
-</p-fileupload>
+                            <p-fileupload name="excelFile" [auto]="true" (onSelect)="onFileSelect($event)"
+                                chooseLabel="Upload Zip" (onRemove)="onFileRemove()" accept=".zip">
+                            </p-fileupload>
                         </div>
                     </div>
                 </div>
@@ -73,31 +73,32 @@
                                         <ng-template #header let-columns>
                                             <tr>
                                                 @for (col of columns; track col.key) {
-                                                    <th [style.width]="col.width" [style.max-width]="col.width"
-                                                        [class.text-center]="col.key === 'sno'">
-                                                        <div class="d-inline">
-                                                            <span>{{ col.name }}</span>
-                                                        </div>
-                                                    </th>
+                                                <th [style.width]="col.width" [style.max-width]="col.width"
+                                                    [class.text-center]="col.key === 'sno'">
+                                                    <div class="d-inline">
+                                                        <span>{{ col.name }}</span>
+                                                    </div>
+                                                </th>
                                                 }
                                             </tr>
                                         </ng-template>
                                         <ng-template #body let-row let-rowIndex="rowIndex" let-columns="columns">
                                             <tr>
                                                 @for (col of columns; track col.key) {
-                                                    <td [style.width]="col.width" [style.max-width]="col.width" [style.text-align]="col.align">
-                                                        @if (col.key === 'action') {
-                                                            <div class="action-td">
-                                                                <i class="pi pi-trash ms-2" pTooltip="Delete"
-                                                                    tooltipPosition="bottom"
-                                                                    (click)="removeFile($event, row._id)"></i>
-                                                            </div>
-                                                        } @else {
-                                                            <div [pTooltip]="row[col.key]" tooltipPosition="bottom">
-                                                                {{ row[col.key] }}
-                                                            </div>
-                                                        }
-                                                    </td>
+                                                <td [style.width]="col.width" [style.max-width]="col.width"
+                                                    [style.text-align]="col.align">
+                                                    @if (col.key === 'action') {
+                                                    <div class="action-td">
+                                                        <i class="pi pi-trash ms-2" pTooltip="Delete"
+                                                            tooltipPosition="bottom"
+                                                            (click)="removeFile($event, row._id)"></i>
+                                                    </div>
+                                                    } @else {
+                                                    <div [pTooltip]="row[col.key]" tooltipPosition="bottom">
+                                                        {{ row[col.key] }}
+                                                    </div>
+                                                    }
+                                                </td>
                                                 }
                                             </tr>
                                         </ng-template>
@@ -107,7 +108,8 @@
                         </div>
                         <div class="col-12">
                             <div class="card action-btns flex justify-content-end m-3">
-                              <button pButton type="button" (click)="submitForm()" class="p-button-sm">Upload &amp; Save</button>
+                                <button pButton type="button" (click)="submitForm()" class="p-button-sm">Upload &amp;
+                                    Save</button>
                             </div>
                         </div>
                     </div>

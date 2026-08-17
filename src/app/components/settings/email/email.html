@@ -5,7 +5,7 @@
                 Email Templates
             </div>
             <div class="action-container">
-   <button pButton type="button" (click)="addDialog('Add')" class="p-button-sm">Create</button>
+                <button pButton type="button" (click)="addDialog('Add')" class="p-button-sm">Create</button>
             </div>
         </div>
 
@@ -15,12 +15,10 @@
             <div class="action-container flex align-items-center">
 
                 <div class="p-inputgroup mr-2">
-                    <!-- <span class="p-inputgroup-addon">
-                        <i class="pi pi-search"></i>
-                    </span> -->
                     <input pInputText placeholder="Search Email" [formControl]="searchStr" />
                 </div>
-            <button pButton text="button" (click)="resetSearch()" severity="secondary" class="p-button-sm">Reset</button>
+                <button pButton text="button" (click)="resetSearch()" severity="secondary"
+                    class="p-button-sm">Reset</button>
             </div>
         </div>
     </div>
@@ -61,8 +59,7 @@
                                         (click)="viewDialog(row, 'View')"></i>
                                     <i class="pi pi-pencil ms-2" pTooltip="Edit" tooltipPosition="bottom"
                                         (click)="editDialog(row, 'Update')"></i>
-                                    <!-- <i class="pi pi-trash ms-2" pTooltip="Delete" tooltipPosition="bottom"
-                                                (click)="deleteConfirm($event, row._id)"></i> -->
+
                                 </div>
                                 } @else {
                                 <div [pTooltip]="row[col.key]" tooltipPosition="bottom">
@@ -79,5 +76,4 @@
     </div>
 </div>
 
-<!-- delete confirm dialog -->
 <p-confirm-dialog></p-confirm-dialog>

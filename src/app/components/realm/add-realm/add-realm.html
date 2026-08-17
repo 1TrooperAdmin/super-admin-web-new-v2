@@ -8,11 +8,11 @@
             <label>Realm Name*</label>
           </span>
           @if ((formSubmitted || formAbsCtrl['realmName'].touched) && formAbsCtrl['realmName'].errors) {
-            <div class="mt-1">
-              @if (formAbsCtrl['realmName'].errors?.['required']) {
-                <small class="invalid">Realm Name is required!</small>
-              }
-            </div>
+          <div class="mt-1">
+            @if (formAbsCtrl['realmName'].errors?.['required']) {
+            <small class="invalid">Realm Name is required!</small>
+            }
+          </div>
           }
         </div>
       </div>
@@ -23,10 +23,11 @@
             <p-datepicker formControlName="startDate" [appendTo]="'body'"></p-datepicker>
             <label>Start Date*</label>
           </span>
-          @if ((formSubmitted || form.get('startDate')?.touched || form.get('endDate')?.touched) && form.hasError('dateRangeError')) {
-            <div class="mt-1">
-              <small class="invalid">End Date must be after Start Date!</small>
-            </div>
+          @if ((formSubmitted || form.get('startDate')?.touched || form.get('endDate')?.touched) &&
+          form.hasError('dateRangeError')) {
+          <div class="mt-1">
+            <small class="invalid">End Date must be after Start Date!</small>
+          </div>
           }
         </div>
       </div>
@@ -38,11 +39,11 @@
             <label>End Date*</label>
           </span>
           @if ((formSubmitted || formAbsCtrl['endDate'].touched) && formAbsCtrl['endDate'].errors) {
-            <div class="mt-1">
-              @if (formAbsCtrl['endDate'].errors?.['required']) {
-                <small class="invalid">End Date is required!</small>
-              }
-            </div>
+          <div class="mt-1">
+            @if (formAbsCtrl['endDate'].errors?.['required']) {
+            <small class="invalid">End Date is required!</small>
+            }
+          </div>
           }
         </div>
       </div>
@@ -59,10 +60,11 @@
           <label>Allow Datasource*</label>
           <div class="flex flex-wrap gap-3 mt-2">
             @for (list of allowDataSources; track list.key) {
-              <div class="field-checkbox">
-                <p-radio-button [inputId]="list.key" [value]="list.key" formControlName="allowDatasource"></p-radio-button>
-                <label [for]="list.key" class="ml-2">{{ list.name }}</label>
-              </div>
+            <div class="field-checkbox">
+              <p-radio-button [inputId]="list.key" [value]="list.key"
+                formControlName="allowDatasource"></p-radio-button>
+              <label [for]="list.key" class="ml-2">{{ list.name }}</label>
+            </div>
             }
           </div>
         </div>
@@ -74,10 +76,10 @@
     </div>
 
     @if (mode !== 'View') {
-      <div class="form-footer flex justify-content-end mt-4">
-        <button pButton type="button" class="m-2" severity="secondary" (click)="cancel()">Cancel</button>
-        <button pButton type="submit" class="m-2">Submit</button>
-      </div>
+    <div class="form-footer flex justify-content-end mt-4">
+      <button pButton type="button" class="m-2" severity="secondary" (click)="cancel()">Cancel</button>
+      <button pButton type="submit" class="m-2">Submit</button>
+    </div>
     }
   </form>
 </div>

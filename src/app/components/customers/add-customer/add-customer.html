@@ -3,7 +3,6 @@
         <div class="card">
             <div class="grid m-3">
                 <div class="col-6">
-                    <!-- add customer -->
                     <div class="grid m-2 p-2 shadow">
 
                         <h4 class="font-medium">ADD CUSTOMER</h4>
@@ -124,7 +123,6 @@
 
                     <div class="grid">
                         <div class="col-12">
-                            <!-- allow data source -->
                             <div class="grid shadow p-2  m-2">
                                 <div class="col-6">
                                     <label>Allow Datasource*</label>
@@ -179,7 +177,6 @@
                                         }
                                     </div>
 
-                                    <!-- Callback URL -->
                                     <div class="col-12 input-group mt-3">
                                         <span class="p-float-label">
                                             <input pInputText formControlName="callbackUrl" />
@@ -198,7 +195,6 @@
                                         }
                                     </div>
 
-                                    <!-- Certificate -->
                                     <div class="col-12 input-group mt-3">
                                         <span class="p-float-label textarea-wrapper">
                                             <textarea class="w-full" pInputTextarea rows="6"
@@ -215,12 +211,10 @@
                                         }
                                     </div>
 
-                                    <!-- Redirect URLs -->
                                     <div class="col-12 mt-4">
                                         <h5 class="font-medium">Redirect URLs</h5>
                                     </div>
 
-                                    <!-- Redirect URL - DEV -->
                                     <div class="col-12 input-group mt-2">
                                         <span class="p-float-label">
                                             <input pInputText formControlName="redirectUrlDev" />
@@ -239,7 +233,6 @@
                                         }
                                     </div>
 
-                                    <!-- Redirect URL - UAT -->
                                     <div class="col-12 input-group mt-3">
                                         <span class="p-float-label">
                                             <input pInputText formControlName="redirectUrlUat" />
@@ -258,7 +251,6 @@
                                         }
                                     </div>
 
-                                    <!-- Redirect URL - PROD -->
                                     <div class="col-12 input-group mt-3">
                                         <span class="p-float-label">
                                             <input pInputText formControlName="redirectUrlProd" />
@@ -283,7 +275,6 @@
 
                         </div>
                         <div class="col-12">
-                            <!-- address -->
                             <div class="grid shadow m-2 p-2">
 
                                 <h4 class="font-medium">ADDRESS</h4>
@@ -349,7 +340,6 @@
 
                         </div>
                         <div class="col-12">
-                            <!-- products -->
                             <div class="grid shadow m-2 p-2">
                                 <h4 class="font-medium">PRODUCTS</h4>
                                 <div class="col-12 input-group">
@@ -394,17 +384,18 @@
                 </div>
             </div>
 
-       <div class="card action-btns flex justify-content-between align-items-center m-3">
-    <button pButton type="button" severity="secondary" class="p-button-sm" (click)="cancel()">Cancel</button>
-    <div class="flex gap-2">
-        @if (mode !== 'View') {
-        <button pButton type="submit" class="p-button-sm">Save &amp; Next</button>
-        }
-        @if (mode === 'View') {
-        <button pButton type="button" (click)="goToNext()" class="p-button-sm">Next</button>
-        }
-    </div>
-</div>
+            <div class="card action-btns flex justify-content-between align-items-center m-3">
+                <button pButton type="button" severity="secondary" class="p-button-sm"
+                    (click)="cancel()">Cancel</button>
+                <div class="flex gap-2">
+                    @if (mode !== 'View') {
+                    <button pButton type="submit" class="p-button-sm">Save &amp; Next</button>
+                    }
+                    @if (mode === 'View') {
+                    <button pButton type="button" (click)="goToNext()" class="p-button-sm">Next</button>
+                    }
+                </div>
+            </div>
 
         </div>
     </form>

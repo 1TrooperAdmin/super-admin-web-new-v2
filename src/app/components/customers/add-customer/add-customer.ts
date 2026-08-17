@@ -12,7 +12,7 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'app-add-customer',
   imports: [AppCommonModule],
   templateUrl: './add-customer.html',
-  styleUrl: './add-customer.scss'
+  styleUrl: './add-customer.scss',
 })
 export class AddCustomer implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
@@ -24,7 +24,7 @@ export class AddCustomer implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
 
   submitEvent = output<any>();
-cancelEvent = output<void>(); 
+  cancelEvent = output<void>();
   private subscriptions: Subscription[] = [];
 
   form: FormGroup;
@@ -71,7 +71,7 @@ cancelEvent = output<void>();
       products: [[], [Validators.required]],
       status: [true, [Validators.required]],
       _id: [''],
-      mode: [this.mode]
+      mode: [this.mode],
     });
 
     this.products = [
@@ -79,25 +79,31 @@ cancelEvent = output<void>();
       { name: 'Rome', code: 'RM', _id: '2' },
       { name: 'London', code: 'LDN', _id: '3' },
       { name: 'Istanbul', code: 'IST', _id: '4' },
-      { name: 'Paris', code: 'PRS', _id: '5' }
+      { name: 'Paris', code: 'PRS', _id: '5' },
     ];
 
     this.subscriptions.push(
       this.form.get('enableSAML')!.valueChanges.subscribe((checked: boolean) => {
         checked ? this.addRequiredValidator() : this.removeRequiredValidator();
-      })
+      }),
     );
 
     this.subscriptions.push(
-      this.form.get('customerID')!.valueChanges.pipe(debounceTime(300)).subscribe(() => {
-        if (this.mode === 'Add') this.checkCustomerID();
-      })
+      this.form
+        .get('customerID')!
+        .valueChanges.pipe(debounceTime(300))
+        .subscribe(() => {
+          if (this.mode === 'Add') this.checkCustomerID();
+        }),
     );
 
     this.subscriptions.push(
-      this.form.get('customerName')!.valueChanges.pipe(debounceTime(300)).subscribe(() => {
-        if (this.mode === 'Add') this.checkCustomerName();
-      })
+      this.form
+        .get('customerName')!
+        .valueChanges.pipe(debounceTime(300))
+        .subscribe(() => {
+          if (this.mode === 'Add') this.checkCustomerName();
+        }),
     );
   }
 
@@ -137,7 +143,7 @@ cancelEvent = output<void>();
       products: this.formData.products,
       status: this.formData.status,
       _id: this.formData._id,
-      mode: this.mode
+      mode: this.mode,
     });
   }
 
@@ -148,7 +154,7 @@ cancelEvent = output<void>();
     this.customerDetails = JSON.parse(localStorage.getItem('CustomerDetails') || '{}');
 
     this.subscriptions.push(
-      this.route.params.subscribe(params => {
+      this.route.params.subscribe((params) => {
         if (params['id'] === 'view') {
           this.mode = 'View';
           this.patchForm(this.customerDetails);
@@ -159,7 +165,7 @@ cancelEvent = output<void>();
         } else {
           this.mode = 'Add';
         }
-      })
+      }),
     );
   }
 
@@ -192,12 +198,12 @@ cancelEvent = output<void>();
           redirectUri: {
             dev: formValue.redirectUrlDev,
             uat: formValue.redirectUrlUat,
-            prod: formValue.redirectUrlProd
-          }
+            prod: formValue.redirectUrlProd,
+          },
         },
         superUserId: this.storageService.getUser()?._id,
         _id: formValue._id,
-        mode: 'Update'
+        mode: 'Update',
       };
 
       if (this.mode === 'Add') {
@@ -212,7 +218,7 @@ cancelEvent = output<void>();
   }
 
   markInvalidControls(form: FormGroup, parentKey = '') {
-    Object.keys(form.controls).forEach(key => {
+    Object.keys(form.controls).forEach((key) => {
       const control = form.get(key);
       const controlName = parentKey ? `${parentKey}.${key}` : key;
       if (control instanceof FormGroup) {
@@ -227,7 +233,7 @@ cancelEvent = output<void>();
     this.loader.show();
     this.subscriptions.push(
       this.customerService.create(reqData).subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData.status) {
             localStorage.setItem('CustomerID', resData.data._id);
             localStorage.setItem('CustomerDetails', JSON.stringify(resData.data));
@@ -237,12 +243,15 @@ cancelEvent = output<void>();
             this.commonService.showError('Customer', resData.message);
           }
         },
-        error: err => {
+        error: (err) => {
           this.loader.hide();
-          this.commonService.showError('Customer', err.error?.message ?? 'Something went wrong, Please try again!');
+          this.commonService.showError(
+            'Customer',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
         },
         complete: () => this.loader.hide(),
-      })
+      }),
     );
   }
 
@@ -250,7 +259,7 @@ cancelEvent = output<void>();
     this.loader.show();
     this.subscriptions.push(
       this.customerService.update(reqData).subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData.status) {
             localStorage.removeItem('CustomerDetails');
             localStorage.setItem('CustomerDetails', JSON.stringify(resData.data));
@@ -260,11 +269,14 @@ cancelEvent = output<void>();
             this.commonService.showError('Customer', resData.message);
           }
         },
-        error: err => {
-          this.commonService.showError('Customer', err.error?.message ?? 'Something went wrong, Please try again!');
+        error: (err) => {
+          this.commonService.showError(
+            'Customer',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
         },
         complete: () => this.loader.hide(),
-      })
+      }),
     );
   }
 
@@ -272,8 +284,8 @@ cancelEvent = output<void>();
     const customerID = this.form.get('customerID')?.value;
     this.subscriptions.push(
       this.customerService.checkCustomerID({ customer_id: customerID }).subscribe({
-        next: resData => {
-          const idx = this.customerErrors.findIndex(e => e === 'customer-id');
+        next: (resData) => {
+          const idx = this.customerErrors.findIndex((e) => e === 'customer-id');
           if (resData.status) {
             if (idx !== -1) this.customerErrors.splice(idx, 1);
           } else {
@@ -281,59 +293,70 @@ cancelEvent = output<void>();
             this.commonService.showError('Validation', resData.message);
           }
         },
-        error: err => {
-          if (this.customerErrors.findIndex(e => e === 'customer-id') === -1) {
+        error: (err) => {
+          if (this.customerErrors.findIndex((e) => e === 'customer-id') === -1) {
             this.customerErrors.push('customer-id');
           }
-          this.commonService.showError('Validation', err.error?.message ?? 'Something went wrong, Please try again!');
-        }
-      })
+          this.commonService.showError(
+            'Validation',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
+        },
+      }),
     );
   }
 
   checkCustomerName() {
     this.subscriptions.push(
-      this.customerService.checkCustomerName({ name: this.form.get('customerName')?.value }).subscribe({
-        next: resData => {
-          const idx = this.customerErrors.findIndex(e => e === 'customer-name');
-          if (resData.status) {
-            if (idx !== -1) this.customerErrors.splice(idx, 1);
-          } else {
-            if (idx === -1) this.customerErrors.push('customer-name');
-            this.commonService.showError('Validation', resData.message);
-          }
-        },
-        error: err => {
-          if (this.customerErrors.findIndex(e => e === 'customer-name') === -1) {
-            this.customerErrors.push('customer-name');
-          }
-          this.commonService.showError('Validation', err.error?.message ?? 'Something went wrong, Please try again!');
-        }
-      })
+      this.customerService
+        .checkCustomerName({ name: this.form.get('customerName')?.value })
+        .subscribe({
+          next: (resData) => {
+            const idx = this.customerErrors.findIndex((e) => e === 'customer-name');
+            if (resData.status) {
+              if (idx !== -1) this.customerErrors.splice(idx, 1);
+            } else {
+              if (idx === -1) this.customerErrors.push('customer-name');
+              this.commonService.showError('Validation', resData.message);
+            }
+          },
+          error: (err) => {
+            if (this.customerErrors.findIndex((e) => e === 'customer-name') === -1) {
+              this.customerErrors.push('customer-name');
+            }
+            this.commonService.showError(
+              'Validation',
+              err.error?.message ?? 'Something went wrong, Please try again!',
+            );
+          },
+        }),
     );
   }
 
   getProductsList() {
     this.subscriptions.push(
       this.productService.getProductsForDD().subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData.status) {
             this.products = resData.data.product;
           } else {
             this.commonService.showError('Products', resData.message);
           }
         },
-        error: err => {
-          this.commonService.showError('Products', err.error?.message ?? 'Something went wrong, Please try again!');
-        }
-      })
+        error: (err) => {
+          this.commonService.showError(
+            'Products',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
+        },
+      }),
     );
   }
 
   getCountryList() {
     this.subscriptions.push(
       this.customerService.getCountry().subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData.status) {
             this.countries = resData.data;
             if (this.mode !== 'Add') {
@@ -345,10 +368,13 @@ cancelEvent = output<void>();
             this.commonService.showError('Country', resData.message);
           }
         },
-        error: err => {
-          this.commonService.showError('Country', err.error?.message ?? 'Something went wrong, Please try again!');
-        }
-      })
+        error: (err) => {
+          this.commonService.showError(
+            'Country',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
+        },
+      }),
     );
   }
 
@@ -357,66 +383,80 @@ cancelEvent = output<void>();
   }
 
   addRequiredValidator(): void {
-    ['entryPoint', 'issuer', 'callbackUrl', 'cert', 'redirectUrlDev', 'redirectUrlUat', 'redirectUrlProd']
-      .forEach(field => {
-        const control = this.form.get(field);
-        control?.setValidators([Validators.required]);
-        control?.updateValueAndValidity();
-      });
+    [
+      'entryPoint',
+      'issuer',
+      'callbackUrl',
+      'cert',
+      'redirectUrlDev',
+      'redirectUrlUat',
+      'redirectUrlProd',
+    ].forEach((field) => {
+      const control = this.form.get(field);
+      control?.setValidators([Validators.required]);
+      control?.updateValueAndValidity();
+    });
   }
 
   removeRequiredValidator(): void {
-    ['entryPoint', 'issuer', 'callbackUrl', 'cert', 'redirectUrlDev', 'redirectUrlUat', 'redirectUrlProd']
-      .forEach(field => {
-        const control = this.form.get(field);
-        control?.clearValidators();
-        control?.updateValueAndValidity();
-      });
+    [
+      'entryPoint',
+      'issuer',
+      'callbackUrl',
+      'cert',
+      'redirectUrlDev',
+      'redirectUrlUat',
+      'redirectUrlProd',
+    ].forEach((field) => {
+      const control = this.form.get(field);
+      control?.clearValidators();
+      control?.updateValueAndValidity();
+    });
   }
 
   ngOnDestroy() {
-    this.subscriptions.forEach(sub => sub?.unsubscribe());
+    this.subscriptions.forEach((sub) => sub?.unsubscribe());
   }
 
   get productsControl() {
-  return this.form.get('products'); 
-}
-
-allProductsSelected(): boolean {
-  const selected = this.productsControl?.value ?? [];
-  return this.products.length > 0 && selected.length === this.products.length;
-}
-
-cancel() {
-  this.cancelEvent.emit();      // change this
-}
-
-back() {
-  this.submitEvent.emit('customer'); // or whatever step-key your stepper uses to go back to step 1
-}
-
-selectedProductsLabel(): string {
-  const selected = this.productsControl?.value ?? [];
-  if (selected.length === 0) return '';
-  if (selected.length > 3) {
-    return `${selected.length} items selected`;
+    return this.form.get('products');
   }
-  return selected
-    .map((id: string) => this.products.find(p => p._id === id)?.name)
-    .filter(Boolean)
-    .join(', ');
-}
-someProductsSelected(): boolean {
-  const selected = this.productsControl?.value ?? [];
-  return selected.length > 0 && !this.allProductsSelected();
-}
 
-isProductSelected(product: any): boolean {
-  const selected = this.productsControl?.value ?? [];
-  return selected.includes(product._id);
-}
+  allProductsSelected(): boolean {
+    const selected = this.productsControl?.value ?? [];
+    return this.products.length > 0 && selected.length === this.products.length;
+  }
 
-onToggleAllProducts(checked: boolean) {
-  this.productsControl?.setValue(checked ? this.products.map(p => p._id) : []);
-}
+  cancel() {
+    this.cancelEvent.emit();
+  }
+
+  back() {
+    this.submitEvent.emit('customer');
+  }
+
+  selectedProductsLabel(): string {
+    const selected = this.productsControl?.value ?? [];
+    if (selected.length === 0) return '';
+    if (selected.length > 3) {
+      return `${selected.length} items selected`;
+    }
+    return selected
+      .map((id: string) => this.products.find((p) => p._id === id)?.name)
+      .filter(Boolean)
+      .join(', ');
+  }
+  someProductsSelected(): boolean {
+    const selected = this.productsControl?.value ?? [];
+    return selected.length > 0 && !this.allProductsSelected();
+  }
+
+  isProductSelected(product: any): boolean {
+    const selected = this.productsControl?.value ?? [];
+    return selected.includes(product._id);
+  }
+
+  onToggleAllProducts(checked: boolean) {
+    this.productsControl?.setValue(checked ? this.products.map((p) => p._id) : []);
+  }
 }

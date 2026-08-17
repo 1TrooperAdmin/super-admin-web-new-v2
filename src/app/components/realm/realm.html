@@ -6,7 +6,7 @@
       </div>
       <div class="action-container">
         @if (!isViewMode()) {
-          <button pButton class="p-button-sm" (click)="addDialog('Add')">Create</button>
+        <button pButton class="p-button-sm" (click)="addDialog('Add')">Create</button>
         }
       </div>
     </div>
@@ -17,21 +17,21 @@
       <div class="col border-0 shadow-none card p-0 table-col">
         <p-table #dt class="list-table" [value]="data()" [scrollable]="true" [loading]="loading()"
           [scrollHeight]="'calc(100% - 65px)'" [paginator]="true" [rows]="limit()" [showCurrentPageReport]="true"
-          currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-          [columns]="tableColumns" [rowsPerPageOptions]="rowPerPage" (onPage)="pageChange($event)">
+          currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [columns]="tableColumns"
+          [rowsPerPageOptions]="rowPerPage" (onPage)="pageChange($event)">
 
           <ng-template #header let-columns>
             <tr>
               @for (col of columns; track col.key) {
-                <th [pSortableColumn]="col.key" [style.width]="col.width"
-                    [style.max-width]="col.width" [class.text-center]="col.key === 'sno'">
-                  <div class="d-inline">
-                    <span>{{ col.name }}</span>
-                    @if (!['sno', 'action', 'desc', 'start_date', 'end_date'].includes(col.key)) {
-                      <p-sort-icon [field]="col.key"></p-sort-icon>
-                    }
-                  </div>
-                </th>
+              <th [pSortableColumn]="col.key" [style.width]="col.width" [style.max-width]="col.width"
+                [class.text-center]="col.key === 'sno'">
+                <div class="d-inline">
+                  <span>{{ col.name }}</span>
+                  @if (!['sno', 'action', 'desc', 'start_date', 'end_date'].includes(col.key)) {
+                  <p-sort-icon [field]="col.key"></p-sort-icon>
+                  }
+                </div>
+              </th>
               }
             </tr>
           </ng-template>
@@ -39,30 +39,31 @@
           <ng-template #body let-row let-rowIndex="rowIndex" let-columns="columns">
             <tr>
               @for (col of columns; track col.key) {
-                <td [style.width]="col.width" [style.max-width]="col.width" [style.text-align]="col.align">
-                  @if (!['action', 'sno', 'start_date', 'end_date', 'product'].includes(col.key)) {
-                    <div [pTooltip]="row[col.key]" tooltipPosition="bottom">{{ row[col.key] }}</div>
+              <td [style.width]="col.width" [style.max-width]="col.width" [style.text-align]="col.align">
+                @if (!['action', 'sno', 'start_date', 'end_date', 'product'].includes(col.key)) {
+                <div [pTooltip]="row[col.key]" tooltipPosition="bottom">{{ row[col.key] }}</div>
+                }
+                @if (col.key === 'sno') {
+                <div class="text-center" [pTooltip]="first() + rowIndex + 1" tooltipPosition="bottom">
+                  {{ first() + rowIndex + 1 }}
+                </div>
+                }
+                @if (col.key === 'start_date' || col.key === 'end_date') {
+                <div>{{ row[col.key] | date: 'dd-MM-yyyy' }}</div>
+                }
+                @if (col.key === 'product') {
+                <div>{{ row[col.key]?.name }}</div>
+                }
+                @if (col.key === 'action') {
+                <div class="action-td">
+                  <i class="pi pi-eye" pTooltip="View" tooltipPosition="bottom" (click)="viewDialog(row, 'View')"></i>
+                  @if (!isViewMode()) {
+                  <i class="pi pi-pencil ms-2" pTooltip="Edit" tooltipPosition="bottom"
+                    (click)="editDialog(row, 'Update')"></i>
                   }
-                  @if (col.key === 'sno') {
-                    <div class="text-center" [pTooltip]="first() + rowIndex + 1" tooltipPosition="bottom">
-                      {{ first() + rowIndex + 1 }}
-                    </div>
-                  }
-                  @if (col.key === 'start_date' || col.key === 'end_date') {
-                    <div>{{ row[col.key] | date: 'dd-MM-yyyy' }}</div>
-                  }
-                  @if (col.key === 'product') {
-                    <div>{{ row[col.key]?.name }}</div>
-                  }
-                  @if (col.key === 'action') {
-                    <div class="action-td">
-                      <i class="pi pi-eye" pTooltip="View" tooltipPosition="bottom" (click)="viewDialog(row, 'View')"></i>
-                      @if (!isViewMode()) {
-                        <i class="pi pi-pencil ms-2" pTooltip="Edit" tooltipPosition="bottom" (click)="editDialog(row, 'Update')"></i>
-                      }
-                    </div>
-                  }
-                </td>
+                </div>
+                }
+              </td>
               }
             </tr>
           </ng-template>

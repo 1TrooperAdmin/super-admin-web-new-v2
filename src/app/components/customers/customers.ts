@@ -1,4 +1,4 @@
-import { Component, OnInit, inject,signal, DestroyRef } from '@angular/core';
+import { Component, OnInit, inject, signal, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -29,7 +29,7 @@ interface TableColumn {
   imports: [AppCommonModule, ConfirmDialogModule, TableModule],
   providers: [DialogService, ConfirmationService],
   templateUrl: './customers.html',
-  styleUrl: './customers.scss'
+  styleUrl: './customers.scss',
 })
 export class Customers implements OnInit {
   private customerService = inject(CustomerService);
@@ -40,8 +40,7 @@ export class Customers implements OnInit {
   private router = inject(Router);
   private loader = inject(HttpLoaderService);
   private fb = inject(FormBuilder);
- private destroyRef = inject(DestroyRef);
-  // Solves TS2322: Allow null to match DialogService.open() return type
+  private destroyRef = inject(DestroyRef);
   ref: DynamicDialogRef | null = null;
 
   form: FormGroup;
@@ -63,7 +62,7 @@ export class Customers implements OnInit {
 
   statusOptions = [
     { label: 'Active', value: 'active' },
-    { label: 'Inactive', value: 'inactive' }
+    { label: 'Inactive', value: 'inactive' },
   ];
 
   constructor() {
@@ -76,7 +75,7 @@ export class Customers implements OnInit {
       createdAt: [],
       createdBy: [],
       updatedAt: [''],
-      updatedBy: ['']
+      updatedBy: [''],
     });
 
     this.tableColumns = [
@@ -90,10 +89,9 @@ export class Customers implements OnInit {
       { name: 'Updated At', key: 'updatedAt', width: '8%', selected: false },
       { name: 'Created By', key: 'createdBy', width: '8%', selected: true },
       { name: 'Updated By', key: 'updatedBy', width: '8%', selected: false },
-      { name: 'Action', key: 'action', width: '12%', selected: true }
+      { name: 'Action', key: 'action', width: '12%', selected: true },
     ];
 
-    // Reactive subscriptions cleaned up automatically via takeUntilDestroyed()
     this.searchStr.valueChanges
       .pipe(debounceTime(300), takeUntilDestroyed())
       .subscribe(() => this.getList());
@@ -105,8 +103,8 @@ export class Customers implements OnInit {
 
   ngOnInit(): void {
     this.getList();
-    this.selectedColumns = this.tableColumns.filter(column => column.selected);
-    this.filteredTableColumns = this.tableColumns.filter(column => column.key !== 'sno');
+    this.selectedColumns = this.tableColumns.filter((column) => column.selected);
+    this.filteredTableColumns = this.tableColumns.filter((column) => column.key !== 'sno');
   }
 
   openFilterDialog(): void {
@@ -138,11 +136,10 @@ export class Customers implements OnInit {
       modal: true,
       closable: true,
       maximizable: false,
-      data: dataForModal
+      data: dataForModal,
     });
 
-    // Solves TS2532: Optional chaining safely handles possible null reference
-        this.ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: any) => {
+    this.ref?.onClose.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: any) => {
       if (data) {
         if (data.mode === 'Add') {
           this.create(data);
@@ -157,28 +154,28 @@ export class Customers implements OnInit {
     const reqData = {
       name: data.customerName,
       contactPerson: data.contactPerson,
-      email: data.email
+      email: data.email,
     };
     this.loader.show();
     this.customerService
       .create(reqData)
-     .pipe(takeUntilDestroyed(this.destroyRef)) 
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData.status) {
             this.getList();
           } else {
             this.commonService.showError('Customers', resData.message);
           }
         },
-        error: err => {
+        error: (err) => {
           this.loader.hide();
           this.commonService.showError(
             'Customers',
-            err.error?.message ?? 'Something went wrong, Please try again!'
+            err.error?.message ?? 'Something went wrong, Please try again!',
           );
         },
-        complete: () => this.loader.hide()
+        complete: () => this.loader.hide(),
       });
   }
 
@@ -187,28 +184,28 @@ export class Customers implements OnInit {
       name: data.customerName,
       contactPerson: data.contactPerson,
       email: data.email,
-      _id: data._id
+      _id: data._id,
     };
     this.loader.show();
     this.customerService
       .update(reqData)
-    .pipe(takeUntilDestroyed(this.destroyRef)) 
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData.status) {
             this.getList();
           } else {
             this.commonService.showError('Customers', resData.message);
           }
         },
-        error: err => {
+        error: (err) => {
           this.loader.hide();
           this.commonService.showError(
             'Customers',
-            err.error?.message ?? 'Something went wrong, Please try again!'
+            err.error?.message ?? 'Something went wrong, Please try again!',
           );
         },
-        complete: () => this.loader.hide()
+        complete: () => this.loader.hide(),
       });
   }
 
@@ -228,14 +225,14 @@ export class Customers implements OnInit {
       updatedAt: this.form.get('updatedAt')?.value,
       updatedBy: this.form.get('updatedBy')?.value,
       limit: this.limit,
-      offset: this.offset
+      offset: this.offset,
     };
     this.loading.set(true);
     this.customerService
       .getList(reqData)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData.status) {
             this.totalRecords.set(resData.data.total);
             this.data.set(resData.data.customers);
@@ -243,13 +240,13 @@ export class Customers implements OnInit {
             this.commonService.showError('Customers', resData.message);
           }
         },
-        error: err => {
+        error: (err) => {
           this.commonService.showError(
             'Customers',
-            err.error?.message ?? 'Something went wrong, Please try again!'
+            err.error?.message ?? 'Something went wrong, Please try again!',
           );
         },
-        complete: () => this.loading.set(false)
+        complete: () => this.loading.set(false),
       });
   }
 
@@ -263,17 +260,17 @@ export class Customers implements OnInit {
       rejectButtonStyleClass: 'p-button-text p-button-text',
       acceptIcon: 'none',
       rejectIcon: 'none',
-      accept: () => this.delete(_id)
+      accept: () => this.delete(_id),
     });
   }
 
   delete(id: string): void {
-      this.loading.set(true); 
+    this.loading.set(true);
     this.customerService
       .delete({ _id: id })
-       .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData.status) {
             this.commonService.showSuccess('Customer', 'Deleted successfully');
             this.getList();
@@ -281,13 +278,13 @@ export class Customers implements OnInit {
             this.commonService.showError('Customer', resData.message);
           }
         },
-        error: err => {
+        error: (err) => {
           this.commonService.showError(
             'Customer',
-            err.error?.message ?? 'Something went wrong, Please try again!'
+            err.error?.message ?? 'Something went wrong, Please try again!',
           );
         },
-        complete: () => this.loading.set(false) 
+        complete: () => this.loading.set(false),
       });
   }
 
@@ -302,13 +299,12 @@ export class Customers implements OnInit {
     this.getList();
   }
 
-
   statusChange(ev: any, id: string): void {
     this.customerService
       .statusUpdate({ _id: id, status: ev.checked })
-      .pipe(takeUntilDestroyed(this.destroyRef)) 
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData.status) {
             this.commonService.showSuccess('Customer', resData.message);
             this.getList();
@@ -316,22 +312,22 @@ export class Customers implements OnInit {
             this.commonService.showError('Customer', resData.message);
           }
         },
-        error: err => {
+        error: (err) => {
           this.commonService.showError(
             'Customer',
-            err.error?.message ?? 'Something went wrong, Please try again!'
+            err.error?.message ?? 'Something went wrong, Please try again!',
           );
-        }
+        },
       });
   }
 
-    isColumnSelected(col: any): boolean {
+  isColumnSelected(col: any): boolean {
     return this.selectedColumns.some((c: any) => c.key === col.key);
   }
 
   private applyColumnSelection(selected: any[]) {
     const selectedKeys = new Set(selected.map((c: any) => c.key));
-    this.tableColumns.forEach(col => {
+    this.tableColumns.forEach((col) => {
       col.selected = selectedKeys.has(col.key);
     });
   }

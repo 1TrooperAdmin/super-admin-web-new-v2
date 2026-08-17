@@ -12,24 +12,24 @@
       <div class="ag-format-container">
         <div class="ag-courses_box">
           @for (list of dashboardData(); track list.key; let i = $index) {
-            <div class="col-3">
-              <div class="ag-courses_item">
-                <div [routerLink]="list.routerPath" class="ag-courses-item_link">
-                  <div class="ag-courses-item_bg" [style.background-color]="colorList[i]"></div>
+          <div class="col-3">
+            <div class="ag-courses_item">
+              <div [routerLink]="list.routerPath" class="ag-courses-item_link">
+                <div class="ag-courses-item_bg" [style.background-color]="colorList[i]"></div>
 
-                  <div class="ag-courses-item_title">
-                    {{ list.count }}
-                  </div>
+                <div class="ag-courses-item_title">
+                  {{ list.count }}
+                </div>
 
-                  <div class="ag-courses-item_date-box">
-                    <i [class]="list.icon" style="font-size: 1rem"></i>
-                    <span class="ag-courses-item_date">
-                      {{ list.desc }}
-                    </span>
-                  </div>
+                <div class="ag-courses-item_date-box">
+                  <i [class]="list.icon" style="font-size: 1rem"></i>
+                  <span class="ag-courses-item_date">
+                    {{ list.desc }}
+                  </span>
                 </div>
               </div>
             </div>
+          </div>
           }
         </div>
       </div>

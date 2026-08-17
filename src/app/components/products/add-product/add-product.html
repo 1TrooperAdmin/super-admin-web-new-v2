@@ -8,14 +8,14 @@
                         <label>Product Name*</label>
                     </span>
                     @if ((formSubmitted || formAbsCtrl['productName'].touched) && formAbsCtrl['productName'].errors) {
-                        <div class="mt-1">
-                            @if (formAbsCtrl['productName'].errors?.['required']) {
-                                <small class="invalid">Product Name is required!</small>
-                            }
-                            @if (formAbsCtrl['productName'].errors?.['unavailable']) {
-                                <small class="invalid">Product Name already exists!</small>
-                            }
-                        </div>
+                    <div class="mt-1">
+                        @if (formAbsCtrl['productName'].errors?.['required']) {
+                        <small class="invalid">Product Name is required!</small>
+                        }
+                        @if (formAbsCtrl['productName'].errors?.['unavailable']) {
+                        <small class="invalid">Product Name already exists!</small>
+                        }
+                    </div>
                     }
                 </div>
             </div>
@@ -33,15 +33,16 @@
                         <input pInputText formControlName="dataSourceURL" />
                         <label>Data Source URL*</label>
                     </span>
-                    @if ((formSubmitted || formAbsCtrl['dataSourceURL'].touched) && formAbsCtrl['dataSourceURL'].errors) {
-                        <div class="mt-1">
-                            @if (formAbsCtrl['dataSourceURL'].errors?.['required']) {
-                                <small class="invalid">Data Source URL is required!</small>
-                            }
-                            @if (formAbsCtrl['dataSourceURL'].errors?.['pattern']) {
-                                <small class="invalid">Please provide valid URL!</small>
-                            }
-                        </div>
+                    @if ((formSubmitted || formAbsCtrl['dataSourceURL'].touched) && formAbsCtrl['dataSourceURL'].errors)
+                    {
+                    <div class="mt-1">
+                        @if (formAbsCtrl['dataSourceURL'].errors?.['required']) {
+                        <small class="invalid">Data Source URL is required!</small>
+                        }
+                        @if (formAbsCtrl['dataSourceURL'].errors?.['pattern']) {
+                        <small class="invalid">Please provide valid URL!</small>
+                        }
+                    </div>
                     }
                 </div>
             </div>
@@ -52,14 +53,14 @@
                         <label>Base URL*</label>
                     </span>
                     @if ((formSubmitted || formAbsCtrl['baseURL'].touched) && formAbsCtrl['baseURL'].errors) {
-                        <div class="mt-1">
-                            @if (formAbsCtrl['baseURL'].errors?.['required']) {
-                                <small class="invalid">Base URL is required!</small>
-                            }
-                            @if (formAbsCtrl['baseURL'].errors?.['pattern']) {
-                                <small class="invalid">Please provide valid URL!</small>
-                            }
-                        </div>
+                    <div class="mt-1">
+                        @if (formAbsCtrl['baseURL'].errors?.['required']) {
+                        <small class="invalid">Base URL is required!</small>
+                        }
+                        @if (formAbsCtrl['baseURL'].errors?.['pattern']) {
+                        <small class="invalid">Please provide valid URL!</small>
+                        }
+                    </div>
                     }
                 </div>
             </div>
@@ -70,14 +71,14 @@
                         <label>Amazon S3 URL*</label>
                     </span>
                     @if ((formSubmitted || formAbsCtrl['amazonS3URL'].touched) && formAbsCtrl['amazonS3URL'].errors) {
-                        <div class="mt-1">
-                            @if (formAbsCtrl['amazonS3URL'].errors?.['required']) {
-                                <small class="invalid">s3 URL is required!</small>
-                            }
-                            @if (formAbsCtrl['amazonS3URL'].errors?.['pattern']) {
-                                <small class="invalid">Please provide valid URL!</small>
-                            }
-                        </div>
+                    <div class="mt-1">
+                        @if (formAbsCtrl['amazonS3URL'].errors?.['required']) {
+                        <small class="invalid">s3 URL is required!</small>
+                        }
+                        @if (formAbsCtrl['amazonS3URL'].errors?.['pattern']) {
+                        <small class="invalid">Please provide valid URL!</small>
+                        }
+                    </div>
                     }
                 </div>
             </div>
@@ -88,23 +89,23 @@
                         <label>Web URL*</label>
                     </span>
                     @if ((formSubmitted || formAbsCtrl['webURL'].touched) && formAbsCtrl['webURL'].errors) {
-                        <div class="mt-1">
-                            @if (formAbsCtrl['webURL'].errors?.['required']) {
-                                <small class="invalid">Web URL is required!</small>
-                            }
-                            @if (formAbsCtrl['webURL'].errors?.['pattern']) {
-                                <small class="invalid">Please provide valid URL!</small>
-                            }
-                        </div>
+                    <div class="mt-1">
+                        @if (formAbsCtrl['webURL'].errors?.['required']) {
+                        <small class="invalid">Web URL is required!</small>
+                        }
+                        @if (formAbsCtrl['webURL'].errors?.['pattern']) {
+                        <small class="invalid">Please provide valid URL!</small>
+                        }
+                    </div>
                     }
                 </div>
             </div>
         </div>
         @if (mode !== 'View') {
-            <div class="form-footer flex justify-content-end mt-4">
-          <button pButton type="button" severity="secondary" class="m-2" (click)="cancel()">Cancel</button>
-<button pButton type="submit" class="m-2">Submit</button>
-            </div>
+        <div class="form-footer flex justify-content-end mt-4">
+            <button pButton type="button" severity="secondary" class="m-2" (click)="cancel()">Cancel</button>
+            <button pButton type="submit" class="m-2">Submit</button>
+        </div>
         }
     </form>
 </div>

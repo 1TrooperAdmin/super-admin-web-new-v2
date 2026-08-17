@@ -6,10 +6,10 @@
           <label>Allow Datasource</label>
           <div class="flex flex-wrap gap-3 mt-2">
             @for (list of allowDataSources; track list.key) {
-              <div class="field-checkbox">
-                <p-radio-button [inputId]="list.key" [value]="list.key" formControlName="allowDatasource" />
-                <label [for]="list.key" class="ml-2">{{ list.name }}</label>
-              </div>
+            <div class="field-checkbox">
+              <p-radio-button [inputId]="list.key" [value]="list.key" formControlName="allowDatasource" />
+              <label [for]="list.key" class="ml-2">{{ list.name }}</label>
+            </div>
             }
           </div>
         </div>
@@ -22,10 +22,10 @@
             <label>Email*</label>
           </span>
           @if ((formSubmitted || formAbsCtrl['email'].touched) && formAbsCtrl['email'].errors) {
-            <div class="mt-1">
-              @if (formAbsCtrl['email'].errors?.['required']) { <small class="invalid">Email is required!</small> }
-              @if (formAbsCtrl['email'].errors?.['email']) { <small class="invalid">Invalid email format!</small> }
-            </div>
+          <div class="mt-1">
+            @if (formAbsCtrl['email'].errors?.['required']) { <small class="invalid">Email is required!</small> }
+            @if (formAbsCtrl['email'].errors?.['email']) { <small class="invalid">Invalid email format!</small> }
+          </div>
           }
         </div>
       </div>
@@ -36,9 +36,9 @@
             <label>Username*</label>
           </span>
           @if ((formSubmitted || formAbsCtrl['username'].touched) && formAbsCtrl['username'].errors) {
-            <div class="mt-1">
-              @if (formAbsCtrl['username'].errors?.['required']) { <small class="invalid">Username is required!</small> }
-            </div>
+          <div class="mt-1">
+            @if (formAbsCtrl['username'].errors?.['required']) { <small class="invalid">Username is required!</small> }
+          </div>
           }
         </div>
       </div>
@@ -49,9 +49,10 @@
             <label>First Name*</label>
           </span>
           @if ((formSubmitted || formAbsCtrl['firstName'].touched) && formAbsCtrl['firstName'].errors) {
-            <div class="mt-1">
-              @if (formAbsCtrl['firstName'].errors?.['required']) { <small class="invalid">First Name is required!</small> }
-            </div>
+          <div class="mt-1">
+            @if (formAbsCtrl['firstName'].errors?.['required']) { <small class="invalid">First Name is required!</small>
+            }
+          </div>
           }
         </div>
       </div>
@@ -69,8 +70,9 @@
             <p-datepicker formControlName="startDate" [appendTo]="'body'"></p-datepicker>
             <label>Start Date*</label>
           </span>
-          @if ((formSubmitted || form.get('startDate')?.touched || form.get('endDate')?.touched) && form.hasError('dateRangeError')) {
-            <div class="mt-1"><small class="invalid">End Date must be after Start Date!</small></div>
+          @if ((formSubmitted || form.get('startDate')?.touched || form.get('endDate')?.touched) &&
+          form.hasError('dateRangeError')) {
+          <div class="mt-1"><small class="invalid">End Date must be after Start Date!</small></div>
           }
         </div>
       </div>
@@ -80,46 +82,47 @@
             <p-datepicker formControlName="endDate" [appendTo]="'body'"></p-datepicker>
             <label>End Date*</label>
           </span>
-          @if ((formSubmitted || form.get('endDate')?.touched || form.get('startDate')?.touched) && form.hasError('dateRangeError')) {
-            <div class="mt-1"><small class="invalid">End Date must be after Start Date!</small></div>
+          @if ((formSubmitted || form.get('endDate')?.touched || form.get('startDate')?.touched) &&
+          form.hasError('dateRangeError')) {
+          <div class="mt-1"><small class="invalid">End Date must be after Start Date!</small></div>
           }
         </div>
       </div>
       <div class="col-12">
         <div class="input-group">
-         <p-select [options]="realms" formControlName="realm" placeholder="Select Realm*"
-    optionValue="_id" optionLabel="name" [showClear]="true" [appendTo]="'body'" [multiple]="true">
-    <ng-template #header>
-        <div class="p-3">
-            <p-checkbox [ngModel]="allRealmsSelected()" [ngModelOptions]="{ standalone: true }"
-                        [binary]="true" [indeterminate]="someRealmsSelected()"
-                        (ngModelChange)="onToggleAllRealms($event)" label="Select All" />
-        </div>
-    </ng-template>
-    <ng-template let-realm #item>
-        <div class="flex items-center gap-2">
-            <p-checkbox [ngModel]="isRealmSelected(realm)" [ngModelOptions]="{ standalone: true }"
-                        [binary]="true" [tabindex]="-1" [readonly]="true" />
-            <span>{{ realm.name }}</span>
-        </div>
-    </ng-template>
-    <ng-template #selectedItem>
-        <span>{{ selectedRealmsLabel() }}</span>
-    </ng-template>
-</p-select>
+          <p-select [options]="realms" formControlName="realm" placeholder="Select Realm*" optionValue="_id"
+            optionLabel="name" [showClear]="true" [appendTo]="'body'" [multiple]="true">
+            <ng-template #header>
+              <div class="p-3">
+                <p-checkbox [ngModel]="allRealmsSelected()" [ngModelOptions]="{ standalone: true }" [binary]="true"
+                  [indeterminate]="someRealmsSelected()" (ngModelChange)="onToggleAllRealms($event)"
+                  label="Select All" />
+              </div>
+            </ng-template>
+            <ng-template let-realm #item>
+              <div class="flex items-center gap-2">
+                <p-checkbox [ngModel]="isRealmSelected(realm)" [ngModelOptions]="{ standalone: true }" [binary]="true"
+                  [tabindex]="-1" [readonly]="true" />
+                <span>{{ realm.name }}</span>
+              </div>
+            </ng-template>
+            <ng-template #selectedItem>
+              <span>{{ selectedRealmsLabel() }}</span>
+            </ng-template>
+          </p-select>
           @if ((formSubmitted || formAbsCtrl['realm'].touched) && formAbsCtrl['realm'].errors) {
-            <div class="mt-1">
-              @if (formAbsCtrl['realm'].errors?.['required']) { <small class="invalid">Realm is required!</small> }
-            </div>
+          <div class="mt-1">
+            @if (formAbsCtrl['realm'].errors?.['required']) { <small class="invalid">Realm is required!</small> }
+          </div>
           }
         </div>
       </div>
     </div>
     @if (mode !== 'View') {
-      <div class="form-footer flex justify-content-end mt-4">
-        <button pButton type="button" severity="secondary" class="m-2" (click)="cancel()">Cancel</button>
-        <button pButton type="submit" class="m-2">Submit</button>
-      </div>
+    <div class="form-footer flex justify-content-end mt-4">
+      <button pButton type="button" severity="secondary" class="m-2" (click)="cancel()">Cancel</button>
+      <button pButton type="submit" class="m-2">Submit</button>
+    </div>
     }
   </form>
 </div>

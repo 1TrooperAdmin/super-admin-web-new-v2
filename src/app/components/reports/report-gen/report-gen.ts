@@ -13,7 +13,7 @@ import { ProductService } from '../../products/products.service';
   standalone: true,
   imports: [AppCommonModule],
   templateUrl: './report-gen.html',
-  styleUrl: './report-gen.scss'
+  styleUrl: './report-gen.scss',
 })
 export class ReportGen implements OnInit, OnDestroy {
   public ref = inject(DynamicDialogRef);
@@ -48,37 +48,37 @@ export class ReportGen implements OnInit, OnDestroy {
         products: [[]],
         users: [[]],
         report_type: [''],
-        key: [this.key]
+        key: [this.key],
       });
 
       if (this.key === 'customer-user') {
         this.getAllCustomers();
 
-        this.form.get('customer')?.valueChanges.pipe(
-          debounceTime(300)
-        ).subscribe((value) => {
-          if (value) {
-            this.getAllUsers(value);
-            this.getCustomerByID(value);
-          } else {
-            this.products = [];
-            this.users = [];
-          }
-        });
-
+        this.form
+          .get('customer')
+          ?.valueChanges.pipe(debounceTime(300))
+          .subscribe((value) => {
+            if (value) {
+              this.getAllUsers(value);
+              this.getCustomerByID(value);
+            } else {
+              this.products = [];
+              this.users = [];
+            }
+          });
       } else if (this.key === 'customer-product') {
         this.getAllCustomers();
 
-        this.form.get('customer')?.valueChanges.pipe(
-          debounceTime(300)
-        ).subscribe((value) => {
-          if (value) {
-            this.getCustomerByID(value);
-          } else {
-            this.products = [];
-          }
-        });
-
+        this.form
+          .get('customer')
+          ?.valueChanges.pipe(debounceTime(300))
+          .subscribe((value) => {
+            if (value) {
+              this.getCustomerByID(value);
+            } else {
+              this.products = [];
+            }
+          });
       } else {
         this.getAllProducts();
       }
@@ -100,69 +100,75 @@ export class ReportGen implements OnInit, OnDestroy {
   }
 
   get productsControl() {
-  return this.form.get('products');
-}
+    return this.form.get('products');
+  }
 
-allProductsSelected(): boolean {
-  const selected = this.productsControl?.value ?? [];
-  return this.products.length > 0 && selected.length === this.products.length;
-}
+  allProductsSelected(): boolean {
+    const selected = this.productsControl?.value ?? [];
+    return this.products.length > 0 && selected.length === this.products.length;
+  }
 
-someProductsSelected(): boolean {
-  const selected = this.productsControl?.value ?? [];
-  return selected.length > 0 && !this.allProductsSelected();
-}
+  someProductsSelected(): boolean {
+    const selected = this.productsControl?.value ?? [];
+    return selected.length > 0 && !this.allProductsSelected();
+  }
 
-isProductSelected(product: any): boolean {
-  const selected = this.productsControl?.value ?? [];
-  return selected.includes(product._id);
-}
+  isProductSelected(product: any): boolean {
+    const selected = this.productsControl?.value ?? [];
+    return selected.includes(product._id);
+  }
 
-onToggleAllProducts(checked: boolean) {
-  this.productsControl?.setValue(checked ? this.products.map(p => p._id) : []);
-}
+  onToggleAllProducts(checked: boolean) {
+    this.productsControl?.setValue(checked ? this.products.map((p) => p._id) : []);
+  }
 
-selectedProductsLabel(): string {
-  const selected = this.productsControl?.value ?? [];
-  if (selected.length === 0) return '';
-  if (selected.length > 3) return `${selected.length} items selected`;
-  return selected.map((id: string) => this.products.find(p => p._id === id)?.name).filter(Boolean).join(', ');
-}
+  selectedProductsLabel(): string {
+    const selected = this.productsControl?.value ?? [];
+    if (selected.length === 0) return '';
+    if (selected.length > 3) return `${selected.length} items selected`;
+    return selected
+      .map((id: string) => this.products.find((p) => p._id === id)?.name)
+      .filter(Boolean)
+      .join(', ');
+  }
 
-// --- Users (customer-user form only) ---
-get usersControl() {
-  return this.form.get('users');
-}
+  // --- Users (customer-user form only) ---
+  get usersControl() {
+    return this.form.get('users');
+  }
 
-allUsersSelected(): boolean {
-  const selected = this.usersControl?.value ?? [];
-  return this.users.length > 0 && selected.length === this.users.length;
-}
+  allUsersSelected(): boolean {
+    const selected = this.usersControl?.value ?? [];
+    return this.users.length > 0 && selected.length === this.users.length;
+  }
 
-someUsersSelected(): boolean {
-  const selected = this.usersControl?.value ?? [];
-  return selected.length > 0 && !this.allUsersSelected();
-}
+  someUsersSelected(): boolean {
+    const selected = this.usersControl?.value ?? [];
+    return selected.length > 0 && !this.allUsersSelected();
+  }
 
-isUserSelected(user: any): boolean {
-  const selected = this.usersControl?.value ?? [];
-  return selected.includes(user._id);
-}
+  isUserSelected(user: any): boolean {
+    const selected = this.usersControl?.value ?? [];
+    return selected.includes(user._id);
+  }
 
-onToggleAllUsers(checked: boolean) {
-  this.usersControl?.setValue(checked ? this.users.map(u => u._id) : []);
-}
+  onToggleAllUsers(checked: boolean) {
+    this.usersControl?.setValue(checked ? this.users.map((u) => u._id) : []);
+  }
 
-selectedUsersLabel(): string {
-  const selected = this.usersControl?.value ?? [];
-  if (selected.length === 0) return '';
-  if (selected.length > 3) return `${selected.length} items selected`;
-  return selected.map((id: string) => this.users.find(u => u._id === id)?.username).filter(Boolean).join(', ');
-}
+  selectedUsersLabel(): string {
+    const selected = this.usersControl?.value ?? [];
+    if (selected.length === 0) return '';
+    if (selected.length > 3) return `${selected.length} items selected`;
+    return selected
+      .map((id: string) => this.users.find((u) => u._id === id)?.username)
+      .filter(Boolean)
+      .join(', ');
+  }
 
   getAllCustomers() {
     const getAllCustomerApi = this.customerService.getAll().subscribe({
-      next: resData => {
+      next: (resData) => {
         const { status, data, message } = resData;
         if (status) {
           this.customers = data; // was data.customer — see Open Item #1
@@ -170,9 +176,12 @@ selectedUsersLabel(): string {
           this.commonService.showError('Customers', message);
         }
       },
-      error: err => {
-        this.commonService.showError('Customers', err.error.message ? err.error.message : 'Something went wrong, Please try again!');
-      }
+      error: (err) => {
+        this.commonService.showError(
+          'Customers',
+          err.error.message ? err.error.message : 'Something went wrong, Please try again!',
+        );
+      },
     });
 
     this.subscriptions.push(getAllCustomerApi);
@@ -180,16 +189,19 @@ selectedUsersLabel(): string {
 
   getCustomerByID(id: string) {
     const getCustomerByIDApi = this.customerService.getByID(id).subscribe({
-      next: resData => {
+      next: (resData) => {
         if (resData.status) {
           this.products = resData.data.customer.products;
         } else {
           this.commonService.showError('Products', resData.message);
         }
       },
-      error: err => {
-        this.commonService.showError('Products', err.error.message ? err.error.message : 'Something went wrong, Please try again!');
-      }
+      error: (err) => {
+        this.commonService.showError(
+          'Products',
+          err.error.message ? err.error.message : 'Something went wrong, Please try again!',
+        );
+      },
     });
 
     this.subscriptions.push(getCustomerByIDApi);
@@ -197,7 +209,7 @@ selectedUsersLabel(): string {
 
   getAllUsers(customer: string) {
     const getAllUserApi = this.userService.getAllUsersByCustomer({ customer }).subscribe({
-      next: resData => {
+      next: (resData) => {
         if (resData.status) {
           // NOTE: unconfirmed shape — see flag below
           this.users = resData.data.user;
@@ -205,9 +217,12 @@ selectedUsersLabel(): string {
           this.commonService.showError('Users', resData.message);
         }
       },
-      error: err => {
-        this.commonService.showError('Users', err.error.message ? err.error.message : 'Something went wrong, Please try again!');
-      }
+      error: (err) => {
+        this.commonService.showError(
+          'Users',
+          err.error.message ? err.error.message : 'Something went wrong, Please try again!',
+        );
+      },
     });
 
     this.subscriptions.push(getAllUserApi);
@@ -215,7 +230,7 @@ selectedUsersLabel(): string {
 
   getAllProducts() {
     const getAllProductsApi = this.productService.getProductsForDD().subscribe({
-      next: resData => {
+      next: (resData) => {
         if (resData.status) {
           // NOTE: unconfirmed shape — see flag below
           this.products = resData.data.product;
@@ -223,9 +238,12 @@ selectedUsersLabel(): string {
           this.commonService.showError('Products', resData.message);
         }
       },
-      error: err => {
-        this.commonService.showError('Products', err.error.message ? err.error.message : 'Something went wrong, Please try again!');
-      }
+      error: (err) => {
+        this.commonService.showError(
+          'Products',
+          err.error.message ? err.error.message : 'Something went wrong, Please try again!',
+        );
+      },
     });
 
     this.subscriptions.push(getAllProductsApi);
@@ -234,7 +252,7 @@ selectedUsersLabel(): string {
   ngOnDestroy() {
     this.ref.close();
 
-    this.subscriptions.forEach(subscription => {
+    this.subscriptions.forEach((subscription) => {
       if (subscription) {
         subscription.unsubscribe();
       }

@@ -5,7 +5,7 @@
                 Datasources
             </div>
             <div class="action-container">
-             <a pButton [routerLink]="['/datasource/create']" class="p-button-sm">Create</a>
+                <a pButton [routerLink]="['/datasource/create']" class="p-button-sm">Create</a>
             </div>
         </div>
 
@@ -15,9 +15,8 @@
             <div class="action-container flex align-items-center">
 
                 <div class="input-group mr-3">
-                    <p-select [options]="realms" [formControl]="searchStr" optionValue="_id"
-                        optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
-                        placeholder="Search/Select Realm">
+                    <p-select [options]="realms" [formControl]="searchStr" optionValue="_id" optionLabel="name"
+                        [filter]="true" filterBy="name" [showClear]="true" placeholder="Search/Select Realm">
                         <ng-template #selectedItem let-selectedOption>
                             <div class="flex align-items-center gap-2">
                                 <div>{{ selectedOption?.name }}</div>
@@ -30,55 +29,53 @@
                         </ng-template>
                     </p-select>
                 </div>
-               <button pButton type="button" (click)="resetSearch()" severity="secondary" class="p-button-sm">
-  Reset
-</button>
+                <button pButton type="button" (click)="resetSearch()" severity="secondary" class="p-button-sm">
+                    Reset
+                </button>
             </div>
         </div>
     </div>
     <div class="table-container col-12">
         <div class="col table-row">
             <div class="col border-0 shadow-none card p-0 table-col">
-                <p-table #dt class="list-table" [value]="data" [scrollable]="true" [loading]="loading" [scrollHeight]="'calc(100% - 65px)'" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
-                    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [columns]="tableColumns"
-                    [rowsPerPageOptions]="rowPerPage" (onPage)="pageChange($event)">
+                <p-table #dt class="list-table" [value]="data" [scrollable]="true" [loading]="loading"
+                    [scrollHeight]="'calc(100% - 65px)'" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
+                    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+                    [columns]="tableColumns" [rowsPerPageOptions]="rowPerPage" (onPage)="pageChange($event)">
                     <ng-template #header let-columns>
                         <tr>
                             @for (col of columns; track col.key) {
-                                <th [pSortableColumn]="col.key" [style.width]="col.width"
-                                    [style.max-width]="col.width" [class.text-center]="col.key === 'sno'">
-                                    <div class="d-inline">
-                                        <span>{{ col.name }}</span>
-                                        @if (!['sno', 'action', 'desc', 'status'].includes(col.key)) {
-                                            <p-sort-icon [field]="col.key"></p-sort-icon>
-                                        }
-                                    </div>
-                                </th>
+                            <th [pSortableColumn]="col.key" [style.width]="col.width" [style.max-width]="col.width"
+                                [class.text-center]="col.key === 'sno'">
+                                <div class="d-inline">
+                                    <span>{{ col.name }}</span>
+                                    @if (!['sno', 'action', 'desc', 'status'].includes(col.key)) {
+                                    <p-sort-icon [field]="col.key"></p-sort-icon>
+                                    }
+                                </div>
+                            </th>
                             }
                         </tr>
                     </ng-template>
                     <ng-template #body let-row let-rowIndex="rowIndex" let-columns="columns">
                         <tr>
                             @for (col of columns; track col.key) {
-                                <td [style.width]="col.width" [style.max-width]="col.width" [style.text-align]="col.align">
-                                    @if (col.key === 'sno') {
-                                        <div class="text-center" [pTooltip]="first + rowIndex + 1" tooltipPosition="bottom">
-                                            {{ first + rowIndex + 1 }}
-                                        </div>
-                                    } @else if (col.key === 'status') {
-                                        <div class="text-center">
-                                            <p-toggle-switch [(ngModel)]="row[col.key]"
-                                                (onChange)="statusChange($event, row._id)"></p-toggle-switch>
-                                        </div>
-                                    } @else {
-                                        <div [pTooltip]="row[col.key]" tooltipPosition="bottom">
-                                            {{ row[col.key] }}
-                                        </div>
-                                    }
-
-                                    <!-- action column intentionally left commented in the source —
-                                         carried forward as-is, not re-enabled -->
-                                </td>
+                            <td [style.width]="col.width" [style.max-width]="col.width" [style.text-align]="col.align">
+                                @if (col.key === 'sno') {
+                                <div class="text-center" [pTooltip]="first + rowIndex + 1" tooltipPosition="bottom">
+                                    {{ first + rowIndex + 1 }}
+                                </div>
+                                } @else if (col.key === 'status') {
+                                <div class="text-center">
+                                    <p-toggle-switch [(ngModel)]="row[col.key]"
+                                        (onChange)="statusChange($event, row._id)"></p-toggle-switch>
+                                </div>
+                                } @else {
+                                <div [pTooltip]="row[col.key]" tooltipPosition="bottom">
+                                    {{ row[col.key] }}
+                                </div>
+                                }
+                            </td>
                             }
                         </tr>
                     </ng-template>
@@ -88,5 +85,4 @@
     </div>
 </div>
 
-<!-- delete confirm dialog -->
 <p-confirm-dialog></p-confirm-dialog>

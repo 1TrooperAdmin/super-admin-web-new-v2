@@ -17,15 +17,15 @@
                         </p-iconfield>
                     </div>
 
-               <div class="field">
-    <p-iconfield iconPosition="right">
-        <p-inputicon class="pi pi-lock" />
-        <input [type]="showPassword() ? 'text' : 'password'" formControlName="password"
-            class="p-inputtext-sm w-17rem" pInputText placeholder="Password" />
-        <p-inputicon [class]="showPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"
-            class="cursor-pointer" (click)="togglePasswordVisibility()" />
-    </p-iconfield>
-</div>
+                    <div class="field">
+                        <p-iconfield iconPosition="right">
+                            <p-inputicon class="pi pi-lock" />
+                            <input [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+                                class="p-inputtext-sm w-17rem" pInputText placeholder="Password" />
+                            <p-inputicon [class]="showPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"
+                                class="cursor-pointer" (click)="togglePasswordVisibility()" />
+                        </p-iconfield>
+                    </div>
 
                     <div class="py-4 px-0">
                         <button type="submit" pButton [disabled]="signInForm.invalid || isSubmitting()"

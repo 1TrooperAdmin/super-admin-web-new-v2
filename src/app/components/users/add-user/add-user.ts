@@ -67,7 +67,7 @@ export class AddUser implements OnInit, OnDestroy {
 
 
 get realmControl() {
-  return this.form.get('realm'); // adjust 'form' if this component uses a different FormGroup name
+  return this.form.get('realm'); 
 }
 
 allRealmsSelected(): boolean {

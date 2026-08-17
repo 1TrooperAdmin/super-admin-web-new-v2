@@ -16,7 +16,7 @@ import { ActivatedRoute } from '@angular/router';
   imports: [AppCommonModule],
   providers: [DialogService, ConfirmationService],
   templateUrl: './realm.html',
-  styleUrl: './realm.scss'
+  styleUrl: './realm.scss',
 })
 export class Realm implements OnInit, OnDestroy {
   private dialogService = inject(DialogService);
@@ -63,13 +63,13 @@ export class Realm implements OnInit, OnDestroy {
     this.subscriptions.push(
       this.searchStr.valueChanges.pipe(debounceTime(300)).subscribe(() => {
         this.getList();
-      })
+      }),
     );
 
     this.subscriptions.push(
-      this.route.params.subscribe(params => {
+      this.route.params.subscribe((params) => {
         this.isViewMode.set(params['id'] === 'view');
-      })
+      }),
     );
   }
 
@@ -83,7 +83,7 @@ export class Realm implements OnInit, OnDestroy {
       rejectButtonStyleClass: 'p-button-text p-button-text',
       acceptIcon: 'none',
       rejectIcon: 'none',
-      accept: () => this.delete(_id)
+      accept: () => this.delete(_id),
     });
   }
 
@@ -108,7 +108,7 @@ export class Realm implements OnInit, OnDestroy {
       modal: true,
       closable: true,
       maximizable: false,
-      data: dataForModal
+      data: dataForModal,
     });
 
     this.ref?.onClose.subscribe((data: any) => {
@@ -134,7 +134,7 @@ export class Realm implements OnInit, OnDestroy {
     this.loader.show();
     this.subscriptions.push(
       this.realmService.create(reqData).subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData.status) {
             this.commonService.showSuccess('Realm', resData.message);
             this.getList();
@@ -142,11 +142,14 @@ export class Realm implements OnInit, OnDestroy {
             this.commonService.showError('Realm', resData.message);
           }
         },
-        error: err => {
-          this.commonService.showError('Realm', err.error?.message ?? 'Something went wrong, Please try again!');
+        error: (err) => {
+          this.commonService.showError(
+            'Realm',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
         },
         complete: () => this.loader.hide(),
-      })
+      }),
     );
   }
 
@@ -159,13 +162,13 @@ export class Realm implements OnInit, OnDestroy {
       product: data.product,
       allow_datasource: data.allowDatasource,
       superUserId: this.storageService.getUser()?._id,
-      _id: data._id
+      _id: data._id,
     };
 
     this.loader.show();
     this.subscriptions.push(
       this.realmService.update(reqData).subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData.status) {
             this.commonService.showSuccess('Realm', resData.message);
             this.getList();
@@ -173,12 +176,15 @@ export class Realm implements OnInit, OnDestroy {
             this.commonService.showError('Realm', resData.message);
           }
         },
-        error: err => {
+        error: (err) => {
           this.loader.hide();
-          this.commonService.showError('Realm', err.error?.message ?? 'Something went wrong, Please try again!');
+          this.commonService.showError(
+            'Realm',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
         },
         complete: () => this.loader.hide(),
-      })
+      }),
     );
   }
 
@@ -186,7 +192,7 @@ export class Realm implements OnInit, OnDestroy {
     this.loading.set(true);
     this.subscriptions.push(
       this.realmService.delete({ _id: id }).subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData.status) {
             this.commonService.showSuccess('Realm', 'Deleted successfully');
             this.getList();
@@ -194,11 +200,14 @@ export class Realm implements OnInit, OnDestroy {
             this.commonService.showError('Realm', resData.message);
           }
         },
-        error: err => {
-          this.commonService.showError('Realm', err.error?.message ?? 'Something went wrong, Please try again!');
+        error: (err) => {
+          this.commonService.showError(
+            'Realm',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
         },
         complete: () => this.loading.set(false),
-      })
+      }),
     );
   }
 
@@ -207,13 +216,13 @@ export class Realm implements OnInit, OnDestroy {
       name: this.searchStr.value,
       limit: this.limit(),
       offset: this.offset(),
-      customer: localStorage.getItem('CustomerID')
+      customer: localStorage.getItem('CustomerID'),
     };
 
     this.loading.set(true);
     this.subscriptions.push(
       this.realmService.getList(reqData).subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData.status) {
             this.totalRecords.set(resData.data.total);
             this.data.set(resData.data.realms);
@@ -221,11 +230,14 @@ export class Realm implements OnInit, OnDestroy {
             this.commonService.showError('Realm', resData.message);
           }
         },
-        error: err => {
-          this.commonService.showError('Realm', err.error?.message ?? 'Something went wrong, Please try again!');
+        error: (err) => {
+          this.commonService.showError(
+            'Realm',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
         },
         complete: () => this.loading.set(false),
-      })
+      }),
     );
   }
 
@@ -235,7 +247,7 @@ export class Realm implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.ref?.close();
-    this.subscriptions.forEach(sub => sub.unsubscribe());
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
 
   pageChange(ev: any) {

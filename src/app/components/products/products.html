@@ -5,7 +5,7 @@
                 Products
             </div>
             <div class="action-container">
-          <button pButton type="button" (click)="addDialog('Add')" class="p-button-sm">Create</button>
+                <button pButton type="button" (click)="addDialog('Add')" class="p-button-sm">Create</button>
             </div>
         </div>
 
@@ -13,10 +13,11 @@
             <div class="flex align-items-center font-bold"></div>
             <div class="action-container flex align-items-center">
                 <div class="p-inputgroup mr-2">
-        
+
                     <input pInputText placeholder="Search Products" [formControl]="searchStr" />
                 </div>
-              <button pButton type="button" (click)="resetSearch()" severity="secondary" class="p-button-sm">Reset</button>
+                <button pButton type="button" (click)="resetSearch()" severity="secondary"
+                    class="p-button-sm">Reset</button>
             </div>
         </div>
     </div>
@@ -54,11 +55,14 @@
                                     {{ dt.first() + rowIndex + 1 }}
                                 </div>
                                 } @else if (col.key === 'action') {
-                               <div class="action-td">
-    <i class="pi pi-eye" pTooltip="View" tooltipPosition="bottom" (click)="viewDialog(row, 'View')"></i>
-    <i class="pi pi-pencil" pTooltip="Edit" tooltipPosition="bottom" (click)="editDialog(row, 'Update')"></i>
-    <i class="pi pi-trash" pTooltip="Delete" tooltipPosition="bottom" (click)="deleteConfirm($event, row._id)"></i>
-</div>
+                                <div class="action-td">
+                                    <i class="pi pi-eye" pTooltip="View" tooltipPosition="bottom"
+                                        (click)="viewDialog(row, 'View')"></i>
+                                    <i class="pi pi-pencil" pTooltip="Edit" tooltipPosition="bottom"
+                                        (click)="editDialog(row, 'Update')"></i>
+                                    <i class="pi pi-trash" pTooltip="Delete" tooltipPosition="bottom"
+                                        (click)="deleteConfirm($event, row._id)"></i>
+                                </div>
                                 } @else {
                                 <div [pTooltip]="row[col.key]" tooltipPosition="bottom">
                                     {{ row[col.key] }}
