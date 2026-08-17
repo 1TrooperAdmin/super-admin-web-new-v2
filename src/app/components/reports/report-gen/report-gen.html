@@ -1,0 +1,175 @@
+<div class="add-form">
+    <ng-container [ngSwitch]="key">
+        <form [formGroup]="form" *ngSwitchCase="'customer-user'">
+            <div class="grid">
+                <div class="col-12">
+                    <div class="input-group mt-4">
+                        <p-select [options]="customers" [appendTo]="'body'" formControlName="customer"
+                            optionValue="_id" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+                            placeholder="Customer">
+                            <ng-template #selectedItem let-selectedOption>
+                                @if (selectedOption) {
+                                    <div class="flex align-items-center gap-2">
+                                        <div>{{ selectedOption?.name }}</div>
+                                    </div>
+                                }
+                            </ng-template>
+                            <ng-template #item let-customer>
+                                <div class="flex align-items-center gap-2">
+                                    <div>{{ customer.name }}</div>
+                                </div>
+                            </ng-template>
+                        </p-select>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="input-group mt-4">
+                        <p-select [options]="products" formControlName="products" placeholder="Select Products"
+                            optionValue="_id" optionLabel="name" [appendTo]="'body'" [showClear]="true"
+                            [multiple]="true" [filter]="true" filterBy="name">
+                            <ng-template #header>
+                                <div class="p-3">
+                                    <p-checkbox [ngModel]="allProductsSelected()" [ngModelOptions]="{ standalone: true }"
+                                        [binary]="true" [indeterminate]="someProductsSelected()"
+                                        (ngModelChange)="onToggleAllProducts($event)" label="Select All" />
+                                </div>
+                            </ng-template>
+                            <ng-template let-product #item>
+                                <div class="flex align-items-center gap-2">
+                                    <p-checkbox [ngModel]="isProductSelected(product)" [ngModelOptions]="{ standalone: true }"
+                                        [binary]="true" [tabindex]="-1" [readonly]="true" />
+                                    <span>{{ product.name }}</span>
+                                </div>
+                            </ng-template>
+                            <ng-template #selectedItem>
+                                <span>{{ selectedProductsLabel() }}</span>
+                            </ng-template>
+                        </p-select>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="input-group mt-4">
+                        <div class="input-group mt-4">
+                            <p-select [options]="users" formControlName="users" placeholder="Select User"
+                                optionValue="_id" optionLabel="username" [appendTo]="'body'" [showClear]="true"
+                                [multiple]="true" [filter]="true" filterBy="username">
+                                <ng-template #header>
+                                    <div class="p-3">
+                                        <p-checkbox [ngModel]="allUsersSelected()" [ngModelOptions]="{ standalone: true }"
+                                            [binary]="true" [indeterminate]="someUsersSelected()"
+                                            (ngModelChange)="onToggleAllUsers($event)" label="Select All" />
+                                    </div>
+                                </ng-template>
+                                <ng-template let-user #item>
+                                    <div class="flex align-items-center gap-2">
+                                        <p-checkbox [ngModel]="isUserSelected(user)" [ngModelOptions]="{ standalone: true }"
+                                            [binary]="true" [tabindex]="-1" [readonly]="true" />
+                                        <span>{{ user.username }}</span>
+                                    </div>
+                                </ng-template>
+                                <ng-template #selectedItem>
+                                    <span>{{ selectedUsersLabel() }}</span>
+                                </ng-template>
+                            </p-select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-footer flex justify-content-end mt-4">
+              <button pButton type="button" severity="secondary" class="m-2" (click)="cancel()">Cancel</button>
+<button pButton type="button" class="m-2" (click)="submitForm('CSV')">Export CSV</button>
+<button pButton type="button" class="m-2" (click)="submitForm('XLSX')">Export XLSX</button>
+            </div>
+        </form>
+
+        <form [formGroup]="form" *ngSwitchCase="'customer-product'">
+            <div class="grid">
+                <div class="col-12">
+                    <div class="input-group mt-4">
+                        <p-select [options]="customers" [appendTo]="'body'" formControlName="customer"
+                            optionValue="_id" optionLabel="name" [filter]="true" filterBy="name" [showClear]="true"
+                            placeholder="Customer">
+                            <ng-template #selectedItem let-selectedOption>
+                                @if (selectedOption) {
+                                    <div class="flex align-items-center gap-2">
+                                        <div>{{ selectedOption?.name }}</div>
+                                    </div>
+                                }
+                            </ng-template>
+                            <ng-template #item let-customer>
+                                <div class="flex align-items-center gap-2">
+                                    <div>{{ customer.name }}</div>
+                                </div>
+                            </ng-template>
+                        </p-select>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="input-group mt-4">
+                        <p-select [options]="products" formControlName="products" placeholder="Select Products"
+                            optionValue="_id" optionLabel="name" [appendTo]="'body'" [showClear]="true"
+                            [multiple]="true" [filter]="true" filterBy="name">
+                            <ng-template #header>
+                                <div class="p-3">
+                                    <p-checkbox [ngModel]="allProductsSelected()" [ngModelOptions]="{ standalone: true }"
+                                        [binary]="true" [indeterminate]="someProductsSelected()"
+                                        (ngModelChange)="onToggleAllProducts($event)" label="Select All" />
+                                </div>
+                            </ng-template>
+                            <ng-template let-product #item>
+                                <div class="flex align-items-center gap-2">
+                                    <p-checkbox [ngModel]="isProductSelected(product)" [ngModelOptions]="{ standalone: true }"
+                                        [binary]="true" [tabindex]="-1" [readonly]="true" />
+                                    <span>{{ product.name }}</span>
+                                </div>
+                            </ng-template>
+                            <ng-template #selectedItem>
+                                <span>{{ selectedProductsLabel() }}</span>
+                            </ng-template>
+                        </p-select>
+                    </div>
+                </div>
+            </div>
+            <div class="form-footer flex justify-content-end mt-4">
+           <button pButton type="button" severity="secondary" class="m-2" (click)="cancel()">Cancel</button>
+<button pButton type="button" class="m-2" (click)="submitForm('CSV')">Export CSV</button>
+<button pButton type="button" class="m-2" (click)="submitForm('XLSX')">Export XLSX</button>
+            </div>
+        </form>
+
+        <form [formGroup]="form" *ngSwitchCase="'product'">
+            <div class="grid">
+                <div class="col-12">
+                    <div class="input-group mt-4">
+                        <p-select [options]="products" formControlName="products" placeholder="Select Products"
+                            optionValue="_id" optionLabel="name" [appendTo]="'body'" [showClear]="true"
+                            [multiple]="true" [filter]="true" filterBy="name">
+                            <ng-template #header>
+                                <div class="p-3">
+                                    <p-checkbox [ngModel]="allProductsSelected()" [ngModelOptions]="{ standalone: true }"
+                                        [binary]="true" [indeterminate]="someProductsSelected()"
+                                        (ngModelChange)="onToggleAllProducts($event)" label="Select All" />
+                                </div>
+                            </ng-template>
+                            <ng-template let-product #item>
+                                <div class="flex align-items-center gap-2">
+                                    <p-checkbox [ngModel]="isProductSelected(product)" [ngModelOptions]="{ standalone: true }"
+                                        [binary]="true" [tabindex]="-1" [readonly]="true" />
+                                    <span>{{ product.name }}</span>
+                                </div>
+                            </ng-template>
+                            <ng-template #selectedItem>
+                                <span>{{ selectedProductsLabel() }}</span>
+                            </ng-template>
+                        </p-select>
+                    </div>
+                </div>
+            </div>
+        <div class="form-footer flex justify-content-end mt-4">
+    <button pButton type="button" label="Cancel" severity="secondary" class="m-2" (click)="cancel()"></button>
+    <button pButton type="button" label="Export CSV" class="m-2" (click)="submitForm('CSV')"></button>
+    <button pButton type="button" label="Export XLSX" class="m-2" (click)="submitForm('XLSX')"></button>
+</div>
+        </form>
+    </ng-container>
+</div>

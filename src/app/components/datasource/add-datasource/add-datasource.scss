@@ -1,0 +1,14 @@
+.add-screen {
+    height: calc(100vh - 160px);
+    overflow: hidden;
+}
+
+.content {
+    height: calc(100% - 90px);
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.heading {
+    height: 80px;
+}

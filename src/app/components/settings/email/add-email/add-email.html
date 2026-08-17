@@ -1,0 +1,58 @@
+<div class="add-form">
+    <form [formGroup]="form" (ngSubmit)="submitForm()">
+        <div class="grid">
+            <div class="col-12">
+                <div class="input-group mt-3">
+                    <span class="p-float-label">
+                        <input pInputText formControlName="name" />
+                        <label>Template Name*</label>
+                    </span>
+                    @if ((formSubmitted || formAbsCtrl['name'].touched) && formAbsCtrl['name'].errors) {
+                        <div class="mt-1">
+                            @if (formAbsCtrl['name'].errors?.['required']) {
+                                <small class="invalid">Name is required!</small>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="input-group mt-3">
+                    <span class="p-float-label">
+                        <input pInputText formControlName="subject" />
+                        <label>Template Subject*</label>
+                    </span>
+                    @if ((formSubmitted || formAbsCtrl['subject'].touched) && formAbsCtrl['subject'].errors) {
+                        <div class="mt-1">
+                            @if (formAbsCtrl['subject'].errors?.['required']) {
+                                <small class="invalid">Subject is required!</small>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="input-group mt-3">
+                    <span class="p-float-label">
+                        <textarea id="float-input" formControlName="body" rows="12" cols="30" pTextarea class="w-full"></textarea>
+                        <label for="float-input">Template Body*</label>
+                    </span>
+                    @if ((formSubmitted || formAbsCtrl['body'].touched) && formAbsCtrl['body'].errors) {
+                        <div class="mt-1">
+                            @if (formAbsCtrl['body'].errors?.['required']) {
+                                <small class="invalid">Body is required!</small>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+        </div>
+        @if (mode !== 'View') {
+            <div class="form-footer flex justify-content-end mt-4">
+               <button pButton type="button" severity="secondary" class="m-2" (click)="cancel()">Cancel</button>
+<button pButton type="submit" class="m-2">Submit</button>
+            </div>
+        }
+    </form>
+</div>

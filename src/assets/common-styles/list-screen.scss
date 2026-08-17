@@ -1,0 +1,135 @@
+.view-screen {
+    height: calc(100vh - 235px);
+
+    .header-container {
+        height: 112px;
+
+        .title-h {
+            color: #484848;
+            font-size: 12px;
+        }
+
+        h6 {
+            color: #484848;
+            font-size: 25px;
+            margin-bottom: -5px;
+        }
+
+        button {
+            height: 35px;
+            width: fit-content;
+        }
+    }
+
+    .table-container {
+     height: calc(100vh - 260px);   // explicit height, not max-height
+    max-height: calc(100vh - 260px);
+    display: flex;
+    flex-direction: column;
+        padding: 5px;
+        filter: drop-shadow(0px 4px 24px rgba(0, 0, 0, 0.06));
+
+        .search-row {
+            height: 45px;
+
+            button {
+                width: 60px;
+                border-radius: 10px;
+            }
+
+            .filter-img-div {
+                width: 60px;
+
+                img.filter-img {
+                    cursor: pointer;
+                    width: 51px;
+                }
+            }
+
+            .search-input {
+                background-color: #fff;
+                border: 1px solid #D8DCE2;
+                height: 35px;
+            }
+        }
+
+        .report-filter-row {
+            min-height: 45px;
+            padding-top: 2px;
+            padding-left: 0;
+
+            .p-inputgroup {
+                width: auto !important;
+            }
+        }
+
+        .filter-row {
+            min-height: 45px;
+            padding-bottom: 5px;
+            padding-left: 60px;
+
+            .p-inputgroup {
+                width: 256px;
+                padding: 5px 10px;
+            }
+        }
+
+        .appl-tabsrow {
+            max-height: 35px;
+            padding-top: 5px;
+        }
+
+        .table-row {
+        flex: 1 1 auto;
+        min-height: 0;      // critical: prevents flex item from ignoring overflow
+        overflow: hidden;
+        padding: 0;
+
+
+            .table-col {
+    flex: 1 1 auto;
+            min-height: 0;
+            height: 100%;
+
+
+                .list-img-div {
+                    text-align: center;
+
+                    .list-img {
+                        width: auto;
+                        height: 20px;
+                    }
+                }
+
+                .list-name-col {
+                    display: flex;
+
+                    .list-img-div {
+                        width: 20%;
+                    }
+
+                    .list-name {
+                        width: 80%;
+                    }
+                }
+
+                .pi-icon {
+                    color: #64748B;
+                }
+
+                .pi-trash {
+                    color: #B70B31;
+                }
+            }
+        }
+    }
+
+    .hide-icon {
+        opacity: 0.6;
+        cursor: context-menu;
+    }
+
+    .pi {
+        cursor: pointer;
+    }
+}

@@ -1,0 +1,28 @@
+<div class="view-screen">
+    <div class="card bg-primary m-2 header-container">
+        <div class="row flex p-2 justify-content-between h-full">
+            <div class="flex align-items-center font-bold">
+                Manage All Reports
+            </div>
+        </div>
+    </div>
+
+    <div class="card w-full p-3 content-container">
+        <div class="grid">
+            @for (list of reportDetails; track list.key) {
+                <div class="col-4">
+                    <p-card class="report-card" [header]="list.heading">
+                        <p-divider></p-divider>
+                        <p>
+                            {{ list.desc }}
+                        </p>
+                        <ng-template #footer>
+                           <button pButton styleClass2 class="p-button-sm" icon="pi pi-play" type="button"
+  (click)="showDialog(list.heading, { key: list.key })">Run</button>
+                        </ng-template>
+                    </p-card>
+                </div>
+            }
+        </div>
+    </div>
+</div>

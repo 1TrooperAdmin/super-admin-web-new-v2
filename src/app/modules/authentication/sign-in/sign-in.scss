@@ -1,0 +1,15 @@
+.profile-circle {
+    border: 5px solid white;
+     background-image:url('../../../../assets/default/login-logo.jpg');
+}
+
+:host {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-image:url('../../../../assets/default/login-bg.jpg');
+    background-repeat: no-repeat;
+    background-size: cover;
+}

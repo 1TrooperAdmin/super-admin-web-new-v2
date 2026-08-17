@@ -1,0 +1,83 @@
+<div class="view-screen">
+    <div class="card mx-2 header-container">
+        <div class="row flex p-2 justify-content-between">
+            <div class="flex align-items-center font-bold">
+                Email Templates
+            </div>
+            <div class="action-container">
+   <button pButton type="button" (click)="addDialog('Add')" class="p-button-sm">Create</button>
+            </div>
+        </div>
+
+        <div class="row flex p-2 justify-content-between">
+            <div class="flex align-items-center font-bold">
+            </div>
+            <div class="action-container flex align-items-center">
+
+                <div class="p-inputgroup mr-2">
+                    <!-- <span class="p-inputgroup-addon">
+                        <i class="pi pi-search"></i>
+                    </span> -->
+                    <input pInputText placeholder="Search Email" [formControl]="searchStr" />
+                </div>
+            <button pButton text="button" (click)="resetSearch()" severity="secondary" class="p-button-sm">Reset</button>
+            </div>
+        </div>
+    </div>
+    <div class="table-container col-12">
+        <div class="col table-row">
+            <div class="col border-0 shadow-none card p-0 table-col">
+                <p-table #dt class="list-table" [value]="data()" [scrollable]="true" [loading]="loading()"
+                    [scrollHeight]="'calc(100% - 65px)'" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
+                    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+                    [columns]="tableColumns" [rowsPerPageOptions]="rowPerPage" (onPage)="pageChange($event)">
+                    <ng-template #header let-columns>
+                        <tr>
+                            @for (col of columns; track col.key) {
+                            <th [pSortableColumn]="col.key" [style.width]="col.width" [style.max-width]="col.width"
+                                [class.text-center]="col.key === 'sno'">
+                                <div class="d-inline">
+                                    <span>{{ col.name }}</span>
+                                    @if (!['sno', 'action', 'desc'].includes(col.key)) {
+                                    <p-sort-icon [field]="col.key"></p-sort-icon>
+                                    }
+                                </div>
+                            </th>
+                            }
+                        </tr>
+                    </ng-template>
+                    <ng-template #body let-row let-rowIndex="rowIndex" let-columns="columns">
+                        <tr>
+                            @for (col of columns; track col.key) {
+                            <td [style.width]="col.width" [style.max-width]="col.width" [style.text-align]="col.align">
+                                @if (col.key === 'sno') {
+                                <div class="text-center" [pTooltip]="dt.first() + rowIndex + 1"
+                                    tooltipPosition="bottom">
+                                    {{ dt.first() + rowIndex + 1 }}
+                                </div>
+                                } @else if (col.key === 'action') {
+                                <div class="action-td">
+                                    <i class="pi pi-eye" pTooltip="View" tooltipPosition="bottom"
+                                        (click)="viewDialog(row, 'View')"></i>
+                                    <i class="pi pi-pencil ms-2" pTooltip="Edit" tooltipPosition="bottom"
+                                        (click)="editDialog(row, 'Update')"></i>
+                                    <!-- <i class="pi pi-trash ms-2" pTooltip="Delete" tooltipPosition="bottom"
+                                                (click)="deleteConfirm($event, row._id)"></i> -->
+                                </div>
+                                } @else {
+                                <div [pTooltip]="row[col.key]" tooltipPosition="bottom">
+                                    {{ row[col.key] }}
+                                </div>
+                                }
+                            </td>
+                            }
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- delete confirm dialog -->
+<p-confirm-dialog></p-confirm-dialog>

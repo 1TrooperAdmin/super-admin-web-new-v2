@@ -1,0 +1,411 @@
+<div class="add-form">
+    <form [formGroup]="form" (ngSubmit)="submitForm()">
+        <div class="card">
+            <div class="grid m-3">
+                <div class="col-6">
+                    <!-- add customer -->
+                    <div class="grid m-2 p-2 shadow">
+
+                        <h4 class="font-medium">ADD CUSTOMER</h4>
+                        <div class="col-12 input-group">
+                            <span class="p-float-label">
+                                <input pInputText formControlName="customerID" />
+                                <label>Customer ID*</label>
+                            </span>
+                            @if ((formSubmitted || formAbsCtrl['customerID'].touched) &&
+                            formAbsCtrl['customerID'].errors) {
+                            <div class="mt-1">
+                                @if (formAbsCtrl['customerID'].errors?.['required']) {
+                                <small class="invalid">Customer ID is required!</small>
+                                }
+                            </div>
+                            }
+                        </div>
+                        <div class="col-12 input-group mt-3">
+                            <span class="p-float-label">
+                                <input pInputText formControlName="customerName" />
+                                <label>Customer Name*</label>
+                            </span>
+                            @if ((formSubmitted || formAbsCtrl['customerName'].touched) &&
+                            formAbsCtrl['customerName'].errors) {
+                            <div class="mt-1">
+                                @if (formAbsCtrl['customerName'].errors?.['required']) {
+                                <small class="invalid">Customer Name is required!</small>
+                                }
+                            </div>
+                            }
+                        </div>
+                        <div class="col-12 input-group mt-3">
+                            <span class="p-float-label">
+                                <input pInputText formControlName="contactPerson" />
+                                <label>Contact Person*</label>
+                            </span>
+                            @if ((formSubmitted || formAbsCtrl['contactPerson'].touched) &&
+                            formAbsCtrl['contactPerson'].errors) {
+                            <div class="mt-1">
+                                @if (formAbsCtrl['contactPerson'].errors?.['required']) {
+                                <small class="invalid">Contact Person is required!</small>
+                                }
+                            </div>
+                            }
+                        </div>
+                        <div class="col-12 input-group mt-3">
+                            <span class="p-float-label">
+                                <input pInputText formControlName="emailID" />
+                                <label>Email ID*</label>
+                            </span>
+                            @if ((formSubmitted || formAbsCtrl['emailID'].touched) && formAbsCtrl['emailID'].errors) {
+                            <div class="mt-1">
+                                @if (formAbsCtrl['emailID'].errors?.['required']) {
+                                <small class="invalid">Email ID is required!</small>
+                                }
+                            </div>
+                            }
+                        </div>
+                        <div class="col-12 input-group mt-3">
+                            <span class="p-float-label">
+                                <input pInputText formControlName="phoneNo" />
+                                <label>Phone No</label>
+                            </span>
+                            @if ((formSubmitted || formAbsCtrl['phoneNo'].touched) && formAbsCtrl['phoneNo'].errors) {
+                            <div class="mt-1">
+                                @if (formAbsCtrl['phoneNo'].errors?.['required']) {
+                                <small class="invalid">Phone No is required!</small>
+                                }
+                            </div>
+                            }
+                        </div>
+                        <div class="col-12 input-group mt-3">
+                            <span class="p-float-label">
+                                <input pInputText formControlName="mobileNo" />
+                                <label>Mobile No</label>
+                            </span>
+                            @if ((formSubmitted || formAbsCtrl['mobileNo'].touched) && formAbsCtrl['mobileNo'].errors) {
+                            <div class="mt-1">
+                                @if (formAbsCtrl['mobileNo'].errors?.['required']) {
+                                <small class="invalid">Mobile No is required!</small>
+                                }
+                            </div>
+                            }
+                        </div>
+                        <div class="col-12 input-group mt-3">
+                            <span class="p-float-label">
+                                <input pInputText formControlName="websiteURL" />
+                                <label>Website URL</label>
+                            </span>
+                            @if ((formSubmitted || formAbsCtrl['websiteURL'].touched) &&
+                            formAbsCtrl['websiteURL'].errors) {
+                            <div class="mt-1">
+                                @if (formAbsCtrl['websiteURL'].errors?.['required']) {
+                                <small class="invalid">Website URL is required!</small>
+                                }
+                            </div>
+                            }
+                        </div>
+
+                        <div class="col-12 input-group mt-3">
+                            <span class="p-float-label">
+                                <p-select formControlName="country" [options]="countries" optionValue="_id"
+                                    optionLabel="name" placeholder="Select Country"></p-select>
+                                <label>Country*</label>
+                            </span>
+                            @if ((formSubmitted || formAbsCtrl['country'].touched) && formAbsCtrl['country'].errors) {
+                            <div class="mt-1">
+                                @if (formAbsCtrl['country'].errors?.['required']) {
+                                <small class="invalid">Country is required!</small>
+                                }
+                            </div>
+                            }
+                        </div>
+                    </div>
+
+                </div>
+                <div class="col-6">
+
+                    <div class="grid">
+                        <div class="col-12">
+                            <!-- allow data source -->
+                            <div class="grid shadow p-2  m-2">
+                                <div class="col-6">
+                                    <label>Allow Datasource*</label>
+                                    <div class="flex flex-wrap gap-3 mt-2">
+                                        @for (list of allowDataSources; track list.key) {
+                                        <div class="field-checkbox">
+                                            <p-radio-button [inputId]="list.key" [value]="list.key"
+                                                formControlName="allowDatasource"></p-radio-button>
+                                            <label [for]="list.key" class="ml-2">{{ list.name }}</label>
+                                        </div>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="flex gap-1 mt-4">
+                                        <p-checkbox formControlName="enableSAML" [binary]="true"
+                                            inputId="enableSAML"></p-checkbox>
+                                        <label for="enableSAML">Enable SAML</label>
+                                    </div>
+                                </div>
+                                @if (form.get('enableSAML')?.value) {
+                                <div class="grid">
+                                    <div class="col-12">
+                                        <h4 class="font-medium">SAML Properties</h4>
+                                    </div>
+                                    <div class="col-12 input-group">
+                                        <span class="p-float-label">
+                                            <input pInputText formControlName="entryPoint" />
+                                            <label>Entry Point*</label>
+                                        </span>
+                                        @if ((formSubmitted || formAbsCtrl['entryPoint'].touched) &&
+                                        formAbsCtrl['entryPoint'].errors) {
+                                        <div class="mt-1">
+                                            @if (formAbsCtrl['entryPoint'].errors?.['required']) {
+                                            <small class="invalid">Entry Point is required!</small>
+                                            }
+                                        </div>
+                                        }
+                                    </div>
+                                    <div class="col-12 input-group mt-3">
+                                        <span class="p-float-label">
+                                            <input pInputText formControlName="issuer" />
+                                            <label>Issuer*</label>
+                                        </span>
+                                        @if ((formSubmitted || formAbsCtrl['issuer'].touched) &&
+                                        formAbsCtrl['issuer'].errors) {
+                                        <div class="mt-1">
+                                            @if (formAbsCtrl['issuer'].errors?.['required']) {
+                                            <small class="invalid">Issuer is required!</small>
+                                            }
+                                        </div>
+                                        }
+                                    </div>
+
+                                    <!-- Callback URL -->
+                                    <div class="col-12 input-group mt-3">
+                                        <span class="p-float-label">
+                                            <input pInputText formControlName="callbackUrl" />
+                                            <label>Callback URL*</label>
+                                        </span>
+                                        @if ((formSubmitted || formAbsCtrl['callbackUrl'].touched) &&
+                                        formAbsCtrl['callbackUrl'].errors) {
+                                        <div class="mt-1">
+                                            @if (formAbsCtrl['callbackUrl'].errors?.['required']) {
+                                            <small class="invalid">Callback URL is required!</small>
+                                            }
+                                            @if (formAbsCtrl['callbackUrl'].errors?.['pattern']) {
+                                            <small class="invalid">Enter a valid URL (https://...)</small>
+                                            }
+                                        </div>
+                                        }
+                                    </div>
+
+                                    <!-- Certificate -->
+                                    <div class="col-12 input-group mt-3">
+                                        <span class="p-float-label textarea-wrapper">
+                                            <textarea class="w-full" pInputTextarea rows="6"
+                                                formControlName="cert"></textarea>
+                                            <label>Certificate (Base64 / PEM)*</label>
+                                        </span>
+                                        @if ((formSubmitted || formAbsCtrl['cert'].touched) &&
+                                        formAbsCtrl['cert'].errors) {
+                                        <div class="mt-1">
+                                            @if (formAbsCtrl['cert'].errors?.['required']) {
+                                            <small class="invalid">Certificate is required!</small>
+                                            }
+                                        </div>
+                                        }
+                                    </div>
+
+                                    <!-- Redirect URLs -->
+                                    <div class="col-12 mt-4">
+                                        <h5 class="font-medium">Redirect URLs</h5>
+                                    </div>
+
+                                    <!-- Redirect URL - DEV -->
+                                    <div class="col-12 input-group mt-2">
+                                        <span class="p-float-label">
+                                            <input pInputText formControlName="redirectUrlDev" />
+                                            <label>Redirect URL (DEV)*</label>
+                                        </span>
+                                        @if ((formSubmitted || formAbsCtrl['redirectUrlDev'].touched) &&
+                                        formAbsCtrl['redirectUrlDev'].errors) {
+                                        <div class="mt-1">
+                                            @if (formAbsCtrl['redirectUrlDev'].errors?.['required']) {
+                                            <small class="invalid">DEV Redirect URL is required!</small>
+                                            }
+                                            @if (formAbsCtrl['redirectUrlDev'].errors?.['pattern']) {
+                                            <small class="invalid">Enter a valid URL (https://...)</small>
+                                            }
+                                        </div>
+                                        }
+                                    </div>
+
+                                    <!-- Redirect URL - UAT -->
+                                    <div class="col-12 input-group mt-3">
+                                        <span class="p-float-label">
+                                            <input pInputText formControlName="redirectUrlUat" />
+                                            <label>Redirect URL (UAT)*</label>
+                                        </span>
+                                        @if ((formSubmitted || formAbsCtrl['redirectUrlUat'].touched) &&
+                                        formAbsCtrl['redirectUrlUat'].errors) {
+                                        <div class="mt-1">
+                                            @if (formAbsCtrl['redirectUrlUat'].errors?.['required']) {
+                                            <small class="invalid">UAT Redirect URL is required!</small>
+                                            }
+                                            @if (formAbsCtrl['redirectUrlUat'].errors?.['pattern']) {
+                                            <small class="invalid">Enter a valid URL (https://...)</small>
+                                            }
+                                        </div>
+                                        }
+                                    </div>
+
+                                    <!-- Redirect URL - PROD -->
+                                    <div class="col-12 input-group mt-3">
+                                        <span class="p-float-label">
+                                            <input pInputText formControlName="redirectUrlProd" />
+                                            <label>Redirect URL (PROD)*</label>
+                                        </span>
+                                        @if ((formSubmitted || formAbsCtrl['redirectUrlProd'].touched) &&
+                                        formAbsCtrl['redirectUrlProd'].errors) {
+                                        <div class="mt-1">
+                                            @if (formAbsCtrl['redirectUrlProd'].errors?.['required']) {
+                                            <small class="invalid">PROD Redirect URL is required!</small>
+                                            }
+                                            @if (formAbsCtrl['redirectUrlProd'].errors?.['pattern']) {
+                                            <small class="invalid">Enter a valid URL (https://...)</small>
+                                            }
+                                        </div>
+                                        }
+                                    </div>
+
+                                </div>
+                                }
+                            </div>
+
+                        </div>
+                        <div class="col-12">
+                            <!-- address -->
+                            <div class="grid shadow m-2 p-2">
+
+                                <h4 class="font-medium">ADDRESS</h4>
+                                <div class="col-12 input-group">
+                                    <span class="p-float-label">
+                                        <input pInputText formControlName="address" />
+                                        <label>Address*</label>
+                                    </span>
+                                    @if ((formSubmitted || formAbsCtrl['address'].touched) &&
+                                    formAbsCtrl['address'].errors) {
+                                    <div class="mt-1">
+                                        @if (formAbsCtrl['address'].errors?.['required']) {
+                                        <small class="invalid">Address is required!</small>
+                                        }
+                                    </div>
+                                    }
+                                </div>
+
+                                <div class="col-4 input-group  mt-3">
+                                    <span class="p-float-label">
+                                        <input pInputText formControlName="city" />
+                                        <label>City*</label>
+                                    </span>
+                                    @if ((formSubmitted || formAbsCtrl['city'].touched) && formAbsCtrl['city'].errors) {
+                                    <div class="mt-1">
+                                        @if (formAbsCtrl['city'].errors?.['required']) {
+                                        <small class="invalid">City is required!</small>
+                                        }
+                                    </div>
+                                    }
+                                </div>
+
+                                <div class="col-4 input-group  mt-3">
+                                    <span class="p-float-label">
+                                        <input pInputText formControlName="state" />
+                                        <label>State*</label>
+                                    </span>
+                                    @if ((formSubmitted || formAbsCtrl['state'].touched) && formAbsCtrl['state'].errors)
+                                    {
+                                    <div class="mt-1">
+                                        @if (formAbsCtrl['state'].errors?.['required']) {
+                                        <small class="invalid">State is required!</small>
+                                        }
+                                    </div>
+                                    }
+                                </div>
+
+                                <div class="col-4 input-group mt-3">
+                                    <span class="p-float-label">
+                                        <input pInputText formControlName="pincode" />
+                                        <label>Pincode*</label>
+                                    </span>
+                                    @if ((formSubmitted || formAbsCtrl['pincode'].touched) &&
+                                    formAbsCtrl['pincode'].errors) {
+                                    <div class="mt-1">
+                                        @if (formAbsCtrl['pincode'].errors?.['required']) {
+                                        <small class="invalid">Pincode is required!</small>
+                                        }
+                                    </div>
+                                    }
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-12">
+                            <!-- products -->
+                            <div class="grid shadow m-2 p-2">
+                                <h4 class="font-medium">PRODUCTS</h4>
+                                <div class="col-12 input-group">
+                                    <p-select [options]="products" formControlName="products"
+                                        placeholder="Select Products*" optionValue="_id" optionLabel="name"
+                                        [multiple]="true" [showClear]="true">
+                                        <ng-template #header>
+                                            <div class="p-3">
+                                                <p-checkbox inputId="selectAllColumns" [ngModel]="allProductsSelected()"
+                                                    [ngModelOptions]="{ standalone: true }" [binary]="true"
+                                                    [indeterminate]="someProductsSelected()"
+                                                    (ngModelChange)="onToggleAllProducts($event)" label="Select All" />
+                                                <label for="selectAllColumns" class="cursor-pointer select-none">Select
+                                                    All</label>
+                                            </div>
+                                        </ng-template>
+                                        <ng-template let-product #item>
+                                            <div class="flex items-center gap-2">
+                                                <p-checkbox [ngModel]="isProductSelected(product)"
+                                                    [ngModelOptions]="{ standalone: true }" [binary]="true"
+                                                    [tabindex]="-1" [readonly]="true" />
+                                                <span>{{ product.name }}</span>
+                                            </div>
+                                        </ng-template>
+                                        <ng-template #selectedItem>
+                                            <span>{{ selectedProductsLabel() }}</span>
+                                        </ng-template>
+                                    </p-select>
+                                    @if ((formSubmitted || formAbsCtrl['products'].touched) &&
+                                    formAbsCtrl['products'].errors) {
+                                    <div class="mt-1">
+                                        @if (formAbsCtrl['products'].errors?.['required']) {
+                                        <small class="invalid">Products is required!</small>
+                                        }
+                                    </div>
+                                    }
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+       <div class="card action-btns flex justify-content-between align-items-center m-3">
+    <button pButton type="button" severity="secondary" class="p-button-sm" (click)="cancel()">Cancel</button>
+    <div class="flex gap-2">
+        @if (mode !== 'View') {
+        <button pButton type="submit" class="p-button-sm">Save &amp; Next</button>
+        }
+        @if (mode === 'View') {
+        <button pButton type="button" (click)="goToNext()" class="p-button-sm">Next</button>
+        }
+    </div>
+</div>
+
+        </div>
+    </form>
+</div>

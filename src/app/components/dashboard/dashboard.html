@@ -1,0 +1,38 @@
+<div class="view-screen">
+  <div class="card m-2 bg-primary header-container">
+    <div class="row flex p-2 justify-content-between h-full">
+      <div class="flex align-items-center font-bold">
+        Dashboard
+      </div>
+    </div>
+  </div>
+
+  <div class="card w-full p-3 content-container">
+    <div class="grid">
+      <div class="ag-format-container">
+        <div class="ag-courses_box">
+          @for (list of dashboardData(); track list.key; let i = $index) {
+            <div class="col-3">
+              <div class="ag-courses_item">
+                <div [routerLink]="list.routerPath" class="ag-courses-item_link">
+                  <div class="ag-courses-item_bg" [style.background-color]="colorList[i]"></div>
+
+                  <div class="ag-courses-item_title">
+                    {{ list.count }}
+                  </div>
+
+                  <div class="ag-courses-item_date-box">
+                    <i [class]="list.icon" style="font-size: 1rem"></i>
+                    <span class="ag-courses-item_date">
+                      {{ list.desc }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

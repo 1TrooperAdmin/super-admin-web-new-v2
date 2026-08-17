@@ -1,0 +1,30 @@
+// .p-inputgroup {
+//     .p-inputgroup-addon {
+//         background: #fff;
+//         border-right: none;
+//         min-width: 2.5rem;
+//         display: flex;
+//         align-items: center;
+//         justify-content: center;
+
+//         i {
+//             color: #6b7280;
+//             font-size: 0.9rem;
+//         }
+//     }
+
+//     input.p-inputtext {
+//         border-left: none;
+
+//         &:focus {
+//             box-shadow: none;
+//         }
+//     }
+
+//     &:focus-within {
+//         .p-inputgroup-addon,
+//         input.p-inputtext {
+//             border-color: var(--p-primary-color, #6366f1);
+//         }
+//     }
+// }

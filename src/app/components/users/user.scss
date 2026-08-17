@@ -1,0 +1,55 @@
+.view-screen {
+    .table-container {
+        height: calc(100% - 50px);
+    }
+}
+
+.h-50 {
+    height: 50px;
+}
+
+.table-h-not-customer {
+    height: calc(100vh - 280px) !important;
+}
+.column-input {
+    max-width: 100%;
+}
+
+::ng-deep .p-datepicker table td {
+    padding: 0.2rem !important;
+   
+  }
+  
+  ::ng-deep .p-datepicker table td > span {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  
+  ::ng-deep .p-datepicker table {
+    font-size: 10pt;
+    margin: -0.143rem 0;
+  }
+  
+  ::ng-deep .p-datepicker .p-datepicker-header {
+    padding: 0.2rem;
+  }
+
+.list-item {
+    padding: 5px 15px;
+    color: rgb(59, 144, 247);
+    font-weight: 600;
+}
+
+.list-item::marker {
+    color: initial;
+    font-weight: normal; 
+}
+
+.column-select-trigger {
+  width: 180px;  
+  max-width: 180px;
+}
+// .p-datatable-table-container {
+
+//     max-height:calc(100vh - 30px) !important ;
+// }

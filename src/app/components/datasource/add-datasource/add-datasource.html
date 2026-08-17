@@ -1,0 +1,118 @@
+<div class="add-screen add-datasource">
+    <div class="card heading font-bold flex align-items-center p-3">
+        <h4>Create Datasource</h4>
+    </div>
+    <div class="card bg-white content">
+        <form [formGroup]="form">
+            <div class="grid p-3">
+                <div class="col-6">
+                    <div class="card grid m-2 shadow p-2">
+                        <div class="col-12 bg-primary h-3rem font-bold flex align-items-center">
+                            Import Data From CSV
+                        </div>
+                        <div class="col-12 input-group mt-3">
+                            <span class="p-float-label">
+                                <p-select formControlName="customer" [options]="customers" optionValue="_id"
+                                    optionLabel="name" placeholder="Select Customer"></p-select>
+                                <label>Customer*</label>
+                            </span>
+                            @if ((formSubmitted || formAbsCtrl['customer'].touched) && formAbsCtrl['customer'].errors) {
+                                <div class="mt-1">
+                                    @if (formAbsCtrl['customer'].errors?.['required']) {
+                                        <small class="invalid">Customer is required!</small>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-12 input-group mt-3">
+                            <span class="p-float-label">
+                                <p-select formControlName="product" [options]="products" optionValue="_id"
+                                    optionLabel="name" placeholder="Select Product"></p-select>
+                                <label>Product*</label>
+                            </span>
+                            @if ((formSubmitted || formAbsCtrl['product'].touched) && formAbsCtrl['product'].errors) {
+                                <div class="mt-1">
+                                    @if (formAbsCtrl['product'].errors?.['required']) {
+                                        <small class="invalid">Product is required!</small>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-12 input-group mt-3">
+                            <span class="p-float-label">
+                                <p-select formControlName="realm" [options]="realms" optionValue="_id"
+                                    optionLabel="name" placeholder="Select Realm"></p-select>
+                                <label>Realm*</label>
+                            </span>
+                            @if ((formSubmitted || formAbsCtrl['realm'].touched) && formAbsCtrl['realm'].errors) {
+                                <div class="mt-1">
+                                    @if (formAbsCtrl['realm'].errors?.['required']) {
+                                        <small class="invalid">Realm is required!</small>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <div class="col-12 input-group mt-3">
+                           <p-fileupload name="excelFile" [auto]="true" (onSelect)="onFileSelect($event)"
+    chooseLabel="Upload Zip" (onRemove)="onFileRemove()" accept=".zip">
+</p-fileupload>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="card grid m-2 shadow p-2">
+                        <div class="col-12 flex justify-content-between">
+                            <div class="">Upload Queue</div>
+                            <div class="">13/02/2024</div>
+                        </div>
+                        <div class="table-container col-12">
+                            <div class="col table-row">
+                                <div class="col border-0 shadow-none card p-0 table-col">
+                                    <p-table #dt class="list-table" [value]="data" [columns]="tableColumns">
+                                        <ng-template #header let-columns>
+                                            <tr>
+                                                @for (col of columns; track col.key) {
+                                                    <th [style.width]="col.width" [style.max-width]="col.width"
+                                                        [class.text-center]="col.key === 'sno'">
+                                                        <div class="d-inline">
+                                                            <span>{{ col.name }}</span>
+                                                        </div>
+                                                    </th>
+                                                }
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template #body let-row let-rowIndex="rowIndex" let-columns="columns">
+                                            <tr>
+                                                @for (col of columns; track col.key) {
+                                                    <td [style.width]="col.width" [style.max-width]="col.width" [style.text-align]="col.align">
+                                                        @if (col.key === 'action') {
+                                                            <div class="action-td">
+                                                                <i class="pi pi-trash ms-2" pTooltip="Delete"
+                                                                    tooltipPosition="bottom"
+                                                                    (click)="removeFile($event, row._id)"></i>
+                                                            </div>
+                                                        } @else {
+                                                            <div [pTooltip]="row[col.key]" tooltipPosition="bottom">
+                                                                {{ row[col.key] }}
+                                                            </div>
+                                                        }
+                                                    </td>
+                                                }
+                                            </tr>
+                                        </ng-template>
+                                    </p-table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="card action-btns flex justify-content-end m-3">
+                              <button pButton type="button" (click)="submitForm()" class="p-button-sm">Upload &amp; Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

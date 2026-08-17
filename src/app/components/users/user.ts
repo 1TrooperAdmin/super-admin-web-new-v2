@@ -1,0 +1,550 @@
+import { Component, OnInit, OnDestroy, input, output, inject, signal } from '@angular/core';
+import { AppCommonModule } from '../../shared/common.module';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { Subscription, debounceTime } from 'rxjs';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { StorageService } from '../../shared/services/storage.service';
+import { CommonService } from '../../shared/services/common.service';
+import { ConfirmationService } from 'primeng/api';
+import { AddUser } from './add-user/add-user';
+import { UserService } from './user.service';
+import { HttpLoaderService } from '../../shared/components/http-loader/http-loader.service';
+import { CustomerService } from '../customers/customers.service';
+import { ActivatedRoute } from '@angular/router';
+import { ProductService } from '../products/products.service';
+
+@Component({
+  selector: 'app-users',
+  imports: [AppCommonModule],
+  providers: [DialogService, ConfirmationService],
+  templateUrl: './user.html',
+  styleUrl: './user.scss',
+})
+export class User implements OnInit, OnDestroy {
+  private dialogService = inject(DialogService);
+  private productService = inject(ProductService);
+  private route = inject(ActivatedRoute);
+  private storageService = inject(StorageService);
+  private commonService = inject(CommonService);
+  private confirmationService = inject(ConfirmationService);
+  private userService = inject(UserService);
+  private loader = inject(HttpLoaderService);
+  private fb = inject(FormBuilder);
+  private customerService = inject(CustomerService);
+
+  from = input<string>('');
+  submitEvent = output<any>();
+  preEvent = output<any>();
+
+  form: FormGroup;
+  customers: any[] = [];
+  products: any[] = []; // Stores array of product objects
+
+  ref: DynamicDialogRef | null = null;
+  private subscriptions: Subscription[] = [];
+  popup = false;
+  endDateUpdate: Date | null = null;
+
+  allColumnsSelected: boolean = false;
+  someColumnsSelected: boolean = false;
+
+  isViewMode = false;
+  filterDialog = false;
+  statusOptions = [
+    { label: 'Active', value: 'active' },
+    { label: 'Inactive', value: 'inactive' },
+  ];
+  selectedColumns: any[] = [];
+
+  visible = false;
+  rowPerPage = [20, 50, 100];
+  first = signal(0);
+  pageSize = 10;
+  limit = 20;
+  offset = 0;
+  currentPage = 1;
+  selectedUserProducts: any[] = [];
+  currentRowData: any;
+  tableColumns: any[] = [];
+  filteredTableColumns: any[] = [];
+
+  data = signal<any[]>([]);
+  totalRecords = signal(0);
+  loading = signal(false);
+
+  constructor() {
+    this.form = this.fb.group({
+      username: [''],
+      firstname: [''],
+      email: [''],
+      customer: [],
+      products: [],
+      status: [''],
+      start_date: [''],
+      end_date: [''],
+      createdBy: [''],
+      createdAt: [''],
+      updatedBy: [''],
+      updatedAt: [''],
+    });
+  }
+
+  ngOnInit() {
+    // Note: Removed initial updateUserStatus() call that failed due to missing params.
+
+    this.subscriptions.push(
+      this.route.params.subscribe((params) => {
+        this.isViewMode = params['id'] === 'view';
+      }),
+    );
+
+    if (this.from() !== 'customer') {
+      this.getAllCustomers();
+      this.getAllProducts();
+      this.tableColumns = [
+        { name: '#', key: 'sno', width: '4%', selected: true },
+        { name: 'Username', key: 'username', width: '8%', selected: false },
+        { name: 'First Name', key: 'firstname', width: '8%', selected: true },
+        { name: 'Email', key: 'email', width: '8%', selected: true },
+        { name: 'Products', key: 'products', width: '8%', selected: true },
+        { name: 'Customer', key: 'customer', width: '8%', selected: true },
+        { name: 'Start Date', key: 'start_date', width: '8%', selected: false },
+        { name: 'End Date', key: 'end_date', width: '8%', selected: true },
+        { name: 'Created by', key: 'createdBy', width: '8%', selected: false },
+        { name: 'Created at', key: 'createdAt', width: '8%', selected: false },
+        { name: 'Status', key: 'status', width: '8%', selected: true },
+        { name: 'Updated at', key: 'updatedAt', width: '8%', selected: false },
+        { name: 'Updated by', key: 'updatedBy', width: '8%', selected: false },
+      ];
+      this.filteredTableColumns = this.tableColumns.filter((column) => column.key !== 'sno');
+      this.selectedColumns = this.tableColumns.filter((column) => column.selected);
+    } else {
+      this.tableColumns = [
+        { name: '#', key: 'sno', width: '5%' },
+        { name: 'First Name', key: 'firstname', width: '15%' },
+        { name: 'Last Name', key: 'lastname', width: '15%' },
+        { name: 'Username', key: 'username', width: '15%' },
+        { name: 'Email', key: 'email', width: '15%' },
+        { name: 'Realm', key: 'realm', width: '20%' },
+        { name: 'Start Date', key: 'start_date', width: '10%' },
+        { name: 'End Date', key: 'end_date', width: '10%' },
+        { name: 'Action', key: 'action', width: '10%' },
+      ];
+    }
+
+    this.subscriptions.push(
+      this.form.valueChanges.pipe(debounceTime(300)).subscribe(() => {
+        this.pageChange({ first: 0, rows: 20 });
+      }),
+    );
+
+    // Initial list fetch
+    this.getList();
+  }
+
+  // Helper method to display Product Name from Product ID
+getProductName(productId: string): string {
+  if (!productId || !this.products.length) return '-';
+  const prod = this.products.find((p) => p._id === productId);
+  return prod ? prod.name : '-';
+}
+
+  getAllProducts() {
+    this.subscriptions.push(
+      this.productService.getAll(null).subscribe({
+        next: (resData) => {
+          if (resData.status) {
+            // Keep full product objects for multi-select dropdown and name resolution
+            this.products = resData.data.products;
+          } else {
+            this.commonService.showError('Products', resData.message);
+          }
+        },
+        error: (err) => {
+          this.commonService.showError(
+            'Products',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
+        },
+      }),
+    );
+  }
+
+  getAllCustomers() {
+    this.subscriptions.push(
+      this.customerService.getAll().subscribe({
+        next: (resData) => {
+          if (resData.status) {
+            this.customers = resData.data.customer;
+          } else {
+            this.commonService.showError('Customers', resData.message);
+          }
+        },
+        error: (err) => {
+          this.commonService.showError(
+            'Customers',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
+        },
+      }),
+    );
+  }
+
+  isColumnSelected(col: any): boolean {
+    return this.selectedColumns.some((c: any) => c.key === col.key);
+  }
+  private applyColumnSelection(selected: any[]) {
+    const selectedKeys = new Set(selected.map((c: any) => c.key));
+    this.tableColumns.forEach((col) => {
+      col.selected = selectedKeys.has(col.key);
+    });
+  }
+
+  onColumnSelectionChange(event: any) {
+    this.applyColumnSelection(event.value ?? this.selectedColumns);
+  }
+
+  onToggleAllColumns(checked: boolean) {
+    this.selectedColumns = checked ? [...this.filteredTableColumns] : [];
+    this.applyColumnSelection(this.selectedColumns);
+  }
+
+  get allColumnsSelectedGetter(): boolean {
+    return this.selectedColumns.length === this.filteredTableColumns.length;
+  }
+  get someColumnsSelectedGetter(): boolean {
+    return this.selectedColumns.length > 0 && !this.allColumnsSelectedGetter;
+  }
+
+  getList() {
+    const reqData = {
+      username: this.form.get('username')?.value,
+      firstname: this.form.get('firstname')?.value,
+      email: this.form.get('email')?.value,
+      products: this.form.get('products')?.value,
+      status: this.form.get('status')?.value,
+      startDate: this.form.get('start_date')?.value,
+      endDate: this.form.get('end_date')?.value,
+      createdBy: this.form.get('createdBy')?.value,
+      createdAt: this.form.get('createdAt')?.value,
+      updatedBy: this.form.get('updatedBy')?.value,
+      updatedAt: this.form.get('updatedAt')?.value,
+      limit: this.limit,
+      offset: this.offset,
+      customer:
+        this.from() === 'customer'
+          ? localStorage.getItem('CustomerID')
+          : this.form.get('customer')?.value,
+    };
+
+    this.loading.set(true);
+    this.subscriptions.push(
+      this.userService.getList(reqData).subscribe({
+        next: (resData) => {
+          if (resData.status) {
+            // Updated using signal setter
+            this.totalRecords.set(resData.data.total);
+            this.data.set(resData.data.users);
+          } else {
+            this.commonService.showError('Users', resData.message);
+          }
+        },
+        error: (err) => {
+          this.commonService.showError(
+            'Users',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
+        },
+        complete: () => this.loading.set(false),
+      }),
+    );
+  }
+
+  statusChange(ev: any, data: any) {
+    const currentDate = new Date();
+    const endDate = new Date(data.end_date);
+
+    if (ev.checked && endDate.getTime() >= currentDate.getTime()) {
+      this.updateStatus(data._id, true);
+    } else {
+      this.popup = ev.checked && endDate.getTime() < currentDate.getTime();
+      this.currentRowData = data;
+    }
+  }
+
+  saveEndDate() {
+    if (this.endDateUpdate && this.currentRowData) {
+      const currentDate = new Date();
+      const endDate = new Date(this.endDateUpdate);
+
+      if (endDate < currentDate) {
+        this.commonService.showError('Error', 'Please Select Valid End Date');
+      } else {
+        this.updateStatus(this.currentRowData._id, true, this.endDateUpdate);
+        this.popup = false;
+      }
+    }
+  }
+
+  private updateStatus(userId: string, status: boolean, endDate?: any) {
+    this.subscriptions.push(
+      this.userService.updateUserStatus(userId, status, endDate).subscribe({
+        next: (resData) => {
+          if (resData.status) {
+            this.commonService.showSuccess('Customer', resData.message);
+            this.getList();
+          } else {
+            this.commonService.showError('Customer', resData.message);
+          }
+        },
+        error: (err) => {
+          this.commonService.showError(
+            'Customer',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
+        },
+      }),
+    );
+  }
+
+  deleteConfirm(event: Event, _id: string) {
+    this.confirmationService.confirm({
+      target: event.target as EventTarget,
+      message: 'Do you want to delete this record?',
+      header: 'Delete Confirmation',
+      icon: 'pi pi-info-circle',
+      acceptButtonStyleClass: 'p-button-danger p-button-text',
+      rejectButtonStyleClass: 'p-button-text p-button-text',
+      acceptIcon: 'none',
+      rejectIcon: 'none',
+      accept: () => this.delete(_id),
+    });
+  }
+
+  delete(id: string) {
+    this.loading.set(true);
+    this.subscriptions.push(
+      this.userService.delete({ _id: id }).subscribe({
+        next: (resData) => {
+          if (resData.status) {
+            this.commonService.showSuccess('Users', 'Deleted successfully');
+            this.getList();
+          } else {
+            this.commonService.showError('Users', resData.message);
+          }
+        },
+        error: (err) => {
+          this.commonService.showError(
+            'Users',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
+        },
+        complete: () => this.loading.set(false),
+      }),
+    );
+  }
+
+  addDialog(dialogFor: string) {
+    this.showDialog(dialogFor);
+  }
+  editDialog(data: any, dialogFor: string) {
+    this.showDialog(dialogFor, data);
+  }
+  viewDialog(data: any, dialogFor: string) {
+    this.showDialog(dialogFor, data);
+  }
+
+  getSelectedColumnsLabel(): string {
+    if (!this.selectedColumns?.length) return '';
+    return `${this.selectedColumns.length} column${this.selectedColumns.length > 1 ? 's' : ''} selected`;
+  }
+  showDialog(dialogFor: string, data: any = {}) {
+    const dataForModal = { mode: dialogFor, ...data };
+    this.ref = this.dialogService.open(AddUser, {
+      header: `${dialogFor} User`,
+      width: '50vw',
+      modal: true,
+      closable: true,
+      maximizable: false,
+      data: dataForModal,
+    });
+
+    this.ref?.onClose.subscribe((data: any) => {
+      if (data) {
+        this.getRoles(data, data.mode);
+      }
+    });
+  }
+
+  getRoles(data: any, mode: string) {
+    const reqData = {
+      customer: data.customerID,
+      product: data.realm[0].product,
+      superUserId: this.storageService.getUser()?._id,
+    };
+
+    this.loader.show();
+    this.subscriptions.push(
+      this.userService.getRole(reqData).subscribe({
+        next: (resData) => {
+          if (resData.status) {
+            const submitReqData = { ...data, role: JSON.stringify(resData.data.roles) };
+            if (mode === 'Add') {
+              this.create(submitReqData);
+            } else if (mode === 'Update') {
+              this.update(submitReqData);
+            }
+          } else {
+            this.commonService.showError('Role', resData.message);
+          }
+        },
+        error: (err) => {
+          this.loader.hide();
+          this.commonService.showError(
+            'Role',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
+        },
+        complete: () => this.loader.hide(),
+      }),
+    );
+  }
+
+  create(data: any) {
+    const reqData = {
+      firstname: data.firstName,
+      lastname: data.lastName,
+      username: data.username,
+      realm: JSON.stringify(data.realm),
+      start_date: data.startDate,
+      end_date: data.endDate,
+      allow_datasource: data.allowDatasource,
+      email: data.email,
+      customer: data.customerID,
+      role: data.role,
+      permissions: data.permissions,
+      superUserId: this.storageService.getUser()?._id,
+    };
+
+    this.loader.show();
+    this.subscriptions.push(
+      this.userService.create(reqData).subscribe({
+        next: (resData) => {
+          if (resData.status) {
+            this.commonService.showSuccess('Users', resData.message);
+            this.getList();
+          } else {
+            this.commonService.showError('Users', resData.message);
+          }
+        },
+        error: (err) => {
+          this.loader.hide();
+          this.commonService.showError(
+            'Users',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
+        },
+        complete: () => this.loader.hide(),
+      }),
+    );
+  }
+
+  update(data: any) {
+    const reqData = {
+      firstname: data.firstName,
+      lastname: data.lastName,
+      username: data.username,
+      realm: JSON.stringify(data.realm),
+      start_date: data.startDate,
+      end_date: data.endDate,
+      allow_datasource: data.allowDatasource,
+      email: data.email,
+      customer: data.customerID,
+      role: data.role,
+      permissions: data.permissions,
+      superUserId: this.storageService.getUser()?._id,
+      _id: data._id,
+    };
+
+    this.loader.show();
+    this.subscriptions.push(
+      this.userService.update(reqData).subscribe({
+        next: (resData) => {
+          if (resData.status) {
+            this.commonService.showSuccess('Users', resData.message);
+            this.getList();
+          } else {
+            this.commonService.showError('Users', resData.message);
+          }
+        },
+        error: (err) => {
+          this.loader.hide();
+          this.commonService.showError(
+            'Users',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
+        },
+        complete: () => this.loader.hide(),
+      }),
+    );
+  }
+
+  resetSearch() {
+    this.form.reset();
+  }
+pageChange(ev: any) {
+  this.limit = ev.rows;
+  this.offset = ev.first;
+  this.first.set(ev.first);   
+  this.getList();
+}
+  goToNext() {
+    this.submitEvent.emit('complete');
+  }
+  goToPre() {
+    this.preEvent.emit('realm');
+  }
+  openFilterDialog() {
+    this.filterDialog = !this.filterDialog;
+  }
+
+  ngOnDestroy() {
+    this.ref?.close();
+    this.subscriptions.forEach((sub) => sub?.unsubscribe());
+  }
+
+get productsControl() {
+  return this.form.get('products'); // adjust 'form' / 'products' if this component uses different names
+}
+
+allProductsSelected(): boolean {
+  const selected = this.productsControl?.value ?? [];
+  return this.products.length > 0 && selected.length === this.products.length;
+}
+
+someProductsSelected(): boolean {
+  const selected = this.productsControl?.value ?? [];
+  return selected.length > 0 && !this.allProductsSelected();
+}
+
+isProductSelected(product: any): boolean {
+  const selected = this.productsControl?.value ?? [];
+  return selected.includes(product._id);
+}
+
+onToggleAllProducts(checked: boolean) {
+  this.productsControl?.setValue(checked ? this.products.map(p => p._id) : []);
+}
+
+selectedProductsLabel(): string {
+  const selected = this.productsControl?.value ?? [];
+  if (selected.length === 0) return '';
+  if (selected.length > 3) {
+    return `${selected.length} items selected`;
+  }
+  return selected
+    .map((id: string) => this.products.find(p => p._id === id)?.name)
+    .filter(Boolean)
+    .join(', ');
+}
+}

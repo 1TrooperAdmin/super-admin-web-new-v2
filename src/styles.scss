@@ -1,1 +1,219 @@
-/* You can add global styles to this file, and also import other style files */
+    @use "./assets/common-styles/table.scss";
+    @use "./assets/common-styles/list-screen.scss";
+@use "./assets/theme/theme.scss";
+
+@import "primeicons/primeicons.css";
+
+body {
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  background: rgba(93, 156, 245, 0.08);
+  background-size: cover;
+  background-repeat: no-repeat;
+  height: 100vh;
+  margin: 0;
+}
+
+p-toolbar.header-toolbar {
+  .p-toolbar {
+    padding: 0;
+    height: 65px;
+  }
+}
+
+p-toolbar.header-menu-toolbar {
+  .p-toolbar {
+    padding: 0;
+  }
+}
+
+p-menubar.header-menubar {
+  .p-menubar {
+    border: none;
+  }
+}
+
+.p-menubar-item-label, .p-menubar-item-icon {
+    font-size: 1rem !important;
+    font-weight: 500 !important;
+}
+
+
+
+p-card.report-card {
+  .p-card-title {
+    font-size: 1rem;
+  }
+
+  .p-card-body {
+    min-height: 15rem;
+  }
+
+  .p-card-content {
+    min-height: 110px;
+  }
+}
+
+.p-divider-horizontal {
+  margin: 0 !important;
+}
+
+.p-menuitem-link-active {
+  background: #374772;
+  color: #495057 !important;
+
+  .p-menuitem-icon {
+    color: #495057 !important;
+  }
+
+  .p-menuitem-text {
+    color: #495057 !important;
+  }
+}
+
+.add-form {
+  .p-inputtext {
+    width: 100%;
+  }
+}
+
+.invalid {
+  color: red;
+}
+
+.shadow {
+  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+}
+
+.add-datasource {
+  .p-fileupload-buttonbar .p-button::after {
+    content: "\A Drag and drop to upload";
+  }
+
+  .p-button .p-button-icon-left {
+    display: none;
+  }
+
+  .p-fileupload-choose {
+    .p-button-label {
+      font-weight: 600;
+    }
+  }
+
+  .p-fileupload .p-fileupload-buttonbar {
+    padding: 16px;
+    border: 1.5px solid #ebebeb;
+    color: var(--text-basic-color);
+    border-top-right-radius: 6px;
+    border-top-left-radius: 6px;
+    justify-content: center;
+    display: flex;
+  }
+
+  .p-fileupload .p-fileupload-buttonbar:not(.p-disabled) .p-focus {
+    outline: 0 none;
+    outline-offset: 0;
+    box-shadow: 0 0 0 0.1rem transparent;
+    border: 1px solid var(--input-border-focus-color);
+  }
+
+  .p-fileupload .p-fileupload-buttonbar .p-button {
+    margin-right: 8px;
+    background: none;
+    border: none;
+    height: 55px;
+    width: 180px;
+    color: var(--text-basic-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .p-fileupload .p-fileupload-buttonbar .p-button:hover {
+    background: none;
+    color: var(--text-basic-color);
+  }
+
+  .p-fileupload .p-fileupload-buttonbar .p-button::before {
+    content: url("assets/default/upload-icon.png");
+  }
+
+  .p-fileupload .p-fileupload-buttonbar .p-button::after {
+    padding-top: 3px;
+    white-space: pre;
+    position: absolute;
+    margin-top: 20px;
+    color: #909eb2;
+    font-size: 12px;
+  }
+
+  .p-fileupload .p-fileupload-buttonbar .p-button.p-fileupload-choose.p-focus {
+    outline: 0 none;
+    outline-offset: 0;
+    box-shadow: 0 0 0 0.1rem transparent;
+  }
+
+  .p-fileupload .p-fileupload-content {
+    height: 90px;
+    padding: 10px;
+    color: var(--text-basic-color);
+    border-bottom-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+  }
+
+  .p-fileupload .p-progressbar {
+    height: 0.25rem;
+  }
+
+  .p-fileupload .p-fileupload-row > div {
+    padding: 0.5rem 1rem;
+  }
+
+  .p-fileupload.p-fileupload-advanced .p-message {
+    margin-top: 0;
+  }
+
+  .p-fileupload-choose:not(.p-disabled):hover {
+    background: var(--color-basic-100);
+    color: var(--color-basic-1000);
+    border-color: var(--text-basic-color);
+  }
+
+  .p-fileupload-choose:not(.p-disabled):active {
+    background: var(--color-basic-transparent-600);
+    color: var(--color-basic-1000);
+    border-color: var(--text-basic-color);
+  }
+}
+
+
+
+p-card.dashboard-card {
+  .p-divider-horizontal {
+    margin: 10px !important;
+  }
+
+  .p-card-content {
+    padding-top: 0;
+  }
+}
+
+.action-td {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+
+    i {
+        cursor: pointer;
+        font-size: 0.95rem;
+        color: #4b5563;
+        transition: color 0.15s ease;
+
+        &.pi-eye:hover { color: #2563eb; }
+        &.pi-pencil:hover { color: #059669; }
+        &.pi-trash:hover { color: #dc2626; }
+    }
+}

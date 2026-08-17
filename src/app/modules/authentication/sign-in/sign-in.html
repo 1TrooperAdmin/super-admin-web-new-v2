@@ -1,0 +1,45 @@
+<div class="h-screen flex justify-content-center align-items-center">
+    <div class="h-auto w-20rem relative bg-white border-round">
+        <div class="profile-circle h-5rem w-5rem surface-400 -my-5 mx-auto border-circle bg-contain"></div>
+
+        <form [formGroup]="signInForm" (ngSubmit)="signIn()" autocomplete="off">
+            <div class="card text-center h-full p-4">
+                <div class="text-indigo-400">
+                    <h3>LOGIN TO YOUR ACCOUNT</h3>
+                </div>
+
+                <div class="card mt-5">
+                    <div class="field">
+                        <p-iconfield>
+                            <p-inputicon class="pi pi-user" />
+                            <input type="text" formControlName="email" class="p-inputtext-sm w-17rem" pInputText
+                                placeholder="Email" />
+                        </p-iconfield>
+                    </div>
+
+               <div class="field">
+    <p-iconfield iconPosition="right">
+        <p-inputicon class="pi pi-lock" />
+        <input [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+            class="p-inputtext-sm w-17rem" pInputText placeholder="Password" />
+        <p-inputicon [class]="showPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"
+            class="cursor-pointer" (click)="togglePasswordVisibility()" />
+    </p-iconfield>
+</div>
+
+                    <div class="py-4 px-0">
+                        <button type="submit" pButton [disabled]="signInForm.invalid || isSubmitting()"
+                            class="p-button-sm">
+                            @if (isSubmitting()) {
+                            <i class="pi pi-spin pi-spinner mr-2"></i>
+                            Logging in...
+                            } @else {
+                            Log In
+                            }
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

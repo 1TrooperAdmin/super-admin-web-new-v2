@@ -1,0 +1,155 @@
+<div class="view-screen">
+  <div class="card mx-2 header-container">
+    <div class="row flex p-2 justify-content-between">
+      <div class="flex align-items-center font-bold">Customers</div>
+      <div class="action-container">
+        <button pButton [routerLink]="['/customers/create']" class="p-button-sm">Create</button>
+      </div>
+    </div>
+
+    <div class="row flex p-2 justify-content-between">
+      <div class="flex align-items-center font-bold"></div>
+      <div class="action-container flex align-items-center">
+        <div class="input-group mr-3">
+          <button pButton type="button" icon="pi pi-filter" (click)="openFilterDialog()">Filter</button>
+        </div>
+
+        <div class="input-group mr-3">
+          <p-select [options]="filteredTableColumns" [(ngModel)]="selectedColumns" [ngModelOptions]="{standalone: true}"
+            [multiple]="true" optionLabel="name" appendTo="body" placeholder="Select a column"
+            (onChange)="onColumnSelectionChange($event)" styleClass="column-select-trigger">
+
+            <ng-template #header>
+              <div class="p-3 flex align-items-center gap-2">
+                <p-checkbox inputId="selectAllCustomerColumns" [ngModel]="allColumnsSelectedGetter" [binary]="true"
+                  [ngModelOptions]="{standalone: true}" [indeterminate]="someColumnsSelectedGetter"
+                  (ngModelChange)="onToggleAllColumns($event)" />
+                <label for="selectAllCustomerColumns" class="cursor-pointer select-none">Select All</label>
+              </div>
+            </ng-template>
+
+            <ng-template let-col #item>
+              <div class="flex items-center gap-2">
+                <p-checkbox [ngModel]="isColumnSelected(col)" [binary]="true" [tabindex]="-1" [readonly]="true"
+                  [ngModelOptions]="{standalone: true}" />
+                <span>{{ col.name }}</span>
+              </div>
+            </ng-template>
+
+            <ng-template #selectedItem>
+              <span>{{ getSelectedColumnsLabel() }}</span>
+            </ng-template>
+          </p-select>
+        </div>
+        <button pButton (click)="resetSearch()" severity="secondary" class="p-button-sm">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-container col-12">
+    <form [formGroup]="form">
+      <div class="col table-row">
+        <div class="col border-0 shadow-none card p-0 table-col">
+
+          <p-table #dt class="list-table" [lazy]="true" [value]="data()" [scrollable]="true" [loading]="loading()"
+            [scrollHeight]="'calc(100% - 65px)'" [paginator]="true" [rows]="limit" [showCurrentPageReport]="true"
+            [columns]="tableColumns" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+            [rowsPerPageOptions]="rowPerPage" (onPage)="pageChange($event)" [totalRecords]="totalRecords()"
+            dataKey="_id">
+
+            <ng-template #header let-columns>
+              <tr>
+                @for (col of columns; track col.key) {
+                @if (col.selected) {
+                <th [pSortableColumn]="col.key" [style.width]="col.width" [style.max-width]="col.width"
+                  [class.text-center]="col.key === 'sno'">
+                  <div class="d-inline">
+                    <span>{{ col.name }}</span>
+                    @if (!['sno', 'action', 'desc', 'mobile', 'status'].includes(col.key)) {
+                    <p-sort-icon [field]="col.key"></p-sort-icon>
+                    }
+                  </div>
+                </th>
+                }
+                }
+              </tr>
+              @if (filterDialog) {
+              <tr>
+                @for (col of columns; track col.key) {
+                @if (col.selected) {
+                <th>
+                  @if
+                  (['name','contact_person','email','mobile','createdAt','createdBy','updatedAt','updatedBy'].includes(col.key))
+                  {
+                  @if (col.key !== 'createdAt' && col.key !== 'updatedAt') {
+                  <input pInputText placeholder="{{ col.name }}" formControlName="{{ col.key }}"
+                    [style.max-width]="'100%'">
+                  }
+                  @if (col.key === 'createdAt' || col.key === 'updatedAt') {
+                  <p-datepicker formControlName="{{ col.key }}" [showClear]="true" placeholder="Date range"
+                    selectionMode="range" appendTo="body" [style]="{'width':'150px'}" [readonlyInput]="true">
+                    <ng-template #header>
+                      <div class="text-center">
+                        <h3>Start Date - End Date</h3>
+                      </div>
+                    </ng-template>
+                  </p-datepicker>
+                  }
+                  }
+                  @if (col.key === 'status') {
+                  <p-select [options]="statusOptions" formControlName="status" placeholder="Status" [showClear]="true"
+                    [filter]="true" appendTo="body">
+                  </p-select>
+                  }
+                </th>
+                }
+                }
+              </tr>
+              }
+            </ng-template>
+
+            <ng-template #body let-row let-rowIndex="rowIndex" let-columns="columns">
+              <tr>
+                @for (col of columns; track col.key) {
+                @if (col.selected) {
+                <td [style.width]="col.width" [style.max-width]="col.width" [style.text-align]="col.align">
+                  @if (!['action','sno','status','createdAt','updatedAt','createdBy','updatedBy'].includes(col.key)) {
+                  <div [pTooltip]="row[col.key]" tooltipPosition="bottom">{{ row[col.key] }}</div>
+                  }
+                  @if (col.key === 'sno') {
+                  <div class="text-center" [pTooltip]="first + rowIndex + 1" tooltipPosition="bottom">
+                    {{ first + rowIndex + 1 }}
+                  </div>
+                  }
+                  @if (col.key === 'status') {
+                  <div class="text-center">
+                    <p-toggleswitch [(ngModel)]="row[col.key]" [ngModelOptions]="{standalone: true}"
+                      (onChange)="statusChange($event, row._id)"></p-toggleswitch>
+                  </div>
+                  }
+                  @if (col.key === 'createdAt' || col.key === 'updatedAt') {
+                  <div>{{ row[col.key] | date: 'dd-MM-yyyy' }}</div>
+                  }
+                  @if (col.key === 'createdBy' || col.key === 'updatedBy') {
+                  <div>{{ row[col.key]?.first_name }}</div>
+                  }
+                  @if (col.key === 'action') {
+                  <div class="action-td">
+                    <i class="pi pi-eye" pTooltip="View" tooltipPosition="bottom" (click)="viewDialog(row)"></i>
+                    <i class="pi pi-pencil ms-2" pTooltip="Edit" tooltipPosition="bottom" (click)="editDialog(row)"></i>
+                  </div>
+                  }
+                </td>
+                }
+                }
+              </tr>
+            </ng-template>
+
+          </p-table>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<p-confirm-dialog></p-confirm-dialog>
