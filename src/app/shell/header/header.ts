@@ -1,10 +1,15 @@
-import { Component, OnInit, inject, output, signal, ElementRef, HostListener } from '@angular/core';
+import { Component, OnInit, inject, output,computed, signal, ElementRef, HostListener } from '@angular/core';
 import { MenuItem } from 'primeng/api';
 import { AppCommonModule } from '../../shared/common.module';
 import { StorageService } from '../../shared/services/storage.service';
 import { AuthenticationService } from '../../modules/authentication/authentication.service';
 import { CommonService } from '../../shared/services/common.service';
 import { HttpLoaderService } from '../../shared/components/http-loader/http-loader.service';
+
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, map, startWith } from 'rxjs';
+
 
 @Component({
   selector: 'app-header',
@@ -27,6 +32,26 @@ export class Header implements OnInit {
 
   shrinkSideBar = false;
   userName = `Hi ${this.storageService.getUser()?.firstName ?? 'User'}`;
+
+
+    private readonly router = inject(Router);
+
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+      startWith(this.router.url)
+    )
+  );
+
+private readonly authFlowRoutes = ['/set-password', '/reset-password', '/change-password', '/forgot-password'];
+
+private readonly isAuthFlowRoute = computed(() =>
+  this.authFlowRoutes.some((p) => this.currentUrl()?.startsWith(p))
+);
+
+showAccountMenu = computed(() => !this.isAuthFlowRoute());
+showNav = computed(() => !this.isAuthFlowRoute());
 
   ngOnInit() {
     this.menuItems = [

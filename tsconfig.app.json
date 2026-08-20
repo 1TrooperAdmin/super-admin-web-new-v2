@@ -7,7 +7,7 @@
   },
   "include": [
     "src/**/*.ts"
-  ],
+, "src/app/modules/authentication/password-token-form"  ],
   "exclude": [
     "src/**/*.spec.ts"
   ]

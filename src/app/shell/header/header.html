@@ -1,3 +1,4 @@
+<!-- header.html -->
 <p-toolbar class="header-toolbar">
   <div class="p-toolbar-group-start">
     <div class="logo-container">
@@ -5,31 +6,34 @@
     </div>
   </div>
 
-  <div class="account-menu">
-   <button
-  type="button"
-  class="account-menu__trigger"
-  (click)="toggleAccountMenu($event)"
-  [attr.aria-expanded]="accountMenuOpen()"
-  aria-haspopup="true"
->
-  <i class="pi pi-user"></i>
-  <span class="account-menu__label">{{ userName }}</span>
-  <i class="pi pi-chevron-down account-menu__chevron" [class.account-menu__chevron--open]="accountMenuOpen()"></i>
-</button>
-  
+  @if (showAccountMenu()) {
+    <div class="account-menu">
+      <button
+        type="button"
+        class="account-menu__trigger"
+        (click)="toggleAccountMenu($event)"
+        [attr.aria-expanded]="accountMenuOpen()"
+        aria-haspopup="true"
+      >
+        <i class="pi pi-user"></i>
+        <span class="account-menu__label">{{ userName }}</span>
+        <i class="pi pi-chevron-down account-menu__chevron" [class.account-menu__chevron--open]="accountMenuOpen()"></i>
+      </button>
 
-    @if (accountMenuOpen()) {
-      <div class="account-menu__panel" role="menu">
-        <button type="button" class="account-menu__item" role="menuitem" (click)="onLogoutClick()">
-          <i class="pi pi-sign-out"></i>
-          <span>Logout</span>
-        </button>
-      </div>
-    }
-  </div>
+      @if (accountMenuOpen()) {
+        <div class="account-menu__panel" role="menu">
+          <button type="button" class="account-menu__item" role="menuitem" (click)="onLogoutClick()">
+            <i class="pi pi-sign-out"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      }
+    </div>
+  }
 </p-toolbar>
 
-<p-toolbar class="header-menu-toolbar">
- <p-menubar [model]="menuItems" [autoDisplay]="false" class="header-menubar"></p-menubar>
-</p-toolbar>
+@if (showNav()) {
+  <p-toolbar class="header-menu-toolbar">
+   <p-menubar [model]="menuItems" [autoDisplay]="false" class="header-menubar"></p-menubar>
+  </p-toolbar>
+}

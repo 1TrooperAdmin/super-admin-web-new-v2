@@ -1,5 +1,18 @@
+
 import { Routes } from '@angular/router';
 import { authGuard } from './guard/auth-guard';
+
+const authFlowShellRoute = (path: string, componentPath: () => Promise<any>, data?: any) => ({
+  path,
+  loadComponent: () => import('./shell/shell').then((m) => m.Shell),
+  children: [
+    {
+      path: '',
+      loadComponent: componentPath,
+      data,
+    },
+  ],
+});
 
 export const routes: Routes = [
   {
@@ -42,6 +55,11 @@ export const routes: Routes = [
           import('./components/reports/reports').then((m) => m.Reports),
       },
       {
+        path: 'realm',
+        loadComponent: () =>
+          import('./components/realm/realm').then((m) => m.Realm),
+      },
+      {
         path: 'datasource',
         loadComponent: () =>
           import('./components/datasource/datasource').then((m) => m.Datasource),
@@ -60,6 +78,26 @@ export const routes: Routes = [
       }
     ],
   },
+  authFlowShellRoute(
+    'set-password',
+    () => import('./modules/authentication/password-token-form/password-token-form').then((m) => m.PasswordTokenForm),
+    { endpoint: 'user/set-password', title: 'Set your password', successRedirect: '/sign-in' }
+  ),
+  authFlowShellRoute(
+    'reset-password',
+    () => import('./modules/authentication/password-token-form/password-token-form').then((m) => m.PasswordTokenForm),
+    { endpoint: 'user/reset-password', title: 'Reset your password', successRedirect: '/sign-in' }
+  ),
+authFlowShellRoute(
+  'change-password',
+  () => import('./modules/authentication/password-token-form/password-token-form').then((m) => m.PasswordTokenForm),
+  { endpoint: 'user/change-password', title: 'Change your password', successRedirect: '/sign-in', requireOldPassword: true }
+),
+authFlowShellRoute(
+  'forgot-password',
+  () => import('./modules/authentication/password-token-form/password-token-form').then((m) => m.PasswordTokenForm),
+  { endpoint: 'user/forgot-password', title: 'Reset your password', successRedirect: '/sign-in' }
+),
   {
     path: 'sign-in',
     loadComponent: () =>

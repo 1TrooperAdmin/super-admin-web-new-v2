@@ -1,3 +1,4 @@
+// app.ts
 import { Component, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -5,11 +6,12 @@ import { filter } from 'rxjs';
 import { AppCommonModule } from './shared/common.module';
 import { MessageService } from 'primeng/api';
 import { StorageService } from './shared/services/storage.service';
-import { HttpLoader} from './shared/components/http-loader/http-loader';
+import { HttpLoader } from './shared/components/http-loader/http-loader';
 import { WebService } from './shared/services/web.service';
 import { CommonService } from './shared/services/common.service';
 
 const PROTECTED_CUSTOMER_ROUTES = ['/customers/create', '/customers/update', '/customers/view'];
+const PUBLIC_ROUTES = ['/sign-in', '/set-password', '/reset-password', '/change-password', '/forgot-password'];
 
 @Component({
   selector: 'app-root',
@@ -29,23 +31,26 @@ export class App {
     this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
   );
 
-constructor() {
-  effect(() => {
-    const event = this.navigationEnd();
-    if (!event) return;
+  constructor() {
+    effect(() => {
+      const event = this.navigationEnd();
+      if (!event) return;
 
-    if (
-      !PROTECTED_CUSTOMER_ROUTES.includes(event.url) &&
-      localStorage.getItem('CustomerDetails')
-    ) {
-      localStorage.removeItem('CustomerDetails');
-      localStorage.removeItem('CustomerID');
+      if (
+        !PROTECTED_CUSTOMER_ROUTES.includes(event.url) &&
+        localStorage.getItem('CustomerDetails')
+      ) {
+        localStorage.removeItem('CustomerDetails');
+        localStorage.removeItem('CustomerID');
+      }
+    });
+
+    const loggedIn = !!this.storageService.getUser() && this.isLoggedIn();
+    const currentPath = window.location.pathname;
+    const isPublicRoute = PUBLIC_ROUTES.some((path) => currentPath.startsWith(path));
+
+    if (!loggedIn && !isPublicRoute) {
+      this.router.navigate(['/sign-in']);
     }
-  });
-
-  const loggedIn = !!this.storageService.getUser() && this.isLoggedIn();
-  if (!loggedIn) {
-    this.router.navigate(['/sign-in']);
   }
-}
 }
