@@ -8,6 +8,7 @@ const PUBLIC_AUTH_ENDPOINTS = [
   'user/reset-password',
   'user/change-password',
   'user/forgot-password',
+  'user/password-expired',
 ];
 
 export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {

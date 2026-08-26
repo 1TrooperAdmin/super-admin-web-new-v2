@@ -44,7 +44,7 @@ export class Header implements OnInit {
     )
   );
 
-private readonly authFlowRoutes = ['/set-password', '/reset-password', '/change-password', '/forgot-password'];
+private readonly authFlowRoutes = ['/set-password', '/reset-password', '/change-password', '/forgot-password', '/password-expired'];
 
 private readonly isAuthFlowRoute = computed(() =>
   this.authFlowRoutes.some((p) => this.currentUrl()?.startsWith(p))

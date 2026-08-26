@@ -51,35 +51,39 @@ export class ReportGen implements OnInit, OnDestroy {
         key: [this.key],
       });
 
-      if (this.key === 'customer-user') {
-        this.getAllCustomers();
+if (this.key === 'customer-user') {
+  this.getAllCustomers();
 
-        this.form
-          .get('customer')
-          ?.valueChanges.pipe(debounceTime(300))
-          .subscribe((value) => {
-            if (value) {
-              this.getAllUsers(value);
-              this.getCustomerByID(value);
-            } else {
-              this.products = [];
-              this.users = [];
-            }
-          });
-      } else if (this.key === 'customer-product') {
-        this.getAllCustomers();
-
-        this.form
-          .get('customer')
-          ?.valueChanges.pipe(debounceTime(300))
-          .subscribe((value) => {
-            if (value) {
-              this.getCustomerByID(value);
-            } else {
-              this.products = [];
-            }
-          });
+  const customerSub = this.form
+    .get('customer')
+    ?.valueChanges.pipe(debounceTime(300))
+    .subscribe((value) => {
+      if (value) {
+        this.getAllUsers(value);
+        this.getCustomerByID(value);
       } else {
+        this.products = [];
+        this.users = [];
+      }
+    });
+
+  if (customerSub) this.subscriptions.push(customerSub);
+} else if (this.key === 'customer-product') {
+  this.getAllCustomers();
+
+  const customerSub = this.form
+    .get('customer')
+    ?.valueChanges.pipe(debounceTime(300))
+    .subscribe((value) => {
+      if (value) {
+        this.getCustomerByID(value);
+      } else {
+        this.products = [];
+      }
+    });
+
+  if (customerSub) this.subscriptions.push(customerSub);
+} else {
         this.getAllProducts();
       }
     }
@@ -249,13 +253,9 @@ export class ReportGen implements OnInit, OnDestroy {
     this.subscriptions.push(getAllProductsApi);
   }
 
-  ngOnDestroy() {
-    this.ref.close();
-
-    this.subscriptions.forEach((subscription) => {
-      if (subscription) {
-        subscription.unsubscribe();
-      }
-    });
-  }
+ngOnDestroy() {
+  this.subscriptions.forEach((subscription) => {
+    subscription.unsubscribe();
+  });
+}
 }

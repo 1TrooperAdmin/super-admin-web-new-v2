@@ -11,7 +11,7 @@ import { WebService } from './shared/services/web.service';
 import { CommonService } from './shared/services/common.service';
 
 const PROTECTED_CUSTOMER_ROUTES = ['/customers/create', '/customers/update', '/customers/view'];
-const PUBLIC_ROUTES = ['/sign-in', '/set-password', '/reset-password', '/change-password', '/forgot-password'];
+const PUBLIC_ROUTES = ['/sign-in', '/set-password', '/reset-password', '/change-password', '/forgot-password', '/password-expired'];
 
 @Component({
   selector: 'app-root',
