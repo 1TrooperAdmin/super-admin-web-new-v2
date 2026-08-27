@@ -39,7 +39,6 @@ export class ReportGen implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const dataPassed = this.config.data;
-
     if (dataPassed) {
       this.key = dataPassed.key;
 
@@ -51,39 +50,34 @@ export class ReportGen implements OnInit, OnDestroy {
         key: [this.key],
       });
 
-if (this.key === 'customer-user') {
-  this.getAllCustomers();
+      if (this.key === 'customer-user') {
+        this.getAllCustomers();
 
-  const customerSub = this.form
-    .get('customer')
-    ?.valueChanges.pipe(debounceTime(300))
-    .subscribe((value) => {
-      if (value) {
-        this.getAllUsers(value);
-        this.getCustomerByID(value);
+        this.form
+          .get('customer')
+          ?.valueChanges.pipe(debounceTime(300))
+          .subscribe((value) => {
+            if (value) {
+              this.getAllUsers(value);
+              this.getCustomerByID(value);
+            } else {
+              this.products = [];
+              this.users = [];
+            }
+          });
+      } else if (this.key === 'customer-product') {
+        this.getAllCustomers();
+        this.form
+          .get('customer')
+          ?.valueChanges.pipe(debounceTime(300))
+          .subscribe((value) => {
+            if (value) {
+              this.getCustomerByID(value);
+            } else {
+              this.products = [];
+            }
+          });
       } else {
-        this.products = [];
-        this.users = [];
-      }
-    });
-
-  if (customerSub) this.subscriptions.push(customerSub);
-} else if (this.key === 'customer-product') {
-  this.getAllCustomers();
-
-  const customerSub = this.form
-    .get('customer')
-    ?.valueChanges.pipe(debounceTime(300))
-    .subscribe((value) => {
-      if (value) {
-        this.getCustomerByID(value);
-      } else {
-        this.products = [];
-      }
-    });
-
-  if (customerSub) this.subscriptions.push(customerSub);
-} else {
         this.getAllProducts();
       }
     }
@@ -172,14 +166,16 @@ if (this.key === 'customer-user') {
 
   getAllCustomers() {
     const getAllCustomerApi = this.customerService.getAll().subscribe({
-      next: (resData) => {
-        const { status, data, message } = resData;
+     next: (resData) => {
+      const { status, data, message } = resData;
+      if (status) {
         if (status) {
-          this.customers = data; // was data.customer — see Open Item #1
-        } else {
-          this.commonService.showError('Customers', message);
-        }
-      },
+  this.customers = data.customer;
+}
+      } else {
+        this.commonService.showError('Customers', message);
+      }
+    },
       error: (err) => {
         this.commonService.showError(
           'Customers',
@@ -254,8 +250,40 @@ if (this.key === 'customer-user') {
   }
 
 ngOnDestroy() {
-  this.subscriptions.forEach((subscription) => {
-    subscription.unsubscribe();
-  });
+  if (!this.ref?.close) { /* no-op, ref already gone */ }
+  this.subscriptions.forEach((s) => s?.unsubscribe());
+}
+
+get customerControl() {
+  return this.form.get('customer');
+}
+
+allCustomersSelected(): boolean {
+  const selected = this.customerControl?.value ?? [];
+  return this.customers.length > 0 && selected.length === this.customers.length;
+}
+
+someCustomersSelected(): boolean {
+  const selected = this.customerControl?.value ?? [];
+  return selected.length > 0 && !this.allCustomersSelected();
+}
+
+isCustomerSelected(customer: any): boolean {
+  const selected = this.customerControl?.value ?? [];
+  return selected.includes(customer._id);
+}
+
+onToggleAllCustomers(checked: boolean) {
+  this.customerControl?.setValue(checked ? this.customers.map((c) => c._id) : []);
+}
+
+selectedCustomersLabel(): string {
+  const selected = this.customerControl?.value ?? [];
+  if (selected.length === 0) return '';
+  if (selected.length > 3) return `${selected.length} items selected`;
+  return selected
+    .map((id: string) => this.customers.find((c) => c._id === id)?.name)
+    .filter(Boolean)
+    .join(', ');
 }
 }

@@ -232,3 +232,37 @@ input[type="password"]::-webkit-strong-password-auto-fill-button {
   position: absolute;
   right: 0;
 }
+
+// styles.scss
+::ng-deep .p-select,
+::ng-deep .p-dropdown {
+    display: flex;
+    align-items: center;
+
+    .p-select-label,
+    .p-dropdown-label {
+        display: flex;
+        align-items: center;
+        line-height: 1;
+    }
+
+    .p-select-dropdown,
+    .p-dropdown-trigger {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+// styles.scss
+.select-all-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-bottom: 1px solid #e5e7eb;
+
+    label {
+        font-size: 0.9rem;
+        color: #374151;
+        margin: 0;
+    }
+}
