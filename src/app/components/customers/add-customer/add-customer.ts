@@ -34,6 +34,9 @@ export class AddCustomer implements OnInit, OnDestroy {
   formData: any;
   countries: any[] = [{ _id: '1', name: 'India' }];
 
+  phoneMinLength = 0;
+  phoneMaxLength = 15;
+
   customerErrors: string[] = [];
   allowDataSources = [
     { name: 'Yes', key: 'YES' },
@@ -47,23 +50,23 @@ export class AddCustomer implements OnInit, OnDestroy {
 
   constructor() {
     this.form = this.fb.group({
-      customerID: [''],
+      customerID: ['', Validators.required],
       customerName: ['', Validators.required],
       contactPerson: ['', Validators.required],
-      emailID: ['', Validators.required],
-      phoneNo: [''],
-      mobileNo: [''],
-      websiteURL: [''],
+      emailID: ['', [Validators.required, Validators.email]],
       country: ['', Validators.required],
+      dialCode: [{ value: '', disabled: true }],
+      phoneNo: [{ value: '', disabled: true }],
+      websiteURL: ['', Validators.pattern(/^https?:\/\/.+$/)],
       address: ['', Validators.required],
       city: ['', Validators.required],
       state: ['', Validators.required],
-      pincode: ['', Validators.required],
+      pincode: ['', [Validators.required, Validators.pattern(/^[0-9]+$/)]],
       allowDatasource: ['NO', [Validators.required]],
       enableSAML: [false],
       entryPoint: [''],
       issuer: [''],
-      callbackUrl: [''],
+      callbackUrl: ['', Validators.pattern(/^https?:\/\/.+$/)],
       cert: [''],
       redirectUrlDev: [''],
       redirectUrlUat: [''],
@@ -105,12 +108,109 @@ export class AddCustomer implements OnInit, OnDestroy {
           if (this.mode === 'Add') this.checkCustomerName();
         }),
     );
+    this.subscriptions.push(
+      this.form.get('country')!.valueChanges.subscribe((countryId: string) => {
+        this.applyPhoneRulesForCountry(countryId);
+      }),
+    );
   }
 
+  onPincodeInput(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const digitsOnly = input.value.replace(/[^0-9]/g, '');
+
+    if (digitsOnly !== input.value) {
+      input.value = digitsOnly;
+      this.form.get('pincode')?.setValue(digitsOnly, { emitEvent: false });
+    }
+  }
+
+  onPincodeKeydown(event: KeyboardEvent) {
+    const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'];
+    if (allowedKeys.includes(event.key)) {
+      return;
+    }
+    if (!/^[0-9]$/.test(event.key)) {
+      event.preventDefault();
+    }
+  }
+
+  applyPhoneRulesForCountry(countryId: string) {
+    const phoneControl = this.form.get('phoneNo');
+    const dialCodeControl = this.form.get('dialCode');
+
+    if (!countryId) {
+      // No country selected — keep phone disabled and clear any stale value
+      phoneControl?.setValue('');
+      phoneControl?.disable();
+      dialCodeControl?.setValue('');
+      phoneControl?.clearValidators();
+      phoneControl?.updateValueAndValidity();
+      return;
+    }
+
+    const selectedCountry = this.countries.find((c) => c._id === countryId);
+    if (!selectedCountry || !phoneControl) {
+      return;
+    }
+
+    this.phoneMinLength = selectedCountry.mobile_min_length ?? 0;
+    this.phoneMaxLength = selectedCountry.mobile_max_length ?? 15;
+
+    dialCodeControl?.setValue(selectedCountry.dial_code ?? '');
+
+    const currentValue = (phoneControl.value ?? '').toString();
+    if (currentValue.length > this.phoneMaxLength) {
+      phoneControl.setValue(currentValue.slice(0, this.phoneMaxLength));
+    }
+
+    phoneControl.enable();
+    phoneControl.setValidators([
+      Validators.required,
+      Validators.pattern(/^[0-9]+$/),
+      Validators.minLength(this.phoneMinLength),
+      Validators.maxLength(this.phoneMaxLength),
+    ]);
+    phoneControl.updateValueAndValidity();
+  }
+
+  applyPhoneValidatorsForCountry(countryId: string) {
+    const selectedCountry = this.countries.find((c) => c._id === countryId);
+    const phoneControl = this.form.get('phoneNo');
+
+    if (!selectedCountry || !phoneControl) {
+      return;
+    }
+
+    const minLen = selectedCountry.mobile_min_length ?? 0;
+    const maxLen = selectedCountry.mobile_max_length ?? 15;
+
+    phoneControl.setValidators([
+      Validators.required,
+      Validators.pattern(/^[0-9]+$/),
+      Validators.minLength(minLen),
+      Validators.maxLength(maxLen),
+    ]);
+    phoneControl.updateValueAndValidity();
+  }
   setFormReadonly(readonly: boolean) {
     readonly ? this.form.disable() : this.form.enable();
   }
+  capitalizeFirstLetter(event: Event, controlName: string) {
+    const input = event.target as HTMLInputElement;
+    const value = input.value;
 
+    if (!value) {
+      return;
+    }
+
+    const capitalized = value.charAt(0).toUpperCase() + value.slice(1);
+
+    if (capitalized !== value) {
+      input.value = capitalized;
+      this.form.get(controlName)?.setValue(capitalized, { emitEvent: false });
+    }
+  }
   async patchForm(data: any) {
     this.formData = data;
 
@@ -120,7 +220,6 @@ export class AddCustomer implements OnInit, OnDestroy {
       contactPerson: this.formData.contact_person,
       emailID: this.formData.email,
       phoneNo: this.formData.phone,
-      mobileNo: this.formData.mobile,
       websiteURL: this.formData.website,
       address: this.formData.address,
       country: this.formData.country,
@@ -128,23 +227,21 @@ export class AddCustomer implements OnInit, OnDestroy {
       state: this.formData.state,
       pincode: this.formData.pincode,
       allowDatasource: this.formData.allow_datasource,
-
       enableSAML: !!this.formData.is_saml,
-
       entryPoint: this.formData.saml_properties?.entry_point || '',
       issuer: this.formData.saml_properties?.issuer || '',
       callbackUrl: this.formData.saml_properties?.callback_url || '',
       cert: this.formData.saml_properties?.cert || '',
-
       redirectUrlDev: this.formData.saml_properties?.redirectUri?.dev || '',
       redirectUrlUat: this.formData.saml_properties?.redirectUri?.uat || '',
       redirectUrlProd: this.formData.saml_properties?.redirectUri?.prod || '',
-
       products: this.formData.products,
       status: this.formData.status,
       _id: this.formData._id,
       mode: this.mode,
     });
+
+    this.applyPhoneRulesForCountry(this.formData.country);
   }
 
   ngOnInit() {
@@ -179,7 +276,6 @@ export class AddCustomer implements OnInit, OnDestroy {
         contact_person: formValue.contactPerson,
         email: formValue.emailID,
         phone: formValue.phoneNo,
-        mobile: formValue.mobileNo,
         website: formValue.websiteURL,
         country: formValue.country,
         allow_datasource: formValue.allowDatasource,
@@ -224,7 +320,8 @@ export class AddCustomer implements OnInit, OnDestroy {
       if (control instanceof FormGroup) {
         this.markInvalidControls(control, controlName);
       } else if (control?.invalid) {
-        console.log('Invalid Field:', controlName, control.value, control.errors);
+        control.markAsTouched();
+        control.markAsDirty();
       }
     });
   }
@@ -353,6 +450,35 @@ export class AddCustomer implements OnInit, OnDestroy {
     );
   }
 
+  onPhoneInput(event: Event) {
+    const input = event.target as HTMLInputElement;
+    let digitsOnly = input.value.replace(/[^0-9]/g, '');
+
+    if (digitsOnly.length > this.phoneMaxLength) {
+      digitsOnly = digitsOnly.slice(0, this.phoneMaxLength);
+    }
+
+    if (digitsOnly !== input.value) {
+      input.value = digitsOnly;
+      this.form.get('phoneNo')?.setValue(digitsOnly, { emitEvent: false });
+    }
+  }
+  onPhoneKeydown(event: KeyboardEvent) {
+    const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'];
+    if (allowedKeys.includes(event.key)) {
+      return;
+    }
+    if (!/^[0-9]$/.test(event.key)) {
+      event.preventDefault();
+      return;
+    }
+    const input = event.target as HTMLInputElement;
+    const currentDigits = input.value.replace(/[^0-9]/g, '');
+    if (currentDigits.length >= this.phoneMaxLength) {
+      event.preventDefault();
+    }
+  }
+
   getCountryList() {
     this.subscriptions.push(
       this.customerService.getCountry().subscribe({
@@ -362,6 +488,7 @@ export class AddCustomer implements OnInit, OnDestroy {
             if (this.mode !== 'Add') {
               setTimeout(() => {
                 this.form.patchValue({ country: this.formData.country });
+                this.applyPhoneRulesForCountry(this.formData.country);
               }, 100);
             }
           } else {

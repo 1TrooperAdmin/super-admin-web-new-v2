@@ -2,7 +2,7 @@
     height: calc(100vh - 235px);
 
     .header-container {
-        height: 112px;
+        height: 55px;
 
         .title-h {
             color: #484848;
@@ -18,12 +18,13 @@
         button {
             height: 35px;
             width: fit-content;
+            margin-right: 20px;
         }
     }
 
     .table-container {
-     height: calc(100vh - 260px);   // explicit height, not max-height
-    max-height: calc(100vh - 260px);
+   //  height: calc(100vh - 260px);   // explicit height, not max-height
+   // max-height: calc(100vh - 260px);
     display: flex;
     flex-direction: column;
         padding: 5px;
@@ -122,6 +123,7 @@
                 }
             }
         }
+        overflow: auto;
     }
 
     .hide-icon {

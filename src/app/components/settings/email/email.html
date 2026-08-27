@@ -1,27 +1,20 @@
 <div class="view-screen">
-    <div class="card mx-2 header-container">
-        <div class="row flex p-2 justify-content-between">
-            <div class="flex align-items-center font-bold">
-                Email Templates
-            </div>
-            <div class="action-container">
-                <button pButton type="button" (click)="addDialog('Add')" class="p-button-sm">Create</button>
-            </div>
+<div class="card mx-2 header-container">
+    <div class="row flex align-items-center p-2 justify-content-between">
+        <div class="table-name">
+            Email Templates
         </div>
 
-        <div class="row flex p-2 justify-content-between">
-            <div class="flex align-items-center font-bold">
+        <div class="action-container flex align-items-center">
+            <div class="p-inputgroup mr-2">
+                <input pInputText placeholder="Search Email" [formControl]="searchStr" />
             </div>
-            <div class="action-container flex align-items-center">
-
-                <div class="p-inputgroup mr-2">
-                    <input pInputText placeholder="Search Email" [formControl]="searchStr" />
-                </div>
-                <button pButton text="button" (click)="resetSearch()" severity="secondary"
-                    class="p-button-sm">Reset</button>
-            </div>
+            <button pButton type="button" (click)="resetSearch()" severity="secondary"
+                class="p-button-sm">Reset</button>
+            <button pButton type="button" (click)="addDialog('Add')" class="p-button-sm">Create</button>
         </div>
     </div>
+</div>
     <div class="table-container col-12">
         <div class="col table-row">
             <div class="col border-0 shadow-none card p-0 table-col">

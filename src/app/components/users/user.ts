@@ -57,16 +57,18 @@ export class User implements OnInit, OnDestroy {
   selectedColumns: any[] = [];
 
   visible = false;
-  rowPerPage = [20, 50, 100];
+  rowPerPage = [10, 20, 50];
   first = signal(0);
   pageSize = 10;
-  limit = 20;
+  limit = 10;
   offset = 0;
   currentPage = 1;
   selectedUserProducts: any[] = [];
   currentRowData: any;
   tableColumns: any[] = [];
   filteredTableColumns: any[] = [];
+  sortField = '';
+  sortOrder = 1;
 
   data = signal<any[]>([]);
   totalRecords = signal(0);
@@ -314,6 +316,41 @@ export class User implements OnInit, OnDestroy {
       accept: () => this.delete(_id),
     });
   }
+  getAllProductNames(products: any[]): string {
+    return products.map(product => product.name).join(', ');
+}
+onSort(event: any): void {
+  this.sortField = event.field;
+  this.sortOrder = event.order;
+  const sortedData = [...this.data()].sort((a, b) => {
+    const value1 = a[this.sortField];
+    const value2 = b[this.sortField];
+    if (value1 == null && value2 == null) return 0;
+    if (value1 == null) return -1 * this.sortOrder;
+    if (value2 == null) return 1 * this.sortOrder;
+    // Date sorting
+    if (
+      this.sortField === 'createdAt' ||
+      this.sortField === 'updatedAt'
+    ) {
+      return (
+        (new Date(value1).getTime() - new Date(value2).getTime()) *
+        this.sortOrder
+      );
+    }
+    // Number sorting
+    if (typeof value1 === 'number' && typeof value2 === 'number') {
+      return (value1 - value2) * this.sortOrder;
+    }
+    // String sorting
+    return (
+      String(value1)
+        .toLowerCase()
+        .localeCompare(String(value2).toLowerCase()) * this.sortOrder
+    );
+  });
+  this.data.set(sortedData);
+}
 
   delete(id: string) {
     this.loading.set(true);
@@ -492,12 +529,22 @@ export class User implements OnInit, OnDestroy {
     this.first.set(ev.first);
     this.getList();
   }
-  goToNext() {
-    this.submitEvent.emit('complete');
+goToNext() {
+  if (this.loading()) {
+    return; 
   }
-  goToPre() {
-    this.preEvent.emit('realm');
+  if (!this.data() || this.data().length === 0) {
+    this.commonService.showError(
+      'Validation Failed',
+      'Please create at least one User before completing.',
+    );
+    return;
   }
+  this.submitEvent.emit('complete');
+}
+goToPre() {
+  this.preEvent.emit('realm');
+}
   openFilterDialog() {
     this.filterDialog = !this.filterDialog;
   }

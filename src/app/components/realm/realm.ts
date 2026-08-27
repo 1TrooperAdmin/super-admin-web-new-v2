@@ -30,13 +30,9 @@ export class Realm implements OnInit, OnDestroy {
   submitEvent = output<any>();
   preEvent = output<any>();
 
-  // DynamicDialogRef | null, not | undefined — see Open Item #4
   ref: DynamicDialogRef | null = null;
   private subscriptions: Subscription[] = [];
 
-  // Signals: these are all set inside RxJS subscribe callbacks, which under
-  // provideZonelessChangeDetection() won't trigger a re-render otherwise
-  // (same class of bug as dashboard.ts #5).
   data = signal<any[]>([]);
   first = signal(0);
   totalRecords = signal(0);
@@ -104,7 +100,8 @@ export class Realm implements OnInit, OnDestroy {
 
     this.ref = this.dialogService.open(AddRealm, {
       header: `${dialogFor} Realm`,
-      width: '50vw',
+  width: '650px',
+  contentStyle: { overflow: 'visible', 'max-height': 'none' },
       modal: true,
       closable: true,
       maximizable: false,
@@ -256,10 +253,19 @@ export class Realm implements OnInit, OnDestroy {
     this.getList();
   }
 
-  goToNext() {
-    this.submitEvent.emit('user');
+goToNext() {
+  if (this.loading()) {
+    return;
   }
-
+  if (!this.data() || this.data().length === 0) {
+    this.commonService.showError(
+      'Validation Failed',
+      'Please create at least one Realm before proceeding.',
+    );
+    return;
+  }
+  this.submitEvent.emit('user');
+}
   goToPre() {
     this.preEvent.emit('customer');
   }

@@ -68,12 +68,14 @@
             </tr>
           </ng-template>
 
-          <ng-template #paginatorleft>
-            <button pButton class="p-button-sm" severity="warn" (click)="goToPre()">Previous</button>
-          </ng-template>
-          <ng-template #paginatorright>
-            <button pButton class="p-button-sm" (click)="goToNext()">Next</button>
-          </ng-template>
+         <ng-template #paginatorleft>
+    <button pButton class="p-button-sm" severity="warn" (click)="goToPre()">Previous</button>
+</ng-template>
+
+<ng-template #paginatorright>
+    <button pButton type="button" (click)="goToNext()" class="p-button-sm"
+        [disabled]="loading() || !data() || data().length === 0">Next</button>
+</ng-template>
         </p-table>
       </div>
     </div>

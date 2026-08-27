@@ -1,6 +1,6 @@
 .view-screen {
     .table-container {
-        height: calc(100% - 50px);
+        height: 70vh !important;
     }
 }
 
@@ -11,28 +11,28 @@
 .table-h-not-customer {
     height: calc(100vh - 280px) !important;
 }
+
 .column-input {
     max-width: 100%;
 }
 
 ::ng-deep .p-datepicker table td {
     padding: 0.2rem !important;
-   
-  }
-  
-  ::ng-deep .p-datepicker table td > span {
+}
+
+::ng-deep .p-datepicker table td > span {
     width: 1.7rem;
     height: 1.7rem;
-  }
-  
-  ::ng-deep .p-datepicker table {
+}
+
+::ng-deep .p-datepicker table {
     font-size: 10pt;
     margin: -0.143rem 0;
-  }
-  
-  ::ng-deep .p-datepicker .p-datepicker-header {
+}
+
+::ng-deep .p-datepicker .p-datepicker-header {
     padding: 0.2rem;
-  }
+}
 
 .list-item {
     padding: 5px 15px;
@@ -42,14 +42,119 @@
 
 .list-item::marker {
     color: initial;
-    font-weight: normal; 
+    font-weight: normal;
 }
 
 .column-select-trigger {
-  width: 180px;  
-  max-width: 180px;
+    width: 180px;
+    max-width: 180px;
 }
-// .p-datatable-table-container {
 
-//     max-height:calc(100vh - 30px) !important ;
+.header-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    overflow: hidden;
+    width: 100%;
+    box-sizing: border-box;
+    gap: 0.75rem;
+}
+
+.table-name {
+    display: flex;
+    align-items: center;
+    width: auto;        // was 100% — let it size to content instead of pushing the form below
+    flex: 0 0 auto;
+}
+
+.header-container > form {
+    flex: 0 0 auto;
+    margin: 0;           // avoid any default form margin nudging it out of vertical center
+}
+
+
+.filter-row {
+    max-width: 100%;
+
+    ::ng-deep .p-button.p-button-sm {
+        height: 2.25rem;
+        line-height: normal;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+
+        .p-button-label {
+            line-height: normal;
+        }
+    }}
+
+// .table-name {
+//     display: flex;
+//     align-items: center;
+//     justify-content: space-between;
+//     width: 100%;
 // }
+
+.table-title {
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: #1f2937;
+    letter-spacing: 0.02em;
+}
+
+.action-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+// --- Table polish ---
+::ng-deep .list-table {
+    .p-datatable-thead > tr > th {
+        background: #f9fafb;
+        color: #374151;
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .p-datatable-tbody > tr {
+        transition: background-color 0.15s ease;
+
+        > td {
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            color: #374151;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        &:hover {
+            background-color: #f9fafb;
+        }
+    }
+
+    .p-paginator {
+        padding: 0.75rem 1rem;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .pi-eye {
+        cursor: pointer;
+        color: #6b7280;
+        font-size: 1rem;
+        transition: color 0.15s ease;
+
+        &:hover {
+            color: #2563eb;
+        }
+    }
+}
+
+.action-td {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}

@@ -20,9 +20,7 @@ import { CustomerService } from '../../customers/customers.service';
 })
 export class AddRealm implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
-  // Injected within a dialog's own content component, always non-null here —
-  // the | null nullability from Open Item #4 applies to the *caller's*
-  // stored ref (see realm.ts), not this injected instance.
+
   ref = inject(DynamicDialogRef);
   config = inject(DynamicDialogConfig);
   private commonService = inject(CommonService);
