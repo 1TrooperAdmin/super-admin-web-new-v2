@@ -1,4 +1,4 @@
-import { Component, inject, signal, output, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, signal, output, OnInit, OnDestroy, input } from '@angular/core';
 import { AppCommonModule } from '../../shared/common.module';
 import { FormControl } from '@angular/forms';
 import { Subscription, debounceTime } from 'rxjs';
@@ -41,6 +41,12 @@ export class Realm implements OnInit, OnDestroy {
   offset = signal(0);
   isViewMode = signal(false);
 
+  embedded = input(false);
+
+  deferred = input(false);
+initialRealms = input<any[]>([]);
+realmsChanged = output<any[]>();
+availableProducts = input<any[]>([]);
   rowPerPage = [20, 50, 100];
   searchStr = new FormControl('');
 
@@ -54,7 +60,12 @@ export class Realm implements OnInit, OnDestroy {
   ];
 
   ngOnInit(): void {
-    this.getList();
+   if (this.deferred()) {
+    this.data.set(this.initialRealms());
+    this.loading.set(false);
+  } else {
+    this.getList(); // existing server-backed behavior, unchanged
+  }
 
     this.subscriptions.push(
       this.searchStr.valueChanges.pipe(debounceTime(300)).subscribe(() => {
@@ -96,7 +107,7 @@ export class Realm implements OnInit, OnDestroy {
   }
 
   showDialog(dialogFor: string, data: any = {}) {
-    const dataForModal = { mode: dialogFor, ...data };
+    const dataForModal = { mode: dialogFor, ...data,availableProducts: this.availableProducts()  };
 
     this.ref = this.dialogService.open(AddRealm, {
       header: `${dialogFor} Realm`,
@@ -108,14 +119,50 @@ export class Realm implements OnInit, OnDestroy {
       data: dataForModal,
     });
 
-    this.ref?.onClose.subscribe((data: any) => {
-      if (data?.mode === 'Add') {
-        this.create(data);
-      } else if (data?.mode === 'Update') {
-        this.update(data);
-      }
-    });
+      this.ref?.onClose.subscribe((formData: any) => {
+    if (!formData) return;
+    if (this.deferred()) {
+      this.applyLocalChange(formData);
+    } else if (formData.mode === 'Add') {
+      this.create(formData);
+    } else if (formData.mode === 'Update') {
+      this.update(formData);
+    }
+  });
   }
+
+
+private applyLocalChange(formData: any) {
+  const current = [...this.data()];
+  const product =
+    this.availableProducts().find((p) => p._id === formData.product) ?? formData.product;
+
+  const normalized = {
+    _id: formData._id || crypto.randomUUID(),
+    name: formData.realmName,
+    start_date: formData.startDate,
+    end_date: formData.endDate,
+    customer: formData.customerID,
+    product,
+  };
+
+  if (formData.mode === 'Add') {
+    current.push(normalized);
+  } else {
+    const idx = current.findIndex((r) => r._id === normalized._id);
+    if (idx > -1) current[idx] = { ...current[idx], ...normalized };
+  }
+
+  this.data.set(current);
+  this.totalRecords.set(current.length);
+  this.realmsChanged.emit(current);
+}
+deleteLocal(id: string) {
+  const current = this.data().filter((r) => r._id !== id);
+  this.data.set(current);
+  this.totalRecords.set(current.length);
+  this.realmsChanged.emit(current);
+}
 
   create(data: any) {
     const reqData = {
@@ -124,7 +171,6 @@ export class Realm implements OnInit, OnDestroy {
       end_date: data.endDate,
       customer: data.customerID,
       product: data.product,
-      allow_datasource: data.allowDatasource,
       superUserId: this.storageService.getUser()?._id,
     };
 
@@ -157,7 +203,6 @@ export class Realm implements OnInit, OnDestroy {
       end_date: data.endDate,
       customer: data.customerID,
       product: data.product,
-      allow_datasource: data.allowDatasource,
       superUserId: this.storageService.getUser()?._id,
       _id: data._id,
     };

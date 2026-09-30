@@ -29,13 +29,9 @@ export class AddUser implements OnInit, OnDestroy {
   mode: 'Add' | 'Update' | 'View' = 'Add';
   formSubmitted = false;
 
-  allowDataSources = [
-    { name: 'Yes', key: 'YES' },
-    { name: 'No', key: 'NO' },
-  ];
-
   products: any;
   realms: any;
+  showRealm = true; 
 
   get formAbsCtrl(): { [key: string]: AbstractControl } {
     return this.form.controls;
@@ -43,7 +39,6 @@ export class AddUser implements OnInit, OnDestroy {
 
   constructor() {
     this.form = this.fb.group({
-      allowDatasource: ['NO', [Validators.required]],
       email: ['', [Validators.required, Validators.email]],
       username: ['', [Validators.required]],
       firstName: ['', [Validators.required]],
@@ -101,25 +96,38 @@ selectedRealmsLabel(): string {
     .join(', ');
 }
 
-  ngOnInit(): void {
-    this.getProductsList();
-    this.getRealmList();
+ngOnInit(): void {
+  this.getProductsList();
 
-    const dataPassed = this.config.data;
+  const dataPassed = this.config.data;
+  this.showRealm = dataPassed?.showRealm !== false;      // default true unless explicitly false
 
-    if (dataPassed) {
-      this.mode = dataPassed.mode;
+  if (this.showRealm) {
+    if (dataPassed?.availableRealms?.length) {
+      this.realms = dataPassed.availableRealms;
+    } else {
+      this.getRealmList();
+    }
+  } else {
+    this.realms = [];
+    this.form.get('realm')?.clearValidators();
+    this.form.get('realm')?.setValue([]);
+    this.form.get('realm')?.updateValueAndValidity();
+  }
 
-      if (dataPassed.mode === 'Update') {
-        this.patchForm(dataPassed);
-      } else if (dataPassed.mode === 'View') {
-        this.patchForm(dataPassed);
-        this.setFormReadonly(true);
-      } else {
-        this.form.patchValue({ mode: this.mode });
-      }
+  if (dataPassed) {
+    this.mode = dataPassed.mode;
+
+    if (dataPassed.mode === 'Update') {
+      this.patchForm(dataPassed);
+    } else if (dataPassed.mode === 'View') {
+      this.patchForm(dataPassed);
+      this.setFormReadonly(true);
+    } else {
+      this.form.patchValue({ mode: this.mode });
     }
   }
+}
 
   setFormReadonly(readonly: boolean) {
     readonly ? this.form.disable() : this.form.enable();
@@ -164,14 +172,13 @@ selectedRealmsLabel(): string {
 
   patchForm(data: any) {
     this.form.patchValue({
-      allowDatasource: data.allow_datasource,
       email: data.email,
       username: data.username,
       firstName: data.firstname,
       lastName: data.lastname,
       startDate: new Date(data.start_date),
       endDate: new Date(data.end_date),
-      realm: this.getRealmIds(data.realm),
+     realm: this.getRealmIds(data.realm ?? []), 
       mode: this.mode,
       _id: data._id
     });

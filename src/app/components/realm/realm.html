@@ -67,15 +67,16 @@
               }
             </tr>
           </ng-template>
-
-         <ng-template #paginatorleft>
-    <button pButton class="p-button-sm" severity="warn" (click)="goToPre()">Previous</button>
+<!-- only override the paginator buttons when NOT embedded in the composite step -->
+@if (!embedded()) {
+<ng-template #paginatorleft>
+  <button pButton class="p-button-sm" severity="warn" (click)="goToPre()">Previous</button>
 </ng-template>
-
 <ng-template #paginatorright>
-    <button pButton type="button" (click)="goToNext()" class="p-button-sm"
-        [disabled]="loading() || !data() || data().length === 0">Next</button>
+  <button pButton type="button" (click)="goToNext()" class="p-button-sm"
+    [disabled]="loading() || !data() || data().length === 0">Next</button>
 </ng-template>
+}
         </p-table>
       </div>
     </div>

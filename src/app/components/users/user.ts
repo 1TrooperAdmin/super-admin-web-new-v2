@@ -40,6 +40,13 @@ export class User implements OnInit, OnDestroy {
   customers: any[] = [];
   products: any[] = [];
 
+  deferred = input(false);
+initialPendingUsers = input<any[]>([]);
+pendingUsersChanged = output<any[]>();
+
+pendingUsers: any[] = [];
+
+
   ref: DynamicDialogRef | null = null;
   private subscriptions: Subscription[] = [];
   popup = false;
@@ -69,6 +76,8 @@ export class User implements OnInit, OnDestroy {
   filteredTableColumns: any[] = [];
   sortField = '';
   sortOrder = 1;
+availableRealms = input<any[]>([]);
+showRealm = input(true);      
 
   data = signal<any[]>([]);
   totalRecords = signal(0);
@@ -90,56 +99,63 @@ export class User implements OnInit, OnDestroy {
       updatedAt: [''],
     });
   }
+ngOnInit() {
+  this.subscriptions.push(
+    this.route.params.subscribe((params) => {
+      this.isViewMode = params['id'] === 'view';
+    }),
+  );
 
-  ngOnInit() {
-    this.subscriptions.push(
-      this.route.params.subscribe((params) => {
-        this.isViewMode = params['id'] === 'view';
-      }),
-    );
-
-    if (this.from() !== 'customer') {
-      this.getAllCustomers();
-      this.getAllProducts();
-      this.tableColumns = [
-        { name: '#', key: 'sno', width: '4%', selected: true },
-        { name: 'Username', key: 'username', width: '8%', selected: false },
-        { name: 'First Name', key: 'firstname', width: '8%', selected: true },
-        { name: 'Email', key: 'email', width: '8%', selected: true },
-        { name: 'Products', key: 'products', width: '8%', selected: true },
-        { name: 'Customer', key: 'customer', width: '8%', selected: true },
-        { name: 'Start Date', key: 'start_date', width: '8%', selected: false },
-        { name: 'End Date', key: 'end_date', width: '8%', selected: true },
-        { name: 'Created by', key: 'createdBy', width: '8%', selected: false },
-        { name: 'Created at', key: 'createdAt', width: '8%', selected: false },
-        { name: 'Status', key: 'status', width: '8%', selected: true },
-        { name: 'Updated at', key: 'updatedAt', width: '8%', selected: false },
-        { name: 'Updated by', key: 'updatedBy', width: '8%', selected: false },
-      ];
-      this.filteredTableColumns = this.tableColumns.filter((column) => column.key !== 'sno');
-      this.selectedColumns = this.tableColumns.filter((column) => column.selected);
-    } else {
-      this.tableColumns = [
-        { name: '#', key: 'sno', width: '5%' },
-        { name: 'First Name', key: 'firstname', width: '15%' },
-        { name: 'Last Name', key: 'lastname', width: '15%' },
-        { name: 'Username', key: 'username', width: '15%' },
-        { name: 'Email', key: 'email', width: '15%' },
-        { name: 'Realm', key: 'realm', width: '20%' },
-        { name: 'Start Date', key: 'start_date', width: '10%' },
-        { name: 'End Date', key: 'end_date', width: '10%' },
-        { name: 'Action', key: 'action', width: '10%' },
-      ];
-    }
-
-    this.subscriptions.push(
-      this.form.valueChanges.pipe(debounceTime(300)).subscribe(() => {
-        this.pageChange({ first: 0, rows: 20 });
-      }),
-    );
-
-    this.getList();
+  if (this.from() !== 'customer') {
+    this.getAllCustomers();
+    this.getAllProducts();
+    this.tableColumns = [
+      { name: '#', key: 'sno', width: '4%', selected: true },
+      { name: 'Username', key: 'username', width: '8%', selected: false },
+      { name: 'First Name', key: 'firstname', width: '8%', selected: true },
+      { name: 'Email', key: 'email', width: '8%', selected: true },
+      { name: 'Products', key: 'products', width: '8%', selected: true },
+      { name: 'Customer', key: 'customer', width: '8%', selected: true },
+      { name: 'Start Date', key: 'start_date', width: '8%', selected: false },
+      { name: 'End Date', key: 'end_date', width: '8%', selected: true },
+      { name: 'Created by', key: 'createdBy', width: '8%', selected: false },
+      { name: 'Created at', key: 'createdAt', width: '8%', selected: false },
+      { name: 'Status', key: 'status', width: '8%', selected: true },
+      { name: 'Updated at', key: 'updatedAt', width: '8%', selected: false },
+      { name: 'Updated by', key: 'updatedBy', width: '8%', selected: false },
+    ];
+    this.filteredTableColumns = this.tableColumns.filter((column) => column.key !== 'sno');
+    this.selectedColumns = this.tableColumns.filter((column) => column.selected);
+  } else {
+    this.tableColumns = [
+      { name: '#', key: 'sno', width: '5%' },
+      { name: 'First Name', key: 'firstname', width: '15%' },
+      { name: 'Last Name', key: 'lastname', width: '15%' },
+      { name: 'Username', key: 'username', width: '15%' },
+      { name: 'Email', key: 'email', width: '15%' },
+      { name: 'Realm', key: 'realm', width: '20%' },
+      { name: 'Start Date', key: 'start_date', width: '10%' },
+      { name: 'End Date', key: 'end_date', width: '10%' },
+      { name: 'Action', key: 'action', width: '10%' },
+    ];
   }
+
+  if (this.deferred()) {
+    this.pendingUsers = [...this.initialPendingUsers()];
+    this.syncPendingUsersToTable();   // <-- ADD THIS LINE
+    return;
+  }
+
+  this.subscriptions.push(
+    this.form.valueChanges.pipe(debounceTime(300)).subscribe(() => {
+      this.pageChange({ first: 0, rows: 20 });
+    }),
+  );
+
+  this.getList();
+}
+
+
 
   getProductName(productId: string): string {
     if (!productId || !this.products.length) return '-';
@@ -389,8 +405,13 @@ onSort(event: any): void {
     if (!this.selectedColumns?.length) return '';
     return `${this.selectedColumns.length} column${this.selectedColumns.length > 1 ? 's' : ''} selected`;
   }
-  showDialog(dialogFor: string, data: any = {}) {
-    const dataForModal = { mode: dialogFor, ...data };
+showDialog(dialogFor: string, data: any = {}) {
+  const dataForModal = {
+    mode: dialogFor,
+    ...data,
+    availableRealms: this.availableRealms(),
+    showRealm: this.showRealm(),                       // <-- ADD
+  };
     this.ref = this.dialogService.open(AddUser, {
       header: `${dialogFor} User`,
       width: '50vw',
@@ -400,46 +421,43 @@ onSort(event: any): void {
       data: dataForModal,
     });
 
-    this.ref?.onClose.subscribe((data: any) => {
-      if (data) {
-        this.getRoles(data, data.mode);
-      }
-    });
+  this.ref?.onClose.subscribe((formData: any) => {
+    if (!formData) return;
+    if (this.deferred()) {
+      this.addPendingUser(formData);
+    } else {
+    }
+  });
   }
 
-  getRoles(data: any, mode: string) {
-    const reqData = {
-      customer: data.customerID,
-      product: data.realm[0].product,
-      superUserId: this.storageService.getUser()?._id,
-    };
+private addPendingUser(formData: any) {
+  this.pendingUsers = [...this.pendingUsers, { ...formData, _tempId: crypto.randomUUID() }];
+  this.syncPendingUsersToTable();     // <-- ADD
+  this.pendingUsersChanged.emit(this.pendingUsers);
+}
 
-    this.loader.show();
-    this.subscriptions.push(
-      this.userService.getRole(reqData).subscribe({
-        next: (resData) => {
-          if (resData.status) {
-            const submitReqData = { ...data, role: JSON.stringify(resData.data.roles) };
-            if (mode === 'Add') {
-              this.create(submitReqData);
-            } else if (mode === 'Update') {
-              this.update(submitReqData);
-            }
-          } else {
-            this.commonService.showError('Role', resData.message);
-          }
-        },
-        error: (err) => {
-          this.loader.hide();
-          this.commonService.showError(
-            'Role',
-            err.error?.message ?? 'Something went wrong, Please try again!',
-          );
-        },
-        complete: () => this.loader.hide(),
-      }),
-    );
-  }
+removePendingUser(tempId: string) {
+  this.pendingUsers = this.pendingUsers.filter((u) => u._tempId !== tempId);
+  this.syncPendingUsersToTable();     // <-- ADD
+  this.pendingUsersChanged.emit(this.pendingUsers);
+}
+
+private syncPendingUsersToTable() {
+  const rows = this.pendingUsers.map((u) => ({
+    ...u,
+    firstname: u.firstName,
+    lastname: u.lastName,
+    start_date: u.startDate,
+    end_date: u.endDate,
+    realm: (u.realm ?? [])
+      .map((id: string) => this.availableRealms().find((r) => r._id === id))
+      .filter(Boolean),
+  }));
+  this.data.set(rows);
+  this.totalRecords.set(rows.length);
+}
+
+
 
   create(data: any) {
     const reqData = {
@@ -449,10 +467,8 @@ onSort(event: any): void {
       realm: JSON.stringify(data.realm),
       start_date: data.startDate,
       end_date: data.endDate,
-      allow_datasource: data.allowDatasource,
       email: data.email,
       customer: data.customerID,
-      role: data.role,
       permissions: data.permissions,
       superUserId: this.storageService.getUser()?._id,
     };
@@ -488,10 +504,8 @@ onSort(event: any): void {
       realm: JSON.stringify(data.realm),
       start_date: data.startDate,
       end_date: data.endDate,
-      allow_datasource: data.allowDatasource,
       email: data.email,
       customer: data.customerID,
-      role: data.role,
       permissions: data.permissions,
       superUserId: this.storageService.getUser()?._id,
       _id: data._id,
@@ -530,14 +544,20 @@ onSort(event: any): void {
     this.getList();
   }
 goToNext() {
+  if (this.deferred()) {
+    if (!this.pendingUsers.length) {
+      this.commonService.showError('Validation Failed', 'Please create at least one User before completing.');
+      return;
+    }
+    this.submitEvent.emit(this.pendingUsers);
+    return;
+  }
+
   if (this.loading()) {
-    return; 
+    return;
   }
   if (!this.data() || this.data().length === 0) {
-    this.commonService.showError(
-      'Validation Failed',
-      'Please create at least one User before completing.',
-    );
+    this.commonService.showError('Validation Failed', 'Please create at least one User before completing.');
     return;
   }
   this.submitEvent.emit('complete');

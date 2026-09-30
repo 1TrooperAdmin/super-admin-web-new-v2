@@ -74,11 +74,12 @@
                 </div>
             </div>
 
-            <div class="col-12">
-                <div class="field">
-                    <label class="field-label">Select Realm*</label>
-                   <p-select [options]="realms" formControlName="realm" placeholder="Select Realm" optionValue="_id"
-    optionLabel="name" [showClear]="true" [appendTo]="'body'" [multiple]="true" class="w-full">
+    <div class="col-12">
+  @if (showRealm) {
+  <div class="field">
+    <label class="field-label">Select Realm*</label>
+    <p-select [options]="realms" formControlName="realm" placeholder="Select Realm" optionValue="_id"
+      optionLabel="name" [showClear]="true" [appendTo]="'body'" [multiple]="true" class="w-full">
 <ng-template #header>
     <div class="p-3 select-all-row">
         <p-checkbox inputId="selectAllRealms" [ngModel]="allRealmsSelected()"
@@ -99,29 +100,14 @@
         <span>{{ selectedRealmsLabel() }}</span>
     </ng-template>
 </p-select>
-                    @if ((formSubmitted || formAbsCtrl['realm'].touched) && formAbsCtrl['realm'].errors) {
-                    <small class="invalid">
-                        @if (formAbsCtrl['realm'].errors?.['required']) { Realm is required! }
-                    </small>
-                    }
-                </div>
-            </div>
-
-            <div class="col-12">
-                <div class="field mb-0">
-                    <label class="field-label">Allow Datasource*</label>
-                    <div class="flex flex-wrap gap-4 mt-2">
-                        @for (list of allowDataSources; track list.key) {
-                        <div class="flex align-items-center gap-2">
-                            <p-radio-button [inputId]="list.key" [value]="list.key"
-                                formControlName="allowDatasource" />
-                            <label [for]="list.key">{{ list.name }}</label>
-                        </div>
-                        }
-                    </div>
-                </div>
-            </div>
-
+            @if ((formSubmitted || formAbsCtrl['realm'].touched) && formAbsCtrl['realm'].errors) {
+    <small class="invalid">
+      @if (formAbsCtrl['realm'].errors?.['required']) { Realm is required! }
+    </small>
+    }
+  </div>
+  }
+</div>
         </div>
 
         @if (mode !== 'View') {

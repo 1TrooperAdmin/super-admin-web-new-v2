@@ -1,0 +1,266 @@
+<div class="identity-setup">
+  <form [formGroup]="form">
+   <p-accordion [value]="['0','1','2','3']" [multiple]="true">
+
+      <!-- Client Details -->
+      <p-accordion-panel value="0">
+        <p-accordion-header>Client Details</p-accordion-header>
+        <p-accordion-content>
+          <div class="grid">
+            <div class="col-6">
+              <label class="input-label text-sm font-semibold">User Limit*</label>
+              <p-inputnumber formControlName="userLimit" [min]="1" class="w-full"></p-inputnumber>
+              @if ((formSubmitted || form.get('userLimit')?.touched) && form.get('userLimit')?.errors) {
+              <small class="invalid">User Limit is required!</small>
+              }
+            </div>
+
+            <div class="col-6">
+              <label class="input-label text-sm font-semibold">Support Mail*</label>
+              <input pInputText formControlName="supportMail" class="w-full" />
+              @if ((formSubmitted || form.get('supportMail')?.touched) && form.get('supportMail')?.errors) {
+              <small class="invalid">
+                @if (form.get('supportMail')?.errors?.['required']) { Support Mail is required! }
+                @if (form.get('supportMail')?.errors?.['email']) { Enter a valid email! }
+              </small>
+              }
+            </div>
+
+            <div class="col-6">
+              <label class="input-label text-sm font-semibold">Service Mail</label>
+              <input pInputText formControlName="serviceMail" class="w-full" />
+              @if ((formSubmitted || form.get('serviceMail')?.touched) && form.get('serviceMail')?.errors) {
+              <small class="invalid">Enter a valid email!</small>
+              }
+            </div>
+
+              <div class="col-6">
+              <label class="input-label text-sm font-semibold">Application Type*</label>
+              <p-select formControlName="applicationType" [options]="productTypes" optionLabel="name"
+                [multiple]="true"  placeholder="Select Application Type" [showClear]="true"
+                [filter]="true" [appendTo]="'body'" class="w-full" (onChange)="onAppTypeChange()">
+                <ng-template let-item pTemplate="item">
+                  <div class="flex align-items-center gap-2">
+                    @if (item.logo) {
+                    <img [src]="item.logo" width="24" height="24" />
+                    }
+                    <span>{{ item.name }}</span>
+                  </div>
+                </ng-template>
+                <ng-template let-item pTemplate="selectedItem">
+                  <div class="flex align-items-center gap-2">
+                    @if (item.logo) {
+                    <img [src]="item.logo" width="20" height="20" />
+                    }
+                    <span>{{ item.name }}</span>
+                  </div>
+                </ng-template>
+              </p-select>
+              @if ((formSubmitted || form.get('applicationType')?.touched) && form.get('applicationType')?.errors) {
+              <small class="invalid">Application Type is required!</small>
+              }
+            </div>
+
+            <div class="col-6">
+              <div class="form-input-container gap-3" style="flex-direction: row; align-items: center;">
+                <label class="input-label text-sm font-semibold">Is Single Application?</label>
+                <p-toggleswitch formControlName="isSingleApp" [disabled]="toggleDisabled"></p-toggleswitch>
+              </div>
+            </div>
+
+               <div class="col-6">
+              <label class="input-label text-sm font-semibold">Upload Logo</label>
+              <p-fileupload name="logo" [auto]="true" [customUpload]="true" (uploadHandler)="onLogoSelected($event)"
+                accept="image/*" [maxFileSize]="512000" chooseLabel="Choose" mode="basic">
+              </p-fileupload>
+              @if (logoPreviewUrl) {
+              <img [src]="logoPreviewUrl" alt="Logo Preview" class="mt-2" style="max-height: 100px; max-width:100px;" />
+              }
+              @if (logoPreviewError) {
+              <small class="invalid">{{ logoPreviewError }}</small>
+              }
+            </div>
+          </div>
+        </p-accordion-content>
+      </p-accordion-panel>
+
+      <!-- SMTP -->
+      <p-accordion-panel value="1">
+        <p-accordion-header>SMTP Configuration</p-accordion-header>
+        <p-accordion-content>
+          <div class="grid" [formGroup]="smtpGroup">
+            <div class="col-12 flex align-items-center gap-2 mb-2">
+              <p-checkbox [binary]="true" formControlName="smtpSkipped" inputId="skipSmtp"
+                (onChange)="toggleSmtpSkip($event.checked)"></p-checkbox>
+              <label for="skipSmtp" class="text-sm font-semibold">Skip SMTP Configuration</label>
+            </div>
+
+            <div class="col-6">
+              <label class="input-label text-sm font-semibold">Region*</label>
+              <input pInputText formControlName="region" class="w-full" />
+              @if ((formSubmitted || smtpGroup.get('region')?.touched) && smtpGroup.get('region')?.errors) {
+              <small class="invalid">Region is required!</small>
+              }
+            </div>
+            <div class="col-6">
+              <label class="input-label text-sm font-semibold">Access Key ID*</label>
+              <input pInputText formControlName="accessKeyId" class="w-full" />
+              @if ((formSubmitted || smtpGroup.get('accessKeyId')?.touched) && smtpGroup.get('accessKeyId')?.errors) {
+              <small class="invalid">Access Key ID is required!</small>
+              }
+            </div>
+            <div class="col-12">
+              <label class="input-label text-sm font-semibold">Secret Access Key*</label>
+              <input pInputText formControlName="secretAccessKey" class="w-full" />
+              @if ((formSubmitted || smtpGroup.get('secretAccessKey')?.touched) && smtpGroup.get('secretAccessKey')?.errors) {
+              <small class="invalid">Secret Access Key is required!</small>
+              }
+            </div>
+            <div class="col-12">
+              <label class="input-label text-sm font-semibold">Email*</label>
+              <input pInputText formControlName="email" class="w-full" />
+              @if ((formSubmitted || smtpGroup.get('email')?.touched) && smtpGroup.get('email')?.errors) {
+              <small class="invalid">
+                @if (smtpGroup.get('email')?.errors?.['required']) { Email is required! }
+                @if (smtpGroup.get('email')?.errors?.['email']) { Enter a valid email! }
+              </small>
+              }
+            </div>
+
+            @if (!form.get('smtpSkipped')?.value) {
+            <div class="col-12 flex align-items-center gap-3 mt-1">
+              <p-button label="Verify" [disabled]="!smtpGroup.valid || smtpVerifying" [loading]="smtpVerifying"
+                (onClick)="verifySmtpConfig()"></p-button>
+              @if (smtpVerified) {
+              <span class="text-green-600 text-sm font-semibold"><i class="pi pi-check-circle mr-1"></i>Credentials verified</span>
+              }
+              @if (smtpVerifyError && !smtpVerified) {
+              <span class="text-red-600 text-sm"><i class="pi pi-times-circle mr-1"></i>{{ smtpVerifyError }}</span>
+              }
+              @if (formSubmitted && !form.get('smtpSkipped')?.value && !smtpVerified) {
+              <span class="text-red-600 text-sm">Please verify SMTP credentials before proceeding.</span>
+              }
+            </div>
+            }
+          </div>
+        </p-accordion-content>
+      </p-accordion-panel>
+
+<!-- Schedule -->
+<p-accordion-panel value="2">
+  <p-accordion-header>Schedule</p-accordion-header>
+  <p-accordion-content>
+    <div formGroupName="schedule">
+
+      <!-- Start Date -->
+      <h5 class="section-subtitle">Start Date</h5>
+      <div class="grid" [formGroup]="startDateGroup">
+        <div class="col-12 flex align-items-center gap-2 mb-2">
+          <p-checkbox [binary]="true" formControlName="enabled" inputId="startDateEnabled"></p-checkbox>
+          <label for="startDateEnabled" class="text-sm font-semibold">Enable Start Date Schedule</label>
+        </div>
+
+        @if (startDateGroup.get('enabled')?.value) {
+        <div class="col-6">
+          <label class="input-label text-sm font-semibold">Frequency Type</label>
+          <div class="flex gap-3 mt-1">
+            <div class="flex align-items-center gap-2">
+              <p-radiobutton formControlName="frequencyType" value="hourly" inputId="startHourly"></p-radiobutton>
+              <label for="startHourly">Hourly</label>
+            </div>
+            <div class="flex align-items-center gap-2">
+              <p-radiobutton formControlName="frequencyType" value="daily" inputId="startDaily"></p-radiobutton>
+              <label for="startDaily">Daily</label>
+            </div>
+          </div>
+        </div>
+
+        @if (startDateGroup.get('frequencyType')?.value === 'hourly') {
+        <div class="col-6">
+          <label class="input-label text-sm font-semibold">Every N Hours (1-23)*</label>
+          <p-inputnumber formControlName="everyNHours" [min]="1" [max]="23" class="w-full"></p-inputnumber>
+        </div>
+        }
+
+        @if (startDateGroup.get('frequencyType')?.value === 'daily') {
+        <div class="col-6">
+          <label class="input-label text-sm font-semibold">Daily Time*</label>
+          <input pInputText type="time" formControlName="dailyTime" class="w-full" />
+        </div>
+        }
+
+        @if (formSubmitted && !isScheduleSectionValid('startDate')) {
+        <div class="col-12">
+          <small class="invalid">Please complete the Start Date schedule configuration.</small>
+        </div>
+        }
+        }
+      </div>
+
+      <!-- End Date -->
+      <h5 class="section-subtitle mt-3">End Date</h5>
+      <div class="grid" [formGroup]="endDateGroup">
+        <div class="col-12 flex align-items-center gap-2 mb-2">
+          <p-checkbox [binary]="true" formControlName="enabled" inputId="endDateEnabled"></p-checkbox>
+          <label for="endDateEnabled" class="text-sm font-semibold">Enable End Date Schedule</label>
+        </div>
+
+        @if (endDateGroup.get('enabled')?.value) {
+        <div class="col-6">
+          <label class="input-label text-sm font-semibold">Frequency Type</label>
+          <div class="flex gap-3 mt-1">
+            <div class="flex align-items-center gap-2">
+              <p-radiobutton formControlName="frequencyType" value="hourly" inputId="endHourly"></p-radiobutton>
+              <label for="endHourly">Hourly</label>
+            </div>
+            <div class="flex align-items-center gap-2">
+              <p-radiobutton formControlName="frequencyType" value="daily" inputId="endDaily"></p-radiobutton>
+              <label for="endDaily">Daily</label>
+            </div>
+          </div>
+        </div>
+
+        @if (endDateGroup.get('frequencyType')?.value === 'hourly') {
+        <div class="col-6">
+          <label class="input-label text-sm font-semibold">Every N Hours (1-23)*</label>
+          <p-inputnumber formControlName="everyNHours" [min]="1" [max]="23" class="w-full"></p-inputnumber>
+        </div>
+        }
+
+        @if (endDateGroup.get('frequencyType')?.value === 'daily') {
+        <div class="col-6">
+          <label class="input-label text-sm font-semibold">Daily Time*</label>
+          <input pInputText type="time" formControlName="dailyTime" class="w-full" />
+        </div>
+        }
+
+        @if (formSubmitted && !isScheduleSectionValid('endDate')) {
+        <div class="col-12">
+          <small class="invalid">Please complete the End Date schedule configuration.</small>
+        </div>
+        }
+        }
+      </div>
+
+    </div>
+  </p-accordion-content>
+</p-accordion-panel>
+
+ <p-accordion-panel value="3">
+    <p-accordion-header>Access Control</p-accordion-header>
+    <p-accordion-content>
+      <div class="grid">
+        <div class="main-container">
+          <div class="table-container">
+  <app-treetable [tableData]="rolesConfig" [tableColumns]="tableColumns"
+  (statusToggled)="onAccessTreeToggled($event)">
+</app-treetable>
+          </div>
+        </div>
+      </div>
+    </p-accordion-content>
+  </p-accordion-panel>
+
+    </p-accordion>
+  </form>
+</div>

@@ -31,16 +31,19 @@ export class AddProduct implements OnInit, OnDestroy {
   }
 
   constructor() {
-    this.form = this.fb.group({
-      productName: ['', Validators.required],
-      description: [''],
-      dataSourceURL: ['', [Validators.required, Validators.pattern('https?://.+')]],
-      baseURL: ['', [Validators.required, Validators.pattern('https?://.+')]],
-      amazonS3URL: ['', [Validators.required, Validators.pattern('https?://.+')]],
-      webURL: ['', [Validators.required, Validators.pattern('https?://.+')]],
-      _id: [''],
-      mode: [''],
-    });
+this.form = this.fb.group({
+  productName: ['', Validators.required],
+  description: [''],
+
+  dataSourceURL: ['', Validators.pattern('https?://.+')],
+  amazonS3URL: ['', Validators.pattern('https?://.+')],
+
+  baseURL: ['', [Validators.required, Validators.pattern('https?://.+')]],
+  webURL: ['', [Validators.required, Validators.pattern('https?://.+')]],
+
+  _id: [''],
+  mode: [''],
+});
   }
 
   ngOnInit(): void {
@@ -102,25 +105,26 @@ export class AddProduct implements OnInit, OnDestroy {
     });
   }
 
-  checkProductName(): void {
-    const productName = this.form.get('productName')?.value;
+checkProductName(): void {
+  const productName = this.form.get('productName')?.value;
+  const currentId = this.form.get('_id')?.value;
 
-    if (!productName) {
-      this.form.get('productName')?.setErrors(null);
-      return;
-    }
+  if (!productName) {
+    this.form.get('productName')?.setErrors(null);
+    return;
+  }
 
-    const checkProductNameAPI = this.productService
-      .checkProductName({ name: productName })
-      .subscribe({
-        next: (resData) => {
-          if (resData.status) {
-            this.form.get('productName')?.setErrors(null);
-          } else {
-            this.form.get('productName')?.setErrors({ unavailable: true });
-          }
-        },
-        error: (err) => {
+  const checkProductNameAPI = this.productService
+    .checkProductName({ name: productName, _id: currentId })
+    .subscribe({
+      next: (resData) => {
+        if (resData.status) {
+          this.form.get('productName')?.setErrors(null);
+        } else {
+          this.form.get('productName')?.setErrors({ unavailable: true });
+        }
+      },
+      error: (err) => {
           this.commonService.showError(
             'Validation',
             err.error.message || 'Something went wrong, Please try again!',

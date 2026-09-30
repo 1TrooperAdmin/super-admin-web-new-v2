@@ -1,0 +1,29 @@
+<div class="setup-configurations">
+  <div class="tab-strip flex gap-2 mb-3">
+    @if (hasSod) {
+    <button pButton type="button" [severity]="activeTab === 'realm' ? 'primary' : 'secondary'"
+      class="p-button-sm" (click)="setTab('realm')">SOD Setup</button>
+    }
+    @if (hasIdentity) {
+    <button pButton type="button" [severity]="activeTab === 'identity' ? 'primary' : 'secondary'"
+      class="p-button-sm" (click)="setTab('identity')">Identity Setup</button>
+    }
+  </div>
+
+  <div [style.display]="activeTab === 'realm' ? 'block' : 'none'">
+    @if (hasSod) {
+    <app-realm #realmCmp [embedded]="true" [deferred]="true" [initialRealms]="initialRealms()"
+      [availableProducts]="availableProducts()" (realmsChanged)="onRealmsChanged($event)"></app-realm>
+    }
+  </div>
+  <div [style.display]="activeTab === 'identity' ? 'block' : 'none'">
+    @if (hasIdentity) {
+    <app-identity-setup #identityCmp [embedded]="true"></app-identity-setup>
+    }
+  </div>
+
+  <div class="form-footer flex justify-content-between mt-4">
+    <button pButton type="button" severity="secondary" class="p-button-sm" (click)="back()">Previous</button>
+    <button pButton type="button" class="p-button-sm" (click)="continue()">Save &amp; Next</button>
+  </div>
+</div>

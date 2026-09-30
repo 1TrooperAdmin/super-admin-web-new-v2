@@ -38,10 +38,7 @@ export class AddCustomer implements OnInit, OnDestroy {
   phoneMaxLength = 15;
 
   customerErrors: string[] = [];
-  allowDataSources = [
-    { name: 'Yes', key: 'YES' },
-    { name: 'No', key: 'NO' },
-  ];
+
   customerDetails: any;
 
   get formAbsCtrl(): { [key: string]: AbstractControl } {
@@ -62,7 +59,6 @@ export class AddCustomer implements OnInit, OnDestroy {
       city: ['', Validators.required],
       state: ['', Validators.required],
       pincode: ['', [Validators.required, Validators.pattern(/^[0-9]+$/)]],
-      allowDatasource: ['NO', [Validators.required]],
       enableSAML: [false],
       entryPoint: [''],
       issuer: [''],
@@ -226,7 +222,6 @@ export class AddCustomer implements OnInit, OnDestroy {
       city: this.formData.city,
       state: this.formData.state,
       pincode: this.formData.pincode,
-      allowDatasource: this.formData.allow_datasource,
       enableSAML: !!this.formData.is_saml,
       entryPoint: this.formData.saml_properties?.entry_point || '',
       issuer: this.formData.saml_properties?.issuer || '',
@@ -266,52 +261,58 @@ export class AddCustomer implements OnInit, OnDestroy {
     );
   }
 
-  async submitForm() {
-    this.formSubmitted = true;
-    if (this.form.valid) {
-      const formValue = this.form.getRawValue();
-      const reqData = {
-        customer_id: formValue.customerID,
-        name: formValue.customerName,
-        contact_person: formValue.contactPerson,
-        email: formValue.emailID,
-        phone: formValue.phoneNo,
-        website: formValue.websiteURL,
-        country: formValue.country,
-        allow_datasource: formValue.allowDatasource,
-        address: formValue.address,
-        city: formValue.city,
-        state: formValue.state,
-        pincode: formValue.pincode,
-        products: formValue.products,
-        status: formValue.status,
-        is_saml: formValue.enableSAML,
-        saml_properties: {
-          entry_point: formValue.entryPoint,
-          issuer: formValue.issuer,
-          callback_url: formValue.callbackUrl,
-          cert: formValue.cert,
-          redirectUri: {
-            dev: formValue.redirectUrlDev,
-            uat: formValue.redirectUrlUat,
-            prod: formValue.redirectUrlProd,
-          },
-        },
-        superUserId: this.storageService.getUser()?._id,
-        _id: formValue._id,
-        mode: 'Update',
-      };
 
-      if (this.mode === 'Add') {
-        this.create(reqData);
-      } else {
-        this.update(reqData);
-      }
-    } else {
-      this.markInvalidControls(this.form);
-      this.commonService.showError('Validation Failed', 'Please enter valid data!');
-    }
+async submitForm() {
+  this.formSubmitted = true;
+  if (!this.form.valid) {
+    this.markInvalidControls(this.form);
+    this.commonService.showError('Validation Failed', 'Please enter valid data!');
+    return;
   }
+
+  const formValue = this.form.getRawValue();
+
+  if (this.mode === 'Add') {
+    this.submitEvent.emit({ formValue, products: formValue.products });
+    return;
+  }
+
+  const reqData = this.buildReqData(formValue);
+  this.update(reqData);
+}
+
+private buildReqData(formValue: any) {
+  return {
+    customer_id: formValue.customerID,
+    name: formValue.customerName,
+    contact_person: formValue.contactPerson,
+    email: formValue.emailID,
+    phone: formValue.phoneNo,
+    website: formValue.websiteURL,
+    country: formValue.country,
+    address: formValue.address,
+    city: formValue.city,
+    state: formValue.state,
+    pincode: formValue.pincode,
+    products: formValue.products,
+    status: formValue.status,
+    is_saml: formValue.enableSAML,
+    saml_properties: {
+      entry_point: formValue.entryPoint,
+      issuer: formValue.issuer,
+      callback_url: formValue.callbackUrl,
+      cert: formValue.cert,
+      redirectUri: {
+        dev: formValue.redirectUrlDev,
+        uat: formValue.redirectUrlUat,
+        prod: formValue.redirectUrlProd,
+      },
+    },
+    superUserId: this.storageService.getUser()?._id,
+    _id: formValue._id,
+    mode: 'Update',
+  };
+}
 
   markInvalidControls(form: FormGroup, parentKey = '') {
     Object.keys(form.controls).forEach((key) => {
@@ -328,18 +329,18 @@ export class AddCustomer implements OnInit, OnDestroy {
 
   create(reqData: any) {
     this.loader.show();
-    this.subscriptions.push(
-      this.customerService.create(reqData).subscribe({
-        next: (resData) => {
-          if (resData.status) {
-            localStorage.setItem('CustomerID', resData.data._id);
-            localStorage.setItem('CustomerDetails', JSON.stringify(resData.data));
-            this.commonService.showSuccess('Customer', resData.message);
-            this.goToNext();
-          } else {
-            this.commonService.showError('Customer', resData.message);
-          }
-        },
+  this.subscriptions.push(
+    this.customerService.create(reqData).subscribe({
+      next: (resData) => {
+        if (resData.status) {
+          localStorage.setItem('CustomerID', resData.data._id);
+          localStorage.setItem('CustomerDetails', JSON.stringify(resData.data));
+          this.commonService.showSuccess('Customer', resData.message);
+          this.goToNext(resData.data);
+        } else {
+          this.commonService.showError('Customer', resData.message);
+        }
+      },
         error: (err) => {
           this.loader.hide();
           this.commonService.showError(
@@ -354,18 +355,18 @@ export class AddCustomer implements OnInit, OnDestroy {
 
   update(reqData: any) {
     this.loader.show();
-    this.subscriptions.push(
-      this.customerService.update(reqData).subscribe({
-        next: (resData) => {
-          if (resData.status) {
-            localStorage.removeItem('CustomerDetails');
-            localStorage.setItem('CustomerDetails', JSON.stringify(resData.data));
-            this.commonService.showSuccess('Customer', resData.message);
-            this.goToNext();
-          } else {
-            this.commonService.showError('Customer', resData.message);
-          }
-        },
+  this.subscriptions.push(
+    this.customerService.update(reqData).subscribe({
+      next: (resData) => {
+        if (resData.status) {
+          localStorage.removeItem('CustomerDetails');
+          localStorage.setItem('CustomerDetails', JSON.stringify(resData.data));
+          this.commonService.showSuccess('Customer', resData.message);
+          this.goToNext(resData.data);
+        } else {
+          this.commonService.showError('Customer', resData.message);
+        }
+      },
         error: (err) => {
           this.commonService.showError(
             'Customer',
@@ -505,10 +506,13 @@ export class AddCustomer implements OnInit, OnDestroy {
     );
   }
 
-  goToNext() {
-    this.submitEvent.emit('realm');
-  }
-
+goToNext(customer?: any) {
+  this.submitEvent.emit({
+    products: this.form.get('products')?.value ?? [],
+    customerId: customer?.customer_id ?? this.form.get('customerID')?.value,
+    customerName: customer?.name ?? this.form.get('customerName')?.value,
+  });
+}
   addRequiredValidator(): void {
     [
       'entryPoint',

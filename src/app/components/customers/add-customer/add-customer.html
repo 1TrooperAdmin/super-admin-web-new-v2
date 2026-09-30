@@ -104,18 +104,7 @@
                         <div class="col-12">
                             <div class="form-section shadow-1">
                                 <div class="flex justify-content-between align-items-start flex-wrap">
-                                    <div class="field mb-0">
-                                        <label class="field-label">Allow Datasource*</label>
-                                        <div class="flex flex-wrap gap-4 mt-2">
-                                            @for (list of allowDataSources; track list.key) {
-                                            <div class="flex align-items-center gap-2">
-                                                <p-radio-button [inputId]="list.key" [value]="list.key"
-                                                    formControlName="allowDatasource"></p-radio-button>
-                                                <label [for]="list.key">{{ list.name }}</label>
-                                            </div>
-                                            }
-                                        </div>
-                                    </div>
+                                   
                                     <div class="flex align-items-center gap-2">
                                         <p-checkbox formControlName="enableSAML" [binary]="true"
                                             inputId="enableSAML"></p-checkbox>

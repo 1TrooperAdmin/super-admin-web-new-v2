@@ -31,10 +31,6 @@ export class UserService {
     return this.webservice.post('user/', data);
   }
 
-  getRole(data: any): Observable<any> {
-    return this.webservice.post('role/', data);
-  }
-
   getAllUsersByCustomer(data: any): Observable<any> {
     return this.webservice.get(`user/all-user?customer=${data.customer}`);
   }

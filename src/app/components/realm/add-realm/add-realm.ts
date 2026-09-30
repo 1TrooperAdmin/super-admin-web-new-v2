@@ -11,6 +11,7 @@ import {
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { Subscription } from 'rxjs';
 import { CustomerService } from '../../customers/customers.service';
+import { classifyProductFamily } from '../../../shared/utils/product-family.util';
 
 @Component({
   selector: 'app-add-realm',
@@ -34,37 +35,35 @@ export class AddRealm implements OnInit, OnDestroy {
   products: any;
   dataPassed: any;
 
-  allowDataSources: any[] = [
-    { name: 'Yes', key: 'YES' },
-    { name: 'No', key: 'NO' },
-  ];
-
   get formAbsCtrl(): { [key: string]: AbstractControl } {
     return this.form.controls;
   }
 
-  constructor() {
-    this.form = this.fb.group(
-      {
-        realmName: ['', [Validators.required]],
-        startDate: ['', [Validators.required]],
-        endDate: ['', [Validators.required]],
-        product: ['', [Validators.required]],
-        allowDatasource: ['NO', [Validators.required]],
-        customerID: [localStorage.getItem('CustomerID') || '', [Validators.required]],
-        _id: [''],
-        mode: [''],
-      },
-      {
-        validators: this.dateRangeValidator,
-      },
-    );
-  }
+constructor() {
+  this.form = this.fb.group(
+    {
+      realmName: ['', [Validators.required]],
+      startDate: ['', [Validators.required]],
+      endDate: ['', [Validators.required]],
+      product: ['', [Validators.required]],
+      customerID: [localStorage.getItem('CustomerID') || ''],  
+      _id: [''],
+      mode: [''],
+    },
+    {
+      validators: this.dateRangeValidator,
+    },
+  );
+}
 
   ngOnInit(): void {
-    this.getProductsList();
+  this.dataPassed = this.config.data;
 
-    this.dataPassed = this.config.data;
+  if (this.dataPassed?.availableProducts?.length) {
+    this.products = this.dataPassed.availableProducts;
+  } else {
+    this.getProductsList();
+  }
 
     if (this.dataPassed) {
       this.mode = this.dataPassed.mode;
@@ -118,51 +117,51 @@ export class AddRealm implements OnInit, OnDestroy {
     });
   }
 
-  patchForm(data: any) {
-    this.form.patchValue({
-      realmName: data.name,
-      startDate: new Date(data.start_date),
-      endDate: new Date(data.end_date),
-      customerID: data.customer,
-      product: data.product,
-      allowDatasource: data.allow_datasource,
-      mode: data.mode,
-      _id: data._id,
-    });
+patchForm(data: any) {
+  this.form.patchValue({
+    realmName: data.name,
+    startDate: new Date(data.start_date),
+    endDate: new Date(data.end_date),
+    customerID: data.customer,
+    product: data.product?._id ?? data.product,
+    mode: data.mode,
+    _id: data._id,
+  });
+}
+
+getProductsList(): void {
+  const customerID = localStorage.getItem('CustomerID');
+  if (!customerID) {
+    return;
   }
 
-  getProductsList(): void {
-    const customerID = localStorage.getItem('CustomerID');
-    if (!customerID) {
-      return;
-    }
-
-    this.subscriptions.push(
-      this.customerService.getProducts({ customerID }).subscribe({
-        next: (resData) => {
-          if (resData.status) {
-            this.products = resData.data.customer.products;
-            if (this.mode !== 'Add') {
-              setTimeout(() => {
-                this.form.patchValue({
-                  product: this.dataPassed.product._id,
-                });
-              }, 100);
-            }
-          } else {
-            this.commonService.showError('Products', resData.message);
-          }
-        },
-        error: (err) => {
-          this.commonService.showError(
-            'Products',
-            err.error?.message ?? 'Something went wrong, Please try again!',
+  this.subscriptions.push(
+    this.customerService.getProducts({ customerID }).subscribe({
+      next: (resData) => {
+        if (resData.status) {
+          this.products = (resData.data.customer.products ?? []).filter(
+            (p: any) => classifyProductFamily(p.productCode) === 'SOD',
           );
-        },
-      }),
-    );
-  }
-
+          if (this.mode !== 'Add') {
+            setTimeout(() => {
+              this.form.patchValue({
+                product: this.dataPassed.product._id,
+              });
+            }, 100);
+          }
+        } else {
+          this.commonService.showError('Products', resData.message);
+        }
+      },
+      error: (err) => {
+        this.commonService.showError(
+          'Products',
+          err.error?.message ?? 'Something went wrong, Please try again!',
+        );
+      },
+    }),
+  );
+}
   ngOnDestroy() {
     this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
