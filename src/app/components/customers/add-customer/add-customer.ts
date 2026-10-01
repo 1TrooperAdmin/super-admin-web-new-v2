@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, output, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, output, inject, input } from '@angular/core';
 import { AppCommonModule } from '../../../shared/common.module';
 import { AbstractControl, FormBuilder, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { PanelModule } from 'primeng/panel';
@@ -55,6 +55,7 @@ export class AddCustomer implements OnInit, OnDestroy {
   customerErrors: string[] = [];
 
   customerDetails: any;
+  initialValue = input<any>(null);
 
   /* ---------- SSO ---------- */
   readonly ssoProviders: SsoProviderDef[] = SSO_PROVIDERS;
@@ -285,9 +286,20 @@ export class AddCustomer implements OnInit, OnDestroy {
           this.patchForm(this.customerDetails);
         } else {
           this.mode = 'Add';
+          if (this.initialValue()) this.restoreDraft(this.initialValue());
         }
       }),
     );
+  }
+
+  /** Restores the form when the user comes back from a later step. */
+  private restoreDraft(v: any): void {
+    const { ssoConfigs, dialCode, ...rest } = v;
+
+    this.form.patchValue(rest);
+    this.ssoConfigs.patchValue(ssoConfigs ?? {});
+
+    this.applyPhoneRulesForCountry(v.country);
   }
 
   async submitForm() {
@@ -515,10 +527,17 @@ export class AddCustomer implements OnInit, OnDestroy {
         next: (resData) => {
           if (resData.status) {
             this.countries = resData.data;
-            if (this.mode !== 'Add') {
+            // if (this.mode !== 'Add') {
+            //   setTimeout(() => {
+            //     this.form.patchValue({ country: this.formData.country });
+            //     this.applyPhoneRulesForCountry(this.formData.country);
+            //   }, 100);
+            // }
+            const country = this.form.get('country')?.value;
+            if (country) {
               setTimeout(() => {
-                this.form.patchValue({ country: this.formData.country });
-                this.applyPhoneRulesForCountry(this.formData.country);
+                this.form.patchValue({ country });
+                this.applyPhoneRulesForCountry(country);
               }, 100);
             }
           } else {

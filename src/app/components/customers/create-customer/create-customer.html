@@ -13,7 +13,7 @@
   <div class="card bg-white content">
     @switch (activeForm) {
 @case ('customer') {
-<app-add-customer (submitEvent)="onCustomerNext($event)" (cancelEvent)="onCancel()"></app-add-customer>
+<app-add-customer [initialValue]="customerFormValue" (submitEvent)="onCustomerNext($event)" (cancelEvent)="onCancel()"></app-add-customer>
 }
 @case ('setup') {
 <app-setup-configurations [families]="selectedFamilies" [customerId]="customerId" [customerName]="customerName"
