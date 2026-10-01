@@ -183,8 +183,8 @@ private buildCustomerReqData(
       pincode: formValue.pincode,
       products: formValue.products,
       status: formValue.status,
-      is_saml: formValue.enableSAML,
-      saml_properties: {
+      is_sso: formValue.enableSSO,
+      sso_properties: {
         entry_point: formValue.entryPoint,
         issuer: formValue.issuer,
         callback_url: formValue.callbackUrl,
