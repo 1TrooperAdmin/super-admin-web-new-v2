@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, output, inject } from '@angular/core';
 import { AppCommonModule } from '../../../shared/common.module';
-import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { PanelModule } from 'primeng/panel';
 import { CommonService } from '../../../shared/services/common.service';
 import { CustomerService } from '../customers.service';
 import { Subscription, debounceTime } from 'rxjs';
@@ -8,9 +9,23 @@ import { ProductService } from '../../products/products.service';
 import { StorageService } from '../../../shared/services/storage.service';
 import { HttpLoaderService } from '../../../shared/components/http-loader/http-loader.service';
 import { ActivatedRoute } from '@angular/router';
+import {
+  SSO_PROVIDERS,
+  SsoProviderDef,
+  URL_PATTERN,
+  CALLBACK_PATTERN,
+  certificateValidator,
+  cleanCertificate,
+  ssoProviderByCode,
+} from '../../../config/sso-provider.config';
+
+const HTTP_URL_PATTERN = /^https?:\/\/.+$/;
+/** Provider assumed for customers saved with the old single-SAML format (is_saml / saml_properties). */
+const LEGACY_SSO_PROVIDER = 'ONELOGIN';
+
 @Component({
   selector: 'app-add-customer',
-  imports: [AppCommonModule],
+  imports: [AppCommonModule, PanelModule],
   templateUrl: './add-customer.html',
   styleUrl: './add-customer.scss',
 })
@@ -41,6 +56,11 @@ export class AddCustomer implements OnInit, OnDestroy {
 
   customerDetails: any;
 
+  /* ---------- SSO ---------- */
+  readonly ssoProviders: SsoProviderDef[] = SSO_PROVIDERS;
+  /** Keeps a provider's typed values if the admin unticks and re-ticks it. */
+  private ssoGroupCache = new Map<string, FormGroup>();
+
   get formAbsCtrl(): { [key: string]: AbstractControl } {
     return this.form.controls;
   }
@@ -54,19 +74,14 @@ export class AddCustomer implements OnInit, OnDestroy {
       country: ['', Validators.required],
       dialCode: [{ value: '', disabled: true }],
       phoneNo: [{ value: '', disabled: true }],
-      websiteURL: ['', Validators.pattern(/^https?:\/\/.+$/)],
+      websiteURL: ['', Validators.pattern(HTTP_URL_PATTERN)],
       address: ['', Validators.required],
       city: ['', Validators.required],
       state: ['', Validators.required],
       pincode: ['', [Validators.required, Validators.pattern(/^[0-9]+$/)]],
-      enableSAML: [false],
-      entryPoint: [''],
-      issuer: [''],
-      callbackUrl: ['', Validators.pattern(/^https?:\/\/.+$/)],
-      cert: [''],
-      redirectUrlDev: [''],
-      redirectUrlUat: [''],
-      redirectUrlProd: [''],
+      enableSSO: [false],
+      ssoProviders: [[] as string[]],
+      ssoConfigs: this.fb.group({}),
       products: [[], [Validators.required]],
       status: [true, [Validators.required]],
       _id: [''],
@@ -82,8 +97,14 @@ export class AddCustomer implements OnInit, OnDestroy {
     ];
 
     this.subscriptions.push(
-      this.form.get('enableSAML')!.valueChanges.subscribe((checked: boolean) => {
-        checked ? this.addRequiredValidator() : this.removeRequiredValidator();
+      this.form.get('enableSSO')!.valueChanges.subscribe((checked: boolean) => {
+        this.onSsoToggle(checked);
+      }),
+    );
+
+    this.subscriptions.push(
+      this.form.get('ssoProviders')!.valueChanges.subscribe((codes: string[]) => {
+        this.syncSsoGroups(codes ?? []);
       }),
     );
 
@@ -109,6 +130,8 @@ export class AddCustomer implements OnInit, OnDestroy {
         this.applyPhoneRulesForCountry(countryId);
       }),
     );
+
+    this.onSsoToggle(false);
   }
 
   onPincodeInput(event: Event) {
@@ -160,13 +183,15 @@ export class AddCustomer implements OnInit, OnDestroy {
       phoneControl.setValue(currentValue.slice(0, this.phoneMaxLength));
     }
 
-    phoneControl.enable();
     phoneControl.setValidators([
       Validators.required,
       Validators.pattern(/^[0-9]+$/),
       Validators.minLength(this.phoneMinLength),
       Validators.maxLength(this.phoneMaxLength),
     ]);
+    // FIX: in View mode the phone field must stay read-only
+    // (getCountryList runs after form.disable() and used to re-enable it).
+    this.mode === 'View' ? phoneControl.disable() : phoneControl.enable();
     phoneControl.updateValueAndValidity();
   }
 
@@ -189,9 +214,18 @@ export class AddCustomer implements OnInit, OnDestroy {
     ]);
     phoneControl.updateValueAndValidity();
   }
+
   setFormReadonly(readonly: boolean) {
-    readonly ? this.form.disable() : this.form.enable();
+    if (readonly) {
+      this.form.disable();
+      return;
+    }
+    this.form.enable();
+    this.form.get('dialCode')?.disable();
+    this.applyPhoneRulesForCountry(this.form.get('country')?.value);
+    this.onSsoToggle(!!this.form.get('enableSSO')?.value);
   }
+
   capitalizeFirstLetter(event: Event, controlName: string) {
     const input = event.target as HTMLInputElement;
     const value = input.value;
@@ -207,6 +241,7 @@ export class AddCustomer implements OnInit, OnDestroy {
       this.form.get(controlName)?.setValue(capitalized, { emitEvent: false });
     }
   }
+
   async patchForm(data: any) {
     this.formData = data;
 
@@ -222,20 +257,14 @@ export class AddCustomer implements OnInit, OnDestroy {
       city: this.formData.city,
       state: this.formData.state,
       pincode: this.formData.pincode,
-      enableSAML: !!this.formData.is_saml,
-      entryPoint: this.formData.saml_properties?.entry_point || '',
-      issuer: this.formData.saml_properties?.issuer || '',
-      callbackUrl: this.formData.saml_properties?.callback_url || '',
-      cert: this.formData.saml_properties?.cert || '',
-      redirectUrlDev: this.formData.saml_properties?.redirectUri?.dev || '',
-      redirectUrlUat: this.formData.saml_properties?.redirectUri?.uat || '',
-      redirectUrlProd: this.formData.saml_properties?.redirectUri?.prod || '',
+      enableSSO: !!(this.formData.is_sso ?? this.formData.is_saml),
       products: this.formData.products,
       status: this.formData.status,
       _id: this.formData._id,
       mode: this.mode,
     });
 
+    this.patchSso(this.formData);
     this.applyPhoneRulesForCountry(this.formData.country);
   }
 
@@ -261,58 +290,56 @@ export class AddCustomer implements OnInit, OnDestroy {
     );
   }
 
+  async submitForm() {
+    this.formSubmitted = true;
 
-async submitForm() {
-  this.formSubmitted = true;
-  if (!this.form.valid) {
-    this.markInvalidControls(this.form);
-    this.commonService.showError('Validation Failed', 'Please enter valid data!');
-    return;
+    if (this.mode === 'Add' && this.customerErrors.length) {
+      this.commonService.showError('Validation Failed', 'Customer ID or Customer Name already exists!');
+      return;
+    }
+
+    if (!this.form.valid) {
+      this.markInvalidControls(this.form);
+      this.commonService.showError('Validation Failed', 'Please enter valid data!');
+      return;
+    }
+
+    const formValue = this.form.getRawValue();
+    const reqData = this.buildReqData(formValue);
+
+    if (this.mode === 'Add') {
+      // Use reqData in the parent: it's already in API format (is_sso, sso_properties.providers).
+      this.submitEvent.emit({ formValue, reqData, products: formValue.products });
+      return;
+    }
+
+    this.update(reqData);
   }
 
-  const formValue = this.form.getRawValue();
-
-  if (this.mode === 'Add') {
-    this.submitEvent.emit({ formValue, products: formValue.products });
-    return;
-  }
-
-  const reqData = this.buildReqData(formValue);
-  this.update(reqData);
-}
-
-private buildReqData(formValue: any) {
-  return {
-    customer_id: formValue.customerID,
-    name: formValue.customerName,
-    contact_person: formValue.contactPerson,
-    email: formValue.emailID,
-    phone: formValue.phoneNo,
-    website: formValue.websiteURL,
-    country: formValue.country,
-    address: formValue.address,
-    city: formValue.city,
-    state: formValue.state,
-    pincode: formValue.pincode,
-    products: formValue.products,
-    status: formValue.status,
-    is_saml: formValue.enableSAML,
-    saml_properties: {
-      entry_point: formValue.entryPoint,
-      issuer: formValue.issuer,
-      callback_url: formValue.callbackUrl,
-      cert: formValue.cert,
-      redirectUri: {
-        dev: formValue.redirectUrlDev,
-        uat: formValue.redirectUrlUat,
-        prod: formValue.redirectUrlProd,
+  private buildReqData(formValue: any) {
+    return {
+      customer_id: formValue.customerID,
+      name: formValue.customerName,
+      contact_person: formValue.contactPerson,
+      email: formValue.emailID,
+      phone: formValue.phoneNo,
+      website: formValue.websiteURL,
+      country: formValue.country,
+      address: formValue.address,
+      city: formValue.city,
+      state: formValue.state,
+      pincode: formValue.pincode,
+      products: formValue.products,
+      status: formValue.status,
+      is_sso: formValue.enableSSO,
+      sso_properties: {
+        providers: formValue.enableSSO ? this.buildSsoProviders() : [],
       },
-    },
-    superUserId: this.storageService.getUser()?._id,
-    _id: formValue._id,
-    mode: 'Update',
-  };
-}
+      superUserId: this.storageService.getUser()?._id,
+      _id: formValue._id,
+      mode: this.mode,
+    };
+  }
 
   markInvalidControls(form: FormGroup, parentKey = '') {
     Object.keys(form.controls).forEach((key) => {
@@ -329,18 +356,18 @@ private buildReqData(formValue: any) {
 
   create(reqData: any) {
     this.loader.show();
-  this.subscriptions.push(
-    this.customerService.create(reqData).subscribe({
-      next: (resData) => {
-        if (resData.status) {
-          localStorage.setItem('CustomerID', resData.data._id);
-          localStorage.setItem('CustomerDetails', JSON.stringify(resData.data));
-          this.commonService.showSuccess('Customer', resData.message);
-          this.goToNext(resData.data);
-        } else {
-          this.commonService.showError('Customer', resData.message);
-        }
-      },
+    this.subscriptions.push(
+      this.customerService.create(reqData).subscribe({
+        next: (resData) => {
+          if (resData.status) {
+            localStorage.setItem('CustomerID', resData.data._id);
+            localStorage.setItem('CustomerDetails', JSON.stringify(resData.data));
+            this.commonService.showSuccess('Customer', resData.message);
+            this.goToNext(resData.data);
+          } else {
+            this.commonService.showError('Customer', resData.message);
+          }
+        },
         error: (err) => {
           this.loader.hide();
           this.commonService.showError(
@@ -355,19 +382,20 @@ private buildReqData(formValue: any) {
 
   update(reqData: any) {
     this.loader.show();
-  this.subscriptions.push(
-    this.customerService.update(reqData).subscribe({
-      next: (resData) => {
-        if (resData.status) {
-          localStorage.removeItem('CustomerDetails');
-          localStorage.setItem('CustomerDetails', JSON.stringify(resData.data));
-          this.commonService.showSuccess('Customer', resData.message);
-          this.goToNext(resData.data);
-        } else {
-          this.commonService.showError('Customer', resData.message);
-        }
-      },
+    this.subscriptions.push(
+      this.customerService.update(reqData).subscribe({
+        next: (resData) => {
+          if (resData.status) {
+            localStorage.removeItem('CustomerDetails');
+            localStorage.setItem('CustomerDetails', JSON.stringify(resData.data));
+            this.commonService.showSuccess('Customer', resData.message);
+            this.goToNext(resData.data);
+          } else {
+            this.commonService.showError('Customer', resData.message);
+          }
+        },
         error: (err) => {
+          this.loader.hide();
           this.commonService.showError(
             'Customer',
             err.error?.message ?? 'Something went wrong, Please try again!',
@@ -485,6 +513,7 @@ onCustomerIDInput(event: Event): void {
       this.form.get('phoneNo')?.setValue(digitsOnly, { emitEvent: false });
     }
   }
+
   onPhoneKeydown(event: KeyboardEvent) {
     const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'];
     if (allowedKeys.includes(event.key)) {
@@ -527,42 +556,146 @@ onCustomerIDInput(event: Event): void {
     );
   }
 
-goToNext(customer?: any) {
-  this.submitEvent.emit({
-    products: this.form.get('products')?.value ?? [],
-    customerId: customer?.customer_id ?? this.form.get('customerID')?.value,
-    customerName: customer?.name ?? this.form.get('customerName')?.value,
-  });
-}
-  addRequiredValidator(): void {
-    [
-      'entryPoint',
-      'issuer',
-      'callbackUrl',
-      'cert',
-      'redirectUrlDev',
-      'redirectUrlUat',
-      'redirectUrlProd',
-    ].forEach((field) => {
-      const control = this.form.get(field);
-      control?.setValidators([Validators.required]);
-      control?.updateValueAndValidity();
+  goToNext(customer?: any) {
+    this.submitEvent.emit({
+      products: this.form.get('products')?.value ?? [],
+      customerId: customer?.customer_id ?? this.form.get('customerID')?.value,
+      customerName: customer?.name ?? this.form.get('customerName')?.value,
     });
   }
 
-  removeRequiredValidator(): void {
-    [
-      'entryPoint',
-      'issuer',
-      'callbackUrl',
-      'cert',
-      'redirectUrlDev',
-      'redirectUrlUat',
-      'redirectUrlProd',
-    ].forEach((field) => {
-      const control = this.form.get(field);
-      control?.clearValidators();
-      control?.updateValueAndValidity();
+  get ssoConfigs(): FormGroup {
+    return this.form.get('ssoConfigs') as FormGroup;
+  }
+
+  get selectedSsoProviders(): string[] {
+    return this.form.get('ssoProviders')?.value ?? [];
+  }
+
+  get selectedProviderDefs(): SsoProviderDef[] {
+    const selected = this.selectedSsoProviders;
+    return this.ssoProviders.filter((p) => selected.includes(p.code));
+  }
+
+  providerName(code: string): string {
+    return ssoProviderByCode(code)?.name ?? code;
+  }
+
+  ssoFieldError(code: string, key: string): string | null {
+    const ctrl = this.ssoConfigs.get([code, key]);
+    if (!ctrl?.errors || !(this.formSubmitted || ctrl.touched)) return null;
+
+    const field = ssoProviderByCode(code)?.fields.find((f) => f.key === key);
+    const label = field?.label ?? key;
+
+    if (ctrl.errors['required']) return `${label} is required!`;
+    if (ctrl.errors['certificate']) return 'Paste a valid Base64 / PEM certificate!';
+    if (ctrl.errors['pattern']) {
+      return field?.type === 'callback'
+        ? 'Enter a path starting with / or a full URL'
+        : 'Enter a valid URL (https://...)';
+    }
+    return null;
+  }
+
+  /** Replaces addRequiredValidator / removeRequiredValidator. */
+  private onSsoToggle(on: boolean): void {
+    const providersCtrl = this.form.get('ssoProviders')!;
+    providersCtrl.setValidators(on ? [Validators.required] : []);
+    providersCtrl.updateValueAndValidity({ emitEvent: false });
+
+    if (this.mode === 'View') return;
+    if (on) {
+      this.ssoConfigs.enable({ emitEvent: false });
+      this.disableFixedSsoFields(); // enable() also turns on fields marked `disabled` in the config
+    } else {
+      this.ssoConfigs.disable({ emitEvent: false });
+    }
+    this.form.updateValueAndValidity({ emitEvent: false });
+  }
+
+  private disableFixedSsoFields(): void {
+    Object.keys(this.ssoConfigs.controls).forEach((code) =>
+      ssoProviderByCode(code)?.fields
+        .filter((f) => f.disabled)
+        .forEach((f) => this.ssoConfigs.get([code, f.key])?.disable({ emitEvent: false })),
+    );
+  }
+
+  private syncSsoGroups(codes: string[]): void {
+    const configs = this.ssoConfigs;
+
+    Object.keys(configs.controls)
+      .filter((code) => !codes.includes(code))
+      .forEach((code) => {
+        this.ssoGroupCache.set(code, configs.get(code) as FormGroup);
+        configs.removeControl(code, { emitEvent: false });
+      });
+
+    codes
+      .filter((code) => !configs.contains(code))
+      .forEach((code) => {
+        const group = this.ssoGroupCache.get(code) ?? this.buildProviderGroup(code);
+        configs.addControl(code, group, { emitEvent: false });
+      });
+
+    configs.updateValueAndValidity();
+  }
+
+  /** Builds one provider's FormGroup from its field definitions in the config. */
+  private buildProviderGroup(code: string): FormGroup {
+    const def = ssoProviderByCode(code);
+   const controls: Record<string, [{ value: string; disabled: boolean }, ValidatorFn[]]> = {};
+
+    def?.fields.forEach((f) => {
+      const validators: ValidatorFn[] = [];
+      if (f.required) validators.push(Validators.required);
+      if (f.type === 'url') validators.push(Validators.pattern(URL_PATTERN));
+      if (f.type === 'callback') validators.push(Validators.pattern(CALLBACK_PATTERN));
+      if (f.key === 'certificate') validators.push(certificateValidator);
+      controls[f.key] = [{ value: f.defaultValue ?? '', disabled: !!f.disabled }, validators];
+    });
+
+    return this.fb.group(controls);
+  }
+
+  private buildSsoProviders() {
+    return this.selectedSsoProviders.map((code) => {
+      const values = this.ssoConfigs.get(code)?.getRawValue() ?? {};
+      const provider: Record<string, string> = { provider: code };
+      ssoProviderByCode(code)?.fields.forEach((f) => {
+        const raw = (values[f.key] ?? '').toString();
+        // Certificates pasted from JSON/.env contain literal \n and quotes: clean them before saving
+        provider[f.key] = f.key === 'certificate' ? cleanCertificate(raw) : raw.trim();
+      });
+      return provider;
+    });
+  }
+
+  private patchSso(data: any): void {
+    let saved: any[] = data?.sso_properties?.providers ?? [];
+
+    const legacy = data?.saml_properties;
+    if (!saved.length && legacy?.entry_point) {
+      saved = [
+        {
+          provider: LEGACY_SSO_PROVIDER,
+          entry_point: legacy.entry_point,
+          issuer: legacy.issuer,
+          certificate: legacy.cert,
+        },
+      ];
+    }
+
+    // Triggers syncSsoGroups, which creates the provider FormGroups.
+    this.form.get('ssoProviders')!.setValue(saved.map((s) => s.provider));
+
+    saved.forEach((s) => {
+      const def = ssoProviderByCode(s.provider);
+      if (!def) return;
+      const values: Record<string, string> = {};
+      def.fields.forEach((f) => (values[f.key] = s[f.key] ?? f.defaultValue ?? ''));
+      this.ssoConfigs.get(s.provider)?.patchValue(values);
     });
   }
 
@@ -598,6 +731,7 @@ goToNext(customer?: any) {
       .filter(Boolean)
       .join(', ');
   }
+
   someProductsSelected(): boolean {
     const selected = this.productsControl?.value ?? [];
     return selected.length > 0 && !this.allProductsSelected();
