@@ -6,16 +6,32 @@
                     <div class="form-section shadow-1">
                         <h4 class="section-title">Add Customer</h4>
 
-                        <div class="field">
-                            <label class="field-label">Customer ID*</label>
-                            <input pInputText formControlName="customerID" class="w-full" />
-                            @if ((formSubmitted || formAbsCtrl['customerID'].touched) &&
-                            formAbsCtrl['customerID'].errors) {
-                            <small class="invalid">
-                                @if (formAbsCtrl['customerID'].errors?.['required']) { Customer ID is required! }
-                            </small>
-                            }
-                        </div>
+                      <div class="field">
+  <label class="field-label">Customer ID*</label>
+
+  <input
+    pInputText
+    formControlName="customerID"
+    class="w-full"
+    (keydown)="onCustomerIDKeydown($event)"
+    (input)="onCustomerIDInput($event)"
+  />
+
+  @if (
+    (formSubmitted || formAbsCtrl['customerID'].touched) &&
+    formAbsCtrl['customerID'].errors
+  ) {
+    <small class="invalid">
+      @if (formAbsCtrl['customerID'].errors?.['required']) {
+        Customer ID is required!
+      }
+
+      @if (formAbsCtrl['customerID'].errors?.['pattern']) {
+        Spaces are not allowed in Customer ID!
+      }
+    </small>
+  }
+</div>
 
                         <div class="field">
                             <label class="field-label">Customer Name*</label>

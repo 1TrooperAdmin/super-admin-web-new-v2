@@ -47,7 +47,7 @@ export class AddCustomer implements OnInit, OnDestroy {
 
   constructor() {
     this.form = this.fb.group({
-      customerID: ['', Validators.required],
+      customerID: ['', [Validators.required, Validators.pattern(/^\S+$/)]],
       customerName: ['', Validators.required],
       contactPerson: ['', Validators.required],
       emailID: ['', [Validators.required, Validators.email]],
@@ -430,6 +430,27 @@ private buildReqData(formValue: any) {
         }),
     );
   }
+
+
+  onCustomerIDKeydown(event: KeyboardEvent): void {
+  if (event.key === ' ') {
+    event.preventDefault();
+  }
+}
+
+onCustomerIDInput(event: Event): void {
+  const input = event.target as HTMLInputElement;
+
+  const valueWithoutSpaces = input.value.replace(/\s/g, '');
+
+  if (input.value !== valueWithoutSpaces) {
+    input.value = valueWithoutSpaces;
+
+    this.form.get('customerID')?.setValue(valueWithoutSpaces, {
+      emitEvent: true,
+    });
+  }
+}
 
   getProductsList() {
     this.subscriptions.push(
