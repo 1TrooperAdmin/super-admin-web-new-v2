@@ -4,7 +4,7 @@ import { AbstractControl, FormBuilder, FormGroup, ValidatorFn, Validators } from
 import { PanelModule } from 'primeng/panel';
 import { CommonService } from '../../../shared/services/common.service';
 import { CustomerService } from '../customers.service';
-import { Subscription, debounceTime } from 'rxjs';
+import { Subscription, debounceTime, forkJoin } from 'rxjs';
 import { ProductService } from '../../products/products.service';
 import { StorageService } from '../../../shared/services/storage.service';
 import { HttpLoaderService } from '../../../shared/components/http-loader/http-loader.service';
@@ -47,7 +47,7 @@ export class AddCustomer implements OnInit, OnDestroy {
   formSubmitted = false;
   products: any[] = [];
   formData: any;
-  countries: any[] = [{ _id: '1', name: 'India' }];
+  countries: any[] = [];
 
   phoneMinLength = 0;
   phoneMaxLength = 15;
@@ -88,14 +88,6 @@ export class AddCustomer implements OnInit, OnDestroy {
       _id: [''],
       mode: [this.mode],
     });
-
-    this.products = [
-      { name: 'New York', code: 'NY', _id: '1' },
-      { name: 'Rome', code: 'RM', _id: '2' },
-      { name: 'London', code: 'LDN', _id: '3' },
-      { name: 'Istanbul', code: 'IST', _id: '4' },
-      { name: 'Paris', code: 'PRS', _id: '5' },
-    ];
 
     this.subscriptions.push(
       this.form.get('enableSSO')!.valueChanges.subscribe((checked: boolean) => {
@@ -245,6 +237,7 @@ export class AddCustomer implements OnInit, OnDestroy {
 
   async patchForm(data: any) {
     this.formData = data;
+    console.log(this.formData);
 
     this.form.patchValue({
       customerID: this.formData.customer_id,
@@ -259,7 +252,7 @@ export class AddCustomer implements OnInit, OnDestroy {
       state: this.formData.state,
       pincode: this.formData.pincode,
       enableSSO: !!(this.formData.is_sso ?? this.formData.is_saml),
-      products: this.formData.products,
+      products: (this.formData.products ?? []).map((p: any) => (typeof p === 'object' ? p._id : p)),
       status: this.formData.status,
       _id: this.formData._id,
       mode: this.mode,
@@ -270,11 +263,39 @@ export class AddCustomer implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.getProductsList();
-    this.getCountryList();
-
     this.customerDetails = JSON.parse(localStorage.getItem('CustomerDetails') || '{}');
+    this.loader.show();
 
+    // Load both dropdown lists first, then fill the form
+    this.subscriptions.push(
+      forkJoin({
+        products: this.productService.getProductsForDD(),
+        countries: this.customerService.getCountry(),
+      }).subscribe({
+        next: ({ products, countries }) => {
+          if (products.status) this.products = products.data?.product ?? [];
+          else this.commonService.showError('Products', products.message);
+
+          if (countries.status) this.countries = countries.data ?? [];
+          else this.commonService.showError('Country', countries.message);
+
+          this.loader.hide();
+          this.initMode();
+        },
+        error: (err) => {
+          this.loader.hide();
+          this.commonService.showError(
+            'Customer',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
+          this.initMode(); // still open the form, even if a list failed
+        },
+      }),
+    );
+  }
+
+  /** Runs only after products and countries are loaded, so the dropdowns can match the saved IDs. */
+  private initMode() {
     this.subscriptions.push(
       this.route.params.subscribe((params) => {
         if (params['id'] === 'view') {
@@ -496,7 +517,12 @@ onCustomerIDInput(event: Event): void {
       this.productService.getProductsForDD().subscribe({
         next: (resData) => {
           if (resData.status) {
-            this.products = resData.data.product;
+            this.products = resData.data.product ?? [];
+
+            const selected = this.form.get('products')?.value;
+            if (selected?.length) {
+              this.form.get('products')?.setValue([...selected], { emitEvent: false });
+            }
           } else {
             this.commonService.showError('Products', resData.message);
           }
@@ -555,10 +581,10 @@ onCustomerIDInput(event: Event): void {
             // }
             const country = this.form.get('country')?.value;
             if (country) {
-              setTimeout(() => {
-                this.form.patchValue({ country });
-                this.applyPhoneRulesForCountry(country);
-              }, 100);
+              const ctrl = this.form.get('country');
+              ctrl?.setValue(null, { emitEvent: false });
+              ctrl?.setValue(country, { emitEvent: false });
+              this.applyPhoneRulesForCountry(country);
             }
           } else {
             this.commonService.showError('Country', resData.message);
@@ -575,12 +601,15 @@ onCustomerIDInput(event: Event): void {
   }
 
   goToNext(customer?: any) {
-    this.submitEvent.emit({
-      products: this.form.get('products')?.value ?? [],
-      customerId: customer?.customer_id ?? this.form.get('customerID')?.value,
-      customerName: customer?.name ?? this.form.get('customerName')?.value,
-    });
-  }
+  const formValue = this.form.getRawValue();
+  this.submitEvent.emit({
+    formValue,
+    reqData: this.buildReqData(formValue),
+    products: formValue.products ?? [],
+    customerId: customer?.customer_id ?? formValue.customerID,
+    customerName: customer?.name ?? formValue.customerName,
+  });
+}
 
   get ssoConfigs(): FormGroup {
     return this.form.get('ssoConfigs') as FormGroup;
