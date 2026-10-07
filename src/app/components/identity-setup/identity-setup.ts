@@ -128,15 +128,17 @@ getAccessTree(): any[] {
   return this.accessTree;
 }
 
-  onAppTypeChange(): void {
-    const selected = this.form.get('applicationType')?.value || [];
-    if (selected.length > 1) {
-      this.toggleDisabled = true;
-      this.form.get('isSingleApp')?.setValue(false);
-    } else {
-      this.toggleDisabled = false;
-    }
+ onAppTypeChange(): void {
+  const selected = this.form.get('applicationType')?.value || [];
+  const singleApp = this.form.get('isSingleApp');
+
+  if (selected.length > 1) {
+    singleApp?.setValue(false);
+    singleApp?.disable();
+  } else {
+    singleApp?.enable();
   }
+}
 
   get startDateGroup(): FormGroup {
   return this.scheduleGroup.get('startDate') as FormGroup;
@@ -234,18 +236,25 @@ get endDateGroup(): FormGroup {
     });
   }
 
+  getValidationError(): string | null {
+    const f = this.form;
+    if (f.get('userLimit')?.invalid) return 'Enter a valid user limit.';
+    if (f.get('supportMail')?.invalid) return 'Enter a valid support mail.';
+    if (f.get('serviceMail')?.invalid) return 'Enter a valid service mail.';
+    if (f.get('applicationType')?.invalid) return 'Select at least one application type.';
+
+    if (!f.get('smtpSkipped')?.value) {
+      if (this.smtpGroup.invalid) return 'Fill in all SMTP fields, or turn on "Skip SMTP configuration".';
+      if (!this.smtpVerified) return 'Click "Verify credentials" for SMTP, or turn on "Skip SMTP configuration".';
+    }
+
+    if (!this.isScheduleSectionValid('startDate')) return 'Complete the start date schedule.';
+    if (!this.isScheduleSectionValid('endDate')) return 'Complete the end date schedule.';
+    return null;
+  }
+
   isValid(): boolean {
-    const detailsOk =
-      !!this.form.get('userLimit')?.valid &&
-      !!this.form.get('supportMail')?.valid &&
-      !!this.form.get('serviceMail')?.valid &&
-      !!this.form.get('applicationType')?.valid;
-
-    const smtpSkipped = this.form.get('smtpSkipped')?.value;
-    const smtpOk = smtpSkipped || (this.smtpGroup.valid && this.smtpVerified);
-    const scheduleOk = this.isScheduleSectionValid('startDate') && this.isScheduleSectionValid('endDate');
-
-    return detailsOk && smtpOk && scheduleOk;
+    return this.getValidationError() === null;
   }
 
   /** Everything JSON-safe — goes straight into customer.identity_properties (Mixed). */

@@ -40,6 +40,8 @@ export class SetupConfigurations implements OnInit {
   }
 
   ngOnInit() {
+    document.querySelector('.add-screen')?.scrollIntoView({ block: 'start' });
+
     if (this.hasSod) this.activeTab = 'realm';
     else if (this.hasIdentity) this.activeTab = 'identity';
   }
@@ -88,8 +90,9 @@ continue() {
   if (this.hasIdentity) {
     const identity = this.identityCmp();
     identity?.markSubmitted();
-    if (!identity?.isValid()) {
-      this.commonService.showError('Validation Failed', 'Please complete Identity setup before proceeding.');
+    const error = identity ? identity.getValidationError() : 'Open the Identity Setup tab and complete it.';
+    if (error) {
+      this.commonService.showError('Identity Setup', error);
       this.setTab('identity');
       return;
     }

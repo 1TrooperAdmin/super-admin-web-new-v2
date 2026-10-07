@@ -1,5 +1,5 @@
 <div class="setup-configurations">
-  <div class="tab-strip flex gap-2 mb-3">
+  <div class="tab-strip flex gap-2 mb-3 mt-2 ml-2">
     @if (hasSod) {
     <button pButton type="button" [severity]="activeTab === 'realm' ? 'primary' : 'secondary'"
       class="p-button-sm" (click)="setTab('realm')">SOD Setup</button>
@@ -22,7 +22,7 @@
     }
   </div>
 
-  <div class="form-footer flex justify-content-between mt-4">
+  <div class="form-footer flex justify-content-between mt-2 mb-3 ml-2 mr-2">
     <button pButton type="button" severity="secondary" class="p-button-sm" (click)="back()">Previous</button>
     <button pButton type="button" class="p-button-sm" (click)="continue()">Save &amp; Next</button>
   </div>

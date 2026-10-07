@@ -237,7 +237,6 @@ export class AddCustomer implements OnInit, OnDestroy {
 
   async patchForm(data: any) {
     this.formData = data;
-    console.log(this.formData);
 
     this.form.patchValue({
       customerID: this.formData.customer_id,
