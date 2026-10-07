@@ -57,6 +57,7 @@ export class CreateCustomer implements OnInit {
   steps = [{ label: 'Customer' }, { label: 'Setup Configurations' }, { label: 'User' }];
   activeStep = 1;
   activeForm: 'customer' | 'setup' | 'user' = 'customer';
+  customerReqData: any = null;
 
   ngOnInit() {
     this.productService.getProductsForDD().subscribe({
@@ -72,8 +73,8 @@ export class CreateCustomer implements OnInit {
     return this.selectedFamilies.has('SQLGURU');
   }
 
-  get hasSod(): boolean {
-    // <-- ADD
+
+  get hasSod(): boolean {                              // <-- ADD
     return this.selectedFamilies.has('SOD');
   }
 
@@ -104,13 +105,14 @@ export class CreateCustomer implements OnInit {
     this.router.navigate(['/customers']);
   }
 
-  onCustomerNext(payload: { formValue: any; products: string[] }) {
+  onCustomerNext(payload: { formValue: any; reqData: any; products: string[] }) {
     this.customerFormValue = payload.formValue;
+    this.customerReqData = payload.reqData;
     this.customerId = payload.formValue.customerID;
     this.customerName = payload.formValue.customerName;
     this.selectedFamilies = getProductFamilies(payload.products, this.productsById);
 
-    const needsSetup = this.hasSod || this.hasIdentity; // Setup step only has Realm/Identity tabs
+    const needsSetup = this.hasSod || this.hasIdentity;   // Setup step only has Realm/Identity tabs
 
     if (!needsSetup) {
       this.setupSkipped = true;
@@ -135,10 +137,11 @@ export class CreateCustomer implements OnInit {
   onSetupNext(payload: { realms: any[]; identity: any; accessTree: any[] | null }) {
     this.realms = payload.realms;
     this.identityFormValue = payload.identity;
-    this.accessTree = payload.accessTree; // <-- ADD
+    this.accessTree = payload.accessTree;      // <-- ADD
     this.activeStep = 3;
     this.activeForm = 'user';
   }
+
 
   private buildRealmReqData(realm: any, customerId: string) {
     return {
@@ -182,17 +185,7 @@ export class CreateCustomer implements OnInit {
       products: formValue.products,
       status: formValue.status,
       is_sso: formValue.enableSSO,
-      sso_properties: {
-        entry_point: formValue.entryPoint,
-        issuer: formValue.issuer,
-        callback_url: formValue.callbackUrl,
-        cert: formValue.cert,
-        redirectUri: {
-          dev: formValue.redirectUrlDev,
-          uat: formValue.redirectUrlUat,
-          prod: formValue.redirectUrlProd,
-        },
-      },
+      sso_properties: this.customerReqData?.sso_properties ?? { providers: [] },
       identity_properties: this.buildIdentityProperties(this.identityFormValue),
       sqlguru_properties: sqlguruProperties,
       superUserId: this.storageService.getUser()?._id,
@@ -228,7 +221,7 @@ export class CreateCustomer implements OnInit {
     customerId: string,
     realmIds: string[],
     sqlguruOrgUserId: string | null,
-    identityRoleId: string | null, // <-- ADD
+    identityRoleId: string | null,      // <-- ADD
   ) {
     return {
       firstname: user.firstName,
@@ -243,7 +236,9 @@ export class CreateCustomer implements OnInit {
       sqlguru_properties: sqlguruOrgUserId
         ? JSON.stringify({ userType: 'organization-user', organizationId: sqlguruOrgUserId })
         : null,
-      identity_properties: identityRoleId ? JSON.stringify({ roleId: identityRoleId }) : null, // <-- ADD
+      identity_properties: identityRoleId
+        ? JSON.stringify({ roleId: identityRoleId })
+        : null,                          // <-- ADD
       superUserId: this.storageService.getUser()?._id,
     };
   }
@@ -290,7 +285,7 @@ export class CreateCustomer implements OnInit {
             this.commonService.showError(
               'SQLGuru',
               patchRes.message ??
-                'Organization account created, but failed to link it to the customer record.',
+              'Organization account created, but failed to link it to the customer record.',
             );
           }
         } else {
@@ -332,15 +327,11 @@ export class CreateCustomer implements OnInit {
           } else {
             this.commonService.showError(
               'Identity',
-              patchRes.message ??
-                'Identity role created, but failed to link it to the customer record.',
+              patchRes.message ?? 'Identity role created, but failed to link it to the customer record.',
             );
           }
         } else {
-          this.commonService.showError(
-            'Identity',
-            roleRes.message ?? 'Failed to create identity role.',
-          );
+          this.commonService.showError('Identity', roleRes.message ?? 'Failed to create identity role.');
         }
       }
 
@@ -374,13 +365,7 @@ export class CreateCustomer implements OnInit {
 
         await firstValueFrom(
           this.userService.create(
-            this.buildUserReqData(
-              user,
-              customerId,
-              mappedRealmIds,
-              sqlguruOrgUserId,
-              identityRoleId,
-            ),
+            this.buildUserReqData(user, customerId, mappedRealmIds, sqlguruOrgUserId, identityRoleId),
           ),
         );
       }
