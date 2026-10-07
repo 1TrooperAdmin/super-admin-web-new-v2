@@ -9,6 +9,7 @@ import { ProductService } from '../../products/products.service';
 import { StorageService } from '../../../shared/services/storage.service';
 import { HttpLoaderService } from '../../../shared/components/http-loader/http-loader.service';
 import { ActivatedRoute } from '@angular/router';
+import { ChipModule } from 'primeng/chip';
 import {
   SSO_PROVIDERS,
   SsoProviderDef,
@@ -24,7 +25,7 @@ const LEGACY_SSO_PROVIDER = 'ONELOGIN';
 
 @Component({
   selector: 'app-add-customer',
-  imports: [AppCommonModule, PanelModule],
+  imports: [AppCommonModule, PanelModule,ChipModule],
   templateUrl: './add-customer.html',
   styleUrl: './add-customer.scss',
 })
@@ -61,6 +62,13 @@ export class AddCustomer implements OnInit, OnDestroy {
 
   get formAbsCtrl(): { [key: string]: AbstractControl } {
     return this.form.controls;
+  }
+
+  get selectedProductNames(): string[] {
+  const selected: string[] = this.productsControl?.value ?? [];
+  return selected
+    .map((id) => this.products.find((p) => p._id === id)?.name)
+    .filter(Boolean);
   }
 
   constructor() {

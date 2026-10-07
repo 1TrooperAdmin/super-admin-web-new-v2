@@ -204,11 +204,19 @@
                                             <span>{{ selectedProductsLabel() }}</span>
                                         </ng-template>
                                     </p-select>
-                                    @if ((formSubmitted || formAbsCtrl['products'].touched) &&
+                                  @if ((formSubmitted || formAbsCtrl['products'].touched) &&
                                     formAbsCtrl['products'].errors) {
                                     <small class="invalid">
                                         @if (formAbsCtrl['products'].errors?.['required']) { Products is required! }
                                     </small>
+                                    }
+
+                                    @if (mode === 'View' && selectedProductNames.length) {
+                                    <div class="product-chips">
+                                        @for (name of selectedProductNames; track name) {
+                                        <p-chip [label]="name"></p-chip>
+                                        }
+                                    </div>
                                     }
                                 </div>
                             </div>

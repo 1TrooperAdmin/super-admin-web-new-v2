@@ -278,17 +278,21 @@ export class User implements OnInit, OnDestroy {
     );
   }
 
-  statusChange(ev: any, data: any) {
-    const currentDate = new Date();
-    const endDate = new Date(data.end_date);
-
-    if (ev.checked && endDate.getTime() >= currentDate.getTime()) {
-      this.updateStatus(data._id, true);
-    } else {
-      this.popup = ev.checked && endDate.getTime() < currentDate.getTime();
-      this.currentRowData = data;
-    }
+statusChange(ev: any, data: any) {
+  if (!ev.checked) {
+    this.updateStatus(data._id, false);
+    return;
   }
+
+  const expired = data.end_date && new Date(data.end_date).getTime() < Date.now();
+  if (expired) {
+    this.currentRowData = data;
+    this.endDateUpdate = null;
+    this.popup = true;
+  } else {
+    this.updateStatus(data._id, true);
+  }
+}
 
   saveEndDate() {
     if (this.endDateUpdate && this.currentRowData) {
@@ -309,22 +313,22 @@ export class User implements OnInit, OnDestroy {
       this.userService.updateUserStatus(userId, status, endDate).subscribe({
         next: (resData) => {
           if (resData.status) {
-            this.commonService.showSuccess('Customer', resData.message);
-            this.getList();
+            this.commonService.showSuccess('Users', resData.message);
           } else {
-            this.commonService.showError('Customer', resData.message);
+            this.commonService.showError('Users', resData.message);
           }
+          this.getList();   
         },
         error: (err) => {
           this.commonService.showError(
-            'Customer',
+            'Users',
             err.error?.message ?? 'Something went wrong, Please try again!',
           );
+          this.getList();
         },
       }),
     );
   }
-
   deleteConfirm(event: Event, _id: string) {
     this.confirmationService.confirm({
       target: event.target as EventTarget,
