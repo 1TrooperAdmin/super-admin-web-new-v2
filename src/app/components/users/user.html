@@ -15,7 +15,8 @@
         @if (from() !== 'customer') {
         <form [formGroup]="form">
             <div class="filter-row flex align-items-center justify-content-end flex-wrap gap-2">
-                <button pButton type="button" icon="pi pi-filter" (click)="openFilterDialog()" class="p-button-sm">Filter</button>
+                <button pButton type="button" icon="pi pi-filter" (click)="openFilterDialog()"
+                    class="p-button-sm">Filter</button>
 
                 <p-select [options]="filteredTableColumns" [(ngModel)]="selectedColumns"
                     [ngModelOptions]="{standalone: true}" [multiple]="true" optionLabel="name" appendTo="body"
@@ -24,9 +25,8 @@
 
                     <ng-template #header>
                         <div class="p-3 select-all-row">
-                            <p-checkbox inputId="selectAllColumns" [ngModel]="allColumnsSelectedGetter"
-                                [binary]="true" [ngModelOptions]="{standalone: true}"
-                                [indeterminate]="someColumnsSelectedGetter"
+                            <p-checkbox inputId="selectAllColumns" [ngModel]="allColumnsSelectedGetter" [binary]="true"
+                                [ngModelOptions]="{standalone: true}" [indeterminate]="someColumnsSelectedGetter"
                                 (ngModelChange)="onToggleAllColumns($event)" />
                             <label for="selectAllColumns" class="cursor-pointer select-none">Select All</label>
                         </div>
@@ -114,6 +114,10 @@
                                 <div class="action-td">
                                     <i class="pi pi-eye" pTooltip="View" tooltipPosition="bottom"
                                         (click)="viewDialog(row, 'View')"></i>
+                                    @if (!isViewMode && !deferred()) {
+                                    <i class="pi pi-pencil ms-2" pTooltip="Edit" tooltipPosition="bottom"
+                                        (click)="editDialog(row, 'Update')"></i>
+                                    }
                                 </div>
                                 }
                             </td>
@@ -125,10 +129,12 @@
                         <button pButton type="button" (click)="goToPre()" severity="warn"
                             class="p-button-sm">Previous</button>
                     </ng-template>
+                    @if (mode() === 'add') {
                     <ng-template #paginatorright>
-    <button pButton type="button" (click)="goToNext()" severity="success"
-        class="p-button-sm" [disabled]="loading() || !data() || data().length === 0">Complete</button>
-</ng-template>
+                        <button pButton type="button" (click)="goToNext()" severity="success" class="p-button-sm"
+                            [disabled]="loading() || !data() || data().length === 0">Complete</button>
+                    </ng-template>
+                    }
                 </p-table>
             </div>
         </div>
@@ -144,8 +150,7 @@
                         [paginator]="true" [rows]="limit" [showCurrentPageReport]="true"
                         currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
                         [columns]="tableColumns" [rowsPerPageOptions]="rowPerPage" (onPage)="pageChange($event)"
-                         (onSort)="onSort($event)"
-                        dataKey="_id">
+                        (onSort)="onSort($event)" dataKey="_id">
 
                         <ng-template #header let-columns>
                             <tr>
@@ -273,22 +278,7 @@
                                             (onChange)="statusChange($event, row)"></p-toggleswitch>
                                     </div>
                                     }
-                                    <!-- @if (col.key === 'products') {
-                                    <div class="text-center">
-                                        @if (row.customer && row.customer.products?.length) {
-                                        <div class="products-list">
-                                            <span>{{row.customer && row.customer.products?.length>5}}</span>
-                                            @for (list of row.customer.products; track list._id; let lastItem = $last) {
-                                            <span>{{ list.name }}</span>
-                                            @if (!lastItem) { <span>, </span> }
-                                            }
-                                        </div>
-                                        }
-                                        @if (!row.customer || !row.customer.products?.length) {
-                                        <div class="products-list"><span>-</span></div>
-                                        }
-                                    </div>
-                                    } -->
+
                                     @if (col.key === 'products') {
                                     <div class="text-center">
                                         @if (row.customer && row.customer.products?.length) {
@@ -322,7 +312,7 @@
                                             <span>-</span>
                                         </div>
                                         }
-                                        
+
                                     </div>
                                     }
                                 </td>

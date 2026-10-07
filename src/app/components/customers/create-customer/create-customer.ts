@@ -1,4 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { AppCommonModule } from '../../../shared/common.module';
 import { MessageService } from 'primeng/api';
 import { AddCustomer } from '../add-customer/add-customer';
@@ -39,6 +40,22 @@ export class CreateCustomer implements OnInit {
   pendingUsers: any[] = [];
   selectedFamilies = new Set<ProductFamily>();
   setupSkipped = false;
+  private route = inject(ActivatedRoute);
+  mode = signal<'add' | 'view' | 'update'>('add');
+  ready = signal(false);
+  existingCustomer: any = null;
+  identityRole: any = null;
+
+  get isAdd() {
+    return this.mode() === 'add';
+  }
+  get sqlguruOrgUserId(): string | null {
+    return this.existingCustomer?.sqlguru_properties?.organization_user_id ?? null;
+  }
+  get identityRoleId(): string | null {
+    return this.identityRole?._id ?? this.existingCustomer?.identity_properties?.roleId ?? null;
+  }
+
   get hasIdentity(): boolean {
     return this.selectedFamilies.has('IDENTITY');
   }
@@ -59,31 +76,84 @@ export class CreateCustomer implements OnInit {
   activeForm: 'customer' | 'setup' | 'user' = 'customer';
   customerReqData: any = null;
 
-  ngOnInit() {
-    this.productService.getProductsForDD().subscribe({
-      next: (resData: any) => {
-        if (resData.status) {
-          (resData.data.product ?? []).forEach((p: any) => this.productsById.set(p._id, p));
-        }
-      },
-    });
+  async ngOnInit() {
+    const p = this.route.snapshot.paramMap.get('id');
+    this.mode.set(p === 'view' || p === 'update' ? p : 'add');
+
+    if (this.isAdd) {
+      this.ready.set(true);
+      await this.loadProducts();
+      return;
+    }
+    await this.loadProducts();
+    await this.loadExisting();
   }
 
+  private async loadProducts() {
+    try {
+      const res: any = await firstValueFrom(this.productService.getProductsForDD());
+      if (res.status) (res.data.product ?? []).forEach((p: any) => this.productsById.set(p._id, p));
+    } catch {}
+  }
+
+  private async loadExisting() {
+    const id = localStorage.getItem('CustomerID');
+    if (!id) {
+      this.router.navigate(['/customers']);
+      return;
+    }
+
+    this.loader.show();
+    try {
+      const res: any = await firstValueFrom(this.customerService.getByID(id));
+      if (!res.status) {
+        this.commonService.showError('Customer', res.message);
+        this.router.navigate(['/customers']);
+        return;
+      }
+      const c = res.data.customer;
+      this.existingCustomer = c;
+
+      localStorage.setItem('CustomerDetails', JSON.stringify(c));
+
+      const ids = (c.products ?? []).map((p: any) => (typeof p === 'object' ? p._id : p));
+      (c.products ?? []).forEach(
+        (p: any) => typeof p === 'object' && this.productsById.set(p._id, p),
+      );
+
+      this.customerId = c.customer_id;
+      this.customerName = c.name;
+      this.customerFormValue = { products: ids };
+      this.selectedFamilies = getProductFamilies(ids, this.productsById);
+
+      this.identityFormValue = c.identity_properties ?? null;
+      if (this.hasIdentity && c.identity_properties?.roleId) {
+        const roleRes: any = await firstValueFrom(this.identityRolesService.getByClientId(c._id));
+        this.identityRole = roleRes?.data ?? null;
+        this.accessTree = this.identityRole?.access ?? null;
+      }
+      this.ready.set(true);
+    } catch (err: any) {
+      this.commonService.showError('Customer', err?.error?.message ?? 'Failed to load customer');
+      this.router.navigate(['/customers']);
+    } finally {
+      this.loader.hide();
+    }
+  }
   get hasSqlguru(): boolean {
     return this.selectedFamilies.has('SQLGURU');
   }
 
-
-  get hasSod(): boolean {                              // <-- ADD
+  get hasSod(): boolean {
     return this.selectedFamilies.has('SOD');
   }
 
   onActiveStepChange(value: number | undefined) {
     if (value === undefined) return;
+    if (value === 2 && this.setupSkipped) return;
     this.activeStep = value;
     this.activeForm = value === 1 ? 'customer' : value === 2 ? 'setup' : 'user';
   }
-
   goToCustomerStep() {
     this.activeStep = 1;
     this.activeForm = 'customer';
@@ -105,6 +175,13 @@ export class CreateCustomer implements OnInit {
     this.router.navigate(['/customers']);
   }
 
+  onUsersSubmit(ev: any) {
+    if (this.isAdd) {
+      this.onFinalCreate(ev);
+    } else {
+      this.goToComplete();
+    }
+  }
   onCustomerNext(payload: { formValue: any; reqData: any; products: string[] }) {
     this.customerFormValue = payload.formValue;
     this.customerReqData = payload.reqData;
@@ -112,7 +189,7 @@ export class CreateCustomer implements OnInit {
     this.customerName = payload.formValue.customerName;
     this.selectedFamilies = getProductFamilies(payload.products, this.productsById);
 
-    const needsSetup = this.hasSod || this.hasIdentity;   // Setup step only has Realm/Identity tabs
+    const needsSetup = this.hasSod || this.hasIdentity;
 
     if (!needsSetup) {
       this.setupSkipped = true;
@@ -134,14 +211,83 @@ export class CreateCustomer implements OnInit {
       .filter((p: any) => classifyProductFamily(p.productCode) === 'SOD');
   }
 
-  onSetupNext(payload: { realms: any[]; identity: any; accessTree: any[] | null }) {
+  async onSetupNext(payload: { realms: any[]; identity: any; accessTree: any[] | null }) {
     this.realms = payload.realms;
     this.identityFormValue = payload.identity;
-    this.accessTree = payload.accessTree;      // <-- ADD
+    this.accessTree = payload.accessTree;
+
+    if (this.mode() === 'update' && this.hasIdentity) {
+      if (!(await this.persistIdentity())) return;
+    }
     this.activeStep = 3;
     this.activeForm = 'user';
   }
 
+  private async persistIdentity(): Promise<boolean> {
+    const userId = this.storageService.getUser()?._id;
+    this.loader.show();
+    try {
+      let roleId = this.identityRoleId;
+
+      if (roleId) {
+        const r: any = await firstValueFrom(
+          this.identityRolesService.update({
+            _id: roleId,
+            access: this.accessTree,
+            updatedBy: userId,
+          }),
+        );
+        if (!r.status) {
+          this.commonService.showError('Identity', r.message);
+          return false;
+        }
+      } else if (this.accessTree) {
+        const r: any = await firstValueFrom(
+          this.identityRolesService.create({
+            name: `${this.customerName} - Identity Role`,
+            description: `Auto-generated access role for ${this.customerName}`,
+            clientId: this.existingCustomer._id,
+            access: this.accessTree,
+            createdBy: userId,
+          }),
+        );
+        if (!r.status) {
+          this.commonService.showError('Identity', r.message);
+          return false;
+        }
+        roleId = r.data._id;
+      }
+
+      const res: any = await firstValueFrom(
+        this.customerService.update({
+          ...this.buildCustomerBase(this.customerFormValue),
+          identity_properties: {
+            ...(this.buildIdentityProperties(this.identityFormValue) ?? {}),
+            ...(roleId ? { roleId } : {}),
+          },
+          _id: this.existingCustomer._id,
+        } as any),
+      );
+      if (!res.status) {
+        this.commonService.showError('Identity', res.message);
+        return false;
+      }
+
+      this.existingCustomer = res.data;
+      this.identityRole = { ...(this.identityRole ?? {}), _id: roleId };
+      localStorage.setItem('CustomerDetails', JSON.stringify(res.data));
+      this.commonService.showSuccess('Configuration', 'Configuration updated Successfully');
+      return true;
+    } catch (err: any) {
+      this.commonService.showError(
+        'Configuration',
+        err?.error?.message ?? 'Failed to update Configurations',
+      );
+      return false;
+    } finally {
+      this.loader.hide();
+    }
+  }
 
   private buildRealmReqData(realm: any, customerId: string) {
     return {
@@ -166,10 +312,7 @@ export class CreateCustomer implements OnInit {
     };
   }
 
-  private buildCustomerReqData(
-    formValue: any,
-    sqlguruProperties: any = this.buildSqlguruCustomerProperties(),
-  ) {
+  private buildCustomerBase(formValue: any) {
     return {
       customer_id: formValue.customerID,
       name: formValue.customerName,
@@ -186,9 +329,15 @@ export class CreateCustomer implements OnInit {
       status: formValue.status,
       is_sso: formValue.enableSSO,
       sso_properties: this.customerReqData?.sso_properties ?? { providers: [] },
-      identity_properties: this.buildIdentityProperties(this.identityFormValue),
-      sqlguru_properties: sqlguruProperties,
       superUserId: this.storageService.getUser()?._id,
+    };
+  }
+
+  private buildCustomerReqData(formValue: any) {
+    return {
+      ...this.buildCustomerBase(formValue),
+      identity_properties: this.buildIdentityProperties(this.identityFormValue),
+      sqlguru_properties: this.buildSqlguruCustomerProperties(),
     };
   }
 
@@ -221,7 +370,7 @@ export class CreateCustomer implements OnInit {
     customerId: string,
     realmIds: string[],
     sqlguruOrgUserId: string | null,
-    identityRoleId: string | null,      // <-- ADD
+    identityRoleId: string | null,
   ) {
     return {
       firstname: user.firstName,
@@ -236,17 +385,13 @@ export class CreateCustomer implements OnInit {
       sqlguru_properties: sqlguruOrgUserId
         ? JSON.stringify({ userType: 'organization-user', organizationId: sqlguruOrgUserId })
         : null,
-      identity_properties: identityRoleId
-        ? JSON.stringify({ roleId: identityRoleId })
-        : null,                          // <-- ADD
+      identity_properties: identityRoleId ? JSON.stringify({ roleId: identityRoleId }) : null,
       superUserId: this.storageService.getUser()?._id,
     };
   }
-
   async onFinalCreate(pendingUsers: any[]) {
     this.pendingUsers = pendingUsers;
     this.loader.show();
-
     try {
       const customerRes: any = await firstValueFrom(
         this.customerService.create(this.buildCustomerReqData(this.customerFormValue)),
@@ -257,48 +402,25 @@ export class CreateCustomer implements OnInit {
       }
 
       const customerId = customerRes.data._id;
-
       localStorage.setItem('CustomerID', customerId);
       localStorage.setItem('CustomerDetails', JSON.stringify(customerRes.data));
 
       let sqlguruOrgUserId: string | null = null;
       if (this.hasSqlguru) {
-        const orgUserRes: any = await firstValueFrom(
+        const r: any = await firstValueFrom(
           this.userService.create(this.buildSqlguruOrgUserReqData(customerId)),
         );
-        if (orgUserRes.status) {
-          sqlguruOrgUserId = orgUserRes.data._id;
-
-          const patchRes: any = await firstValueFrom(
-            this.customerService.update({
-              ...this.buildCustomerReqData(
-                this.customerFormValue,
-                this.buildSqlguruCustomerProperties(sqlguruOrgUserId),
-              ),
-              _id: customerId,
-            } as any),
-          );
-
-          if (patchRes.status) {
-            localStorage.setItem('CustomerDetails', JSON.stringify(patchRes.data));
-          } else {
-            this.commonService.showError(
-              'SQLGuru',
-              patchRes.message ??
-              'Organization account created, but failed to link it to the customer record.',
-            );
-          }
-        } else {
+        if (r.status) sqlguruOrgUserId = r.data._id;
+        else
           this.commonService.showError(
             'SQLGuru',
-            orgUserRes.message ?? 'Failed to create SQLGuru organization account.',
+            r.message ?? 'Failed to create SQLGuru organization account.',
           );
-        }
       }
 
       let identityRoleId: string | null = null;
       if (this.hasIdentity && this.accessTree) {
-        const roleRes: any = await firstValueFrom(
+        const r: any = await firstValueFrom(
           this.identityRolesService.create({
             name: `${this.customerName} - Identity Role`,
             description: `Auto-generated access role for ${this.customerName}`,
@@ -307,50 +429,20 @@ export class CreateCustomer implements OnInit {
             createdBy: this.storageService.getUser()?._id,
           }),
         );
-
-        if (roleRes.status) {
-          identityRoleId = roleRes.data._id;
-
-          const patchRes: any = await firstValueFrom(
-            this.customerService.update({
-              ...this.buildCustomerReqData(this.customerFormValue),
-              identity_properties: {
-                ...(this.buildIdentityProperties(this.identityFormValue) ?? {}),
-                roleId: identityRoleId,
-              },
-              _id: customerId,
-            } as any),
-          );
-
-          if (patchRes.status) {
-            localStorage.setItem('CustomerDetails', JSON.stringify(patchRes.data));
-          } else {
-            this.commonService.showError(
-              'Identity',
-              patchRes.message ?? 'Identity role created, but failed to link it to the customer record.',
-            );
-          }
-        } else {
-          this.commonService.showError('Identity', roleRes.message ?? 'Failed to create identity role.');
-        }
+        if (r.status) identityRoleId = r.data._id;
+        else
+          this.commonService.showError('Identity', r.message ?? 'Failed to create identity role.');
       }
 
-      const createdRealms: any[] = [];
       const failedRealms: string[] = [];
       const realmIdMap = new Map<string, string>();
-
       for (const realm of this.realms) {
-        const realmRes: any = await firstValueFrom(
+        const r: any = await firstValueFrom(
           this.realmService.create(this.buildRealmReqData(realm, customerId)),
         );
-        if (realmRes.status) {
-          createdRealms.push(realmRes.data);
-          realmIdMap.set(realm._id, realmRes.data._id);
-        } else {
-          failedRealms.push(realm.name ?? 'Unnamed realm');
-        }
+        if (r.status) realmIdMap.set(realm._id, r.data._id);
+        else failedRealms.push(realm.name ?? 'Unnamed realm');
       }
-
       if (failedRealms.length) {
         this.commonService.showError(
           'Realm',
@@ -358,21 +450,62 @@ export class CreateCustomer implements OnInit {
         );
       }
 
+      if (sqlguruOrgUserId || identityRoleId) {
+        const patchRes: any = await firstValueFrom(
+          this.customerService.update({
+            ...this.buildCustomerBase(this.customerFormValue),
+            ...(sqlguruOrgUserId
+              ? { sqlguru_properties: this.buildSqlguruCustomerProperties(sqlguruOrgUserId) }
+              : {}),
+            ...(identityRoleId
+              ? {
+                  identity_properties: {
+                    ...(this.buildIdentityProperties(this.identityFormValue) ?? {}),
+                    roleId: identityRoleId,
+                  },
+                }
+              : {}),
+            _id: customerId,
+          } as any),
+        );
+        if (patchRes.status) localStorage.setItem('CustomerDetails', JSON.stringify(patchRes.data));
+        else
+          this.commonService.showError(
+            'Customer',
+            patchRes.message ?? 'Failed to link created records to the customer.',
+          );
+      }
+
+      const failedUsers: string[] = [];
       for (const user of this.pendingUsers) {
         const mappedRealmIds = (user.realm ?? [])
-          .map((tempId: string) => realmIdMap.get(tempId))
+          .map((t: string) => realmIdMap.get(t))
           .filter(Boolean);
-
-        await firstValueFrom(
-          this.userService.create(
-            this.buildUserReqData(user, customerId, mappedRealmIds, sqlguruOrgUserId, identityRoleId),
-          ),
+        try {
+          const r: any = await firstValueFrom(
+            this.userService.create(
+              this.buildUserReqData(
+                user,
+                customerId,
+                mappedRealmIds,
+                sqlguruOrgUserId,
+                identityRoleId,
+              ),
+            ),
+          );
+          if (!r.status) failedUsers.push(user.username);
+        } catch {
+          failedUsers.push(user.username);
+        }
+      }
+      if (failedUsers.length) {
+        this.commonService.showError('Users', `Failed to create: ${failedUsers.join(', ')}`);
+      } else {
+        this.commonService.showSuccess(
+          'Customer',
+          'Customer, configurations and users created successfully',
         );
       }
-      this.commonService.showSuccess(
-        'Customer',
-        'Customer, configurations and users created successfully',
-      );
       this.router.navigate(['/customers']);
     } catch (err: any) {
       this.commonService.showError(

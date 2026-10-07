@@ -6,32 +6,27 @@
                     <div class="form-section shadow-1">
                         <h4 class="section-title">Add Customer</h4>
 
-                      <div class="field">
-  <label class="field-label">Customer ID*</label>
+                        <div class="field">
+                            <label class="field-label">Customer ID*</label>
 
-  <input
-    pInputText
-    formControlName="customerID"
-    class="w-full"
-    (keydown)="onCustomerIDKeydown($event)"
-    (input)="onCustomerIDInput($event)"
-  />
+                            <input pInputText formControlName="customerID" class="w-full"
+                                (keydown)="onCustomerIDKeydown($event)" (input)="onCustomerIDInput($event)" />
 
-  @if (
-    (formSubmitted || formAbsCtrl['customerID'].touched) &&
-    formAbsCtrl['customerID'].errors
-  ) {
-    <small class="invalid">
-      @if (formAbsCtrl['customerID'].errors?.['required']) {
-        Customer ID is required!
-      }
+                            @if (
+                            (formSubmitted || formAbsCtrl['customerID'].touched) &&
+                            formAbsCtrl['customerID'].errors
+                            ) {
+                            <small class="invalid">
+                                @if (formAbsCtrl['customerID'].errors?.['required']) {
+                                Customer ID is required!
+                                }
 
-      @if (formAbsCtrl['customerID'].errors?.['pattern']) {
-        Spaces are not allowed in Customer ID!
-      }
-    </small>
-  }
-</div>
+                                @if (formAbsCtrl['customerID'].errors?.['pattern']) {
+                                Spaces are not allowed in Customer ID!
+                                }
+                            </small>
+                            }
+                        </div>
 
                         <div class="field">
                             <label class="field-label">Customer Name*</label>
@@ -113,62 +108,62 @@
                             }
                         </div>
 
-                            <div class="form-section shadow-1">
-                                <h4 class="section-title">Address</h4>
+                        <div class="form-section shadow-1">
+                            <h4 class="section-title">Address</h4>
 
-                                <div class="field">
-                                    <label class="field-label">Address*</label>
-                                    <input pInputText formControlName="address" class="w-full" />
-                                    @if ((formSubmitted || formAbsCtrl['address'].touched) &&
-                                    formAbsCtrl['address'].errors) {
-                                    <small class="invalid">
-                                        @if (formAbsCtrl['address'].errors?.['required']) { Address is required! }
-                                    </small>
-                                    }
+                            <div class="field">
+                                <label class="field-label">Address*</label>
+                                <input pInputText formControlName="address" class="w-full" />
+                                @if ((formSubmitted || formAbsCtrl['address'].touched) &&
+                                formAbsCtrl['address'].errors) {
+                                <small class="invalid">
+                                    @if (formAbsCtrl['address'].errors?.['required']) { Address is required! }
+                                </small>
+                                }
+                            </div>
+
+                            <div class="grid">
+                                <div class="col-4">
+                                    <div class="field">
+                                        <label class="field-label">City*</label>
+                                        <input pInputText formControlName="city" class="w-full"
+                                            (input)="capitalizeFirstLetter($event, 'city')" />
+                                        @if ((formSubmitted || formAbsCtrl['city'].touched) &&
+                                        formAbsCtrl['city'].errors) {
+                                        <small class="invalid">
+                                            @if (formAbsCtrl['city'].errors?.['required']) { City is required! }
+                                        </small>
+                                        }
+                                    </div>
                                 </div>
-
-                                <div class="grid">
-                                    <div class="col-4">
-                                        <div class="field">
-                                            <label class="field-label">City*</label>
-                                            <input pInputText formControlName="city" class="w-full"
-                                                (input)="capitalizeFirstLetter($event, 'city')" />
-                                            @if ((formSubmitted || formAbsCtrl['city'].touched) &&
-                                            formAbsCtrl['city'].errors) {
-                                            <small class="invalid">
-                                                @if (formAbsCtrl['city'].errors?.['required']) { City is required! }
-                                            </small>
-                                            }
-                                        </div>
+                                <div class="col-4">
+                                    <div class="field">
+                                        <label class="field-label">State*</label>
+                                        <input pInputText formControlName="state" class="w-full"
+                                            (input)="capitalizeFirstLetter($event, 'state')" />
+                                        @if ((formSubmitted || formAbsCtrl['state'].touched) &&
+                                        formAbsCtrl['state'].errors) {
+                                        <small class="invalid">
+                                            @if (formAbsCtrl['state'].errors?.['required']) { State is required! }
+                                        </small>
+                                        }
                                     </div>
-                                    <div class="col-4">
-                                        <div class="field">
-                                            <label class="field-label">State*</label>
-                                            <input pInputText formControlName="state" class="w-full"
-                                                (input)="capitalizeFirstLetter($event, 'state')" />
-                                            @if ((formSubmitted || formAbsCtrl['state'].touched) &&
-                                            formAbsCtrl['state'].errors) {
-                                            <small class="invalid">
-                                                @if (formAbsCtrl['state'].errors?.['required']) { State is required! }
-                                            </small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="field">
+                                        <label class="field-label">Pincode*</label>
+                                        <input pInputText formControlName="pincode" class="w-full"
+                                            (input)="onPincodeInput($event)" (keydown)="onPincodeKeydown($event)"
+                                            maxlength="6" />
+                                        @if ((formSubmitted || formAbsCtrl['pincode'].touched) &&
+                                        formAbsCtrl['pincode'].errors) {
+                                        <small class="invalid">
+                                            @if (formAbsCtrl['pincode'].errors?.['required']) { Pincode is required!
                                             }
-                                        </div>
-                                    </div>
-                                    <div class="col-4">
-                                        <div class="field">
-                                            <label class="field-label">Pincode*</label>
-                                            <input pInputText formControlName="pincode" class="w-full"
-                                                (input)="onPincodeInput($event)" (keydown)="onPincodeKeydown($event)"
-                                                maxlength="6" />
-                                            @if ((formSubmitted || formAbsCtrl['pincode'].touched) &&
-                                            formAbsCtrl['pincode'].errors) {
-                                            <small class="invalid">
-                                                @if (formAbsCtrl['pincode'].errors?.['required']) { Pincode is required!
-                                                }
-                                                @if (formAbsCtrl['pincode'].errors?.['pattern']) { Only numbers are
-                                                allowed! }
-                                            </small>
-                                            }
+                                            @if (formAbsCtrl['pincode'].errors?.['pattern']) { Only numbers are
+                                            allowed! }
+                                        </small>
+                                        }
                                     </div>
                                 </div>
                             </div>
@@ -184,20 +179,24 @@
                                 <h4 class="section-title">Products</h4>
                                 <div class="field">
                                     <label class="field-label">Select Products*</label>
-                                    <p-select [options]="products" formControlName="products" placeholder="Select Products" optionValue="_id"
-                                        optionLabel="name" [multiple]="true" [showClear]="true" class="w-full">
+                                    <p-select [options]="products" formControlName="products"
+                                        placeholder="Select Products" optionValue="_id" optionLabel="name"
+                                        [multiple]="true" [showClear]="true" class="w-full">
                                         <ng-template #header>
                                             <div class="p-3 select-all-row">
                                                 <p-checkbox inputId="selectAllColumns" [ngModel]="allProductsSelected()"
                                                     [ngModelOptions]="{ standalone: true }" [binary]="true"
-                                                    [indeterminate]="someProductsSelected()" (ngModelChange)="onToggleAllProducts($event)" />
-                                                <label for="selectAllColumns" class="cursor-pointer select-none">Select All</label>
+                                                    [indeterminate]="someProductsSelected()"
+                                                    (ngModelChange)="onToggleAllProducts($event)" />
+                                                <label for="selectAllColumns" class="cursor-pointer select-none">Select
+                                                    All</label>
                                             </div>
                                         </ng-template>
                                         <ng-template let-product #item>
                                             <div class="flex items-center gap-2">
-                                                <p-checkbox [ngModel]="isProductSelected(product)" [ngModelOptions]="{ standalone: true }"
-                                                    [binary]="true" [tabindex]="-1" [readonly]="true" />
+                                                <p-checkbox [ngModel]="isProductSelected(product)"
+                                                    [ngModelOptions]="{ standalone: true }" [binary]="true"
+                                                    [tabindex]="-1" [readonly]="true" />
                                                 <span>{{ product.name }}</span>
                                             </div>
                                         </ng-template>
@@ -215,90 +214,95 @@
                             </div>
                         </div>
 
-            <div class="col-12">
-                <div class="form-section shadow-1">
-                    <div class="flex justify-content-between align-items-center flex-wrap gap-2">
-                        <div class="flex align-items-center gap-2">
-                            <p-checkbox formControlName="enableSSO" [binary]="true" inputId="enableSSO"></p-checkbox>
-                            <label for="enableSSO">Enable SSO</label>
-                        </div>
-                        @if (form.get('enableSSO')?.value && selectedSsoProviders.length) {
-                        <small class="hint-text">
-                            {{ selectedSsoProviders.length }} provider{{ selectedSsoProviders.length > 1 ? 's' : '' }} selected
-                        </small>
-                        }
-                    </div>
-            
-                    @if (form.get('enableSSO')?.value) {
-                    <div class="sso-section">
-            
-                        <!-- 1. Provider selection -->
-                        <h5 class="section-subtitle">SSO Providers*</h5>
-                        <div class="sso-provider-options">
-                            @for (p of ssoProviders; track p.code) {
-                            <div class="flex align-items-center gap-2">
-                                <p-checkbox formControlName="ssoProviders" [value]="p.code"
-                                    [inputId]="'ssoProv_' + p.code"></p-checkbox>
-                                <label [for]="'ssoProv_' + p.code" class="cursor-pointer">{{ p.name }}</label>
-                            </div>
-                            }
-                        </div>
-                        @if ((formSubmitted || formAbsCtrl['ssoProviders'].touched) &&
-                        formAbsCtrl['ssoProviders'].errors?.['required']) {
-                        <small class="invalid">Select at least one provider!</small>
-                        }
-            
-                        <!-- 2. One field block per selected provider -->
-                        <div formGroupName="ssoConfigs" class="mt-3">
-                            @for (p of selectedProviderDefs; track p.code) {
-                            <p-panel [toggleable]="true" styleClass="sso-provider-panel">
-                                <ng-template #header>
+                        <div class="col-12">
+                            <div class="form-section shadow-1">
+                                <div class="flex justify-content-between align-items-center flex-wrap gap-2">
                                     <div class="flex align-items-center gap-2">
-                                        <span class="font-semibold">{{ p.name }}</span>
-                                        @if (ssoConfigs.get(p.code)?.invalid && formSubmitted) {
-                                        <i class="pi pi-exclamation-circle text-red-500" title="This provider has errors"></i>
-                                        }
+                                        <p-checkbox formControlName="enableSSO" [binary]="true"
+                                            inputId="enableSSO"></p-checkbox>
+                                        <label for="enableSSO">Enable SSO</label>
                                     </div>
-                                </ng-template>
-            
-                                <div [formGroupName]="p.code">
-                                    @for (f of p.fields; track f.key) {
-                                    <div class="field">
-                                        <label class="field-label" [for]="p.code + '_' + f.key">
-                                            {{ f.label }}{{ f.required ? '*' : '' }}
-                                        </label>
-            
-                                        @switch (f.type) {
-                                        @case ('textarea') {
-                                        <textarea pInputTextarea rows="5" class="w-full" [id]="p.code + '_' + f.key"
-                                            [formControlName]="f.key" [placeholder]="f.placeholder ?? ''"></textarea>
-                                        }
-                                        @case ('password') {
-                                        <input pInputText type="password" autocomplete="new-password" class="w-full"
-                                            [id]="p.code + '_' + f.key" [formControlName]="f.key" />
-                                        }
-                                        @default {
-                                        <input pInputText class="w-full" [id]="p.code + '_' + f.key" [formControlName]="f.key"
-                                            [placeholder]="f.placeholder ?? ''" />
-                                        }
-                                        }
-            
-                                        @if (f.helpText) {
-                                        <small class="hint-text">{{ f.helpText }}</small>
-                                        }
-                                        @if (ssoFieldError(p.code, f.key); as err) {
-                                        <small class="invalid block">{{ err }}</small>
-                                        }
-                                    </div>
+                                    @if (form.get('enableSSO')?.value && selectedSsoProviders.length) {
+                                    <small class="hint-text">
+                                        {{ selectedSsoProviders.length }} provider{{ selectedSsoProviders.length > 1 ?
+                                        's' : '' }} selected
+                                    </small>
                                     }
                                 </div>
-                            </p-panel>
-                            }
+
+                                @if (form.get('enableSSO')?.value) {
+                                <div class="sso-section">
+
+                                    <!-- 1. Provider selection -->
+                                    <h5 class="section-subtitle">SSO Providers*</h5>
+                                    <div class="sso-provider-options">
+                                        @for (p of ssoProviders; track p.code) {
+                                        <div class="flex align-items-center gap-2">
+                                            <p-checkbox formControlName="ssoProviders" [value]="p.code"
+                                                [inputId]="'ssoProv_' + p.code"></p-checkbox>
+                                            <label [for]="'ssoProv_' + p.code" class="cursor-pointer">{{ p.name
+                                                }}</label>
+                                        </div>
+                                        }
+                                    </div>
+                                    @if ((formSubmitted || formAbsCtrl['ssoProviders'].touched) &&
+                                    formAbsCtrl['ssoProviders'].errors?.['required']) {
+                                    <small class="invalid">Select at least one provider!</small>
+                                    }
+
+                                    <div formGroupName="ssoConfigs" class="mt-3">
+                                        @for (p of selectedProviderDefs; track p.code) {
+                                        <p-panel [toggleable]="true" styleClass="sso-provider-panel">
+                                            <ng-template #header>
+                                                <div class="flex align-items-center gap-2">
+                                                    <span class="font-semibold">{{ p.name }}</span>
+                                                    @if (ssoConfigs.get(p.code)?.invalid && formSubmitted) {
+                                                    <i class="pi pi-exclamation-circle text-red-500"
+                                                        title="This provider has errors"></i>
+                                                    }
+                                                </div>
+                                            </ng-template>
+
+                                            <div [formGroupName]="p.code">
+                                                @for (f of p.fields; track f.key) {
+                                                <div class="field">
+                                                    <label class="field-label" [for]="p.code + '_' + f.key">
+                                                        {{ f.label }}{{ f.required ? '*' : '' }}
+                                                    </label>
+
+                                                    @switch (f.type) {
+                                                    @case ('textarea') {
+                                                    <textarea pInputTextarea rows="5" class="w-full"
+                                                        [id]="p.code + '_' + f.key" [formControlName]="f.key"
+                                                        [placeholder]="f.placeholder ?? ''"></textarea>
+                                                    }
+                                                    @case ('password') {
+                                                    <input pInputText type="password" autocomplete="new-password"
+                                                        class="w-full" [id]="p.code + '_' + f.key"
+                                                        [formControlName]="f.key" />
+                                                    }
+                                                    @default {
+                                                    <input pInputText class="w-full" [id]="p.code + '_' + f.key"
+                                                        [formControlName]="f.key" [placeholder]="f.placeholder ?? ''" />
+                                                    }
+                                                    }
+
+                                                    @if (f.helpText) {
+                                                    <small class="hint-text">{{ f.helpText }}</small>
+                                                    }
+                                                    @if (ssoFieldError(p.code, f.key); as err) {
+                                                    <small class="invalid block">{{ err }}</small>
+                                                    }
+                                                </div>
+                                                }
+                                            </div>
+                                        </p-panel>
+                                        }
+                                    </div>
+                                </div>
+                                }
+                            </div>
                         </div>
-                    </div>
-                    }
-                </div>
-            </div>
                     </div>
                 </div>
             </div>

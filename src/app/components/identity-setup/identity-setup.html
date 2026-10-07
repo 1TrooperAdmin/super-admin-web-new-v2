@@ -252,9 +252,8 @@
       <div class="grid">
         <div class="main-container">
           <div class="table-container">
-  <app-treetable [tableData]="rolesConfig" [tableColumns]="tableColumns"
-  (statusToggled)="onAccessTreeToggled($event)">
-</app-treetable>
+  <app-treetable [tableData]="treeData" [viewMode]="treeIsFlat" [disabled]="readonly()"
+  [tableColumns]="tableColumns" (statusToggled)="onAccessTreeToggled($event)"></app-treetable>
           </div>
         </div>
       </div>

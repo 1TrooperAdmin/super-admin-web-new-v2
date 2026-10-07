@@ -53,6 +53,16 @@ export class IdentitySetup implements OnInit, OnDestroy {
   rolesConfig = identityRolesConfig;
 accessTree: any[] = identityRolesConfig.access;   
 
+initialValue = input<any>(null);
+accessSource = input<any[] | null>(null);   // saved role.access (flat array)
+readonly = input(false);
+
+private originalAccess: any[] = [];
+
+get treeData() { return this.accessSource() ?? this.rolesConfig; }
+get treeIsFlat() { return !!this.accessSource(); }   // TreeTable's viewMode = "tableData is a flat array"
+
+
   form: FormGroup;
 
   get smtpGroup(): FormGroup {
@@ -118,16 +128,59 @@ accessTree: any[] = identityRolesConfig.access;
     );
   }
 
-  ngOnInit(): void {}
+ngOnInit(): void {
+  this.originalAccess = this.accessSource() ?? this.rolesConfig.access;
+  this.accessTree = this.originalAccess;
+
+  const saved = this.initialValue();
+  if (saved) this.patchFromSaved(saved);
+  if (this.readonly()) this.form.disable();
+}
+
+private patchFromSaved(p: any) {
+  const sched = (s: any) => ({
+    enabled: !!s,
+    frequencyType: s?.frequencyType ?? 'daily',
+    everyNHours: s?.everyNHours ?? 1,
+    dailyTime: s?.dailyTime ?? '00:00',
+  });
+  const frp = p.futureRoleProvisioning ?? {};
+
+  this.form.patchValue({
+    userLimit: p.userLimit,
+    supportMail: p.supportMail,
+    serviceMail: p.serviceMail ?? '',
+    // p-select compares by reference, so map saved JSON back to the option objects
+    applicationType: (p.applicationType ?? []).map(
+      (a: any) => this.productTypes.find((t) => t.key === a.key) ?? a),
+    isSingleApp: !!p.isSingleApp,
+    schedule: { startDate: sched(frp.startDate), endDate: sched(frp.endDate) },
+  });
+  this.onAppTypeChange();
+
+  if (p.smtp) {
+    this.smtpGroup.patchValue(p.smtp);
+    this.smtpVerified = true;            // set AFTER patch: the valueChanges handler resets it
+  } else {
+    this.toggleSmtpSkip(true);
+  }
+}
 
   onAccessTreeToggled(updatedTree: any) {
   this.accessTree = updatedTree;
 }
 
 getAccessTree(): any[] {
-  return this.accessTree;
+  const orig = new Map(this.originalAccess.map((r: any) => [r.key, r]));
+  const superAdmin = this.originalAccess.filter((r: any) => r.name === 'Super Admin');
+  const edited = this.accessTree
+    .filter((r: any) => r.name !== 'Super Admin')
+    .map((r: any) => {
+      const features = orig.get(r.key)?.features;
+      return features ? { ...r, features } : r;
+    });
+  return [...superAdmin, ...edited];
 }
-
   onAppTypeChange(): void {
     const selected = this.form.get('applicationType')?.value || [];
     if (selected.length > 1) {

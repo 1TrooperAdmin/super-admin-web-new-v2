@@ -41,11 +41,10 @@ export class User implements OnInit, OnDestroy {
   products: any[] = [];
 
   deferred = input(false);
-initialPendingUsers = input<any[]>([]);
-pendingUsersChanged = output<any[]>();
+  initialPendingUsers = input<any[]>([]);
+  pendingUsersChanged = output<any[]>();
 
-pendingUsers: any[] = [];
-
+  pendingUsers: any[] = [];
 
   ref: DynamicDialogRef | null = null;
   private subscriptions: Subscription[] = [];
@@ -63,6 +62,8 @@ pendingUsers: any[] = [];
   ];
   selectedColumns: any[] = [];
 
+  mode = input<'add' | 'view' | 'update'>('add');
+
   visible = false;
   rowPerPage = [10, 20, 50];
   first = signal(0);
@@ -76,12 +77,15 @@ pendingUsers: any[] = [];
   filteredTableColumns: any[] = [];
   sortField = '';
   sortOrder = 1;
-availableRealms = input<any[]>([]);
-showRealm = input(true);      
+  availableRealms = input<any[]>([]);
+  showRealm = input(true);
 
   data = signal<any[]>([]);
   totalRecords = signal(0);
   loading = signal(false);
+
+  sqlguruOrgUserId = input<string | null>(null);
+  identityRoleId = input<string | null>(null);
 
   constructor() {
     this.form = this.fb.group({
@@ -99,63 +103,61 @@ showRealm = input(true);
       updatedAt: [''],
     });
   }
-ngOnInit() {
-  this.subscriptions.push(
-    this.route.params.subscribe((params) => {
-      this.isViewMode = params['id'] === 'view';
-    }),
-  );
+  ngOnInit() {
+    this.subscriptions.push(
+      this.route.params.subscribe((params) => {
+        this.isViewMode = params['id'] === 'view';
+      }),
+    );
 
-  if (this.from() !== 'customer') {
-    this.getAllCustomers();
-    this.getAllProducts();
-    this.tableColumns = [
-      { name: '#', key: 'sno', width: '4%', selected: true },
-      { name: 'Username', key: 'username', width: '8%', selected: false },
-      { name: 'First Name', key: 'firstname', width: '8%', selected: true },
-      { name: 'Email', key: 'email', width: '8%', selected: true },
-      { name: 'Products', key: 'products', width: '8%', selected: true },
-      { name: 'Customer', key: 'customer', width: '8%', selected: true },
-      { name: 'Start Date', key: 'start_date', width: '8%', selected: false },
-      { name: 'End Date', key: 'end_date', width: '8%', selected: true },
-      { name: 'Created by', key: 'createdBy', width: '8%', selected: false },
-      { name: 'Created at', key: 'createdAt', width: '8%', selected: false },
-      { name: 'Status', key: 'status', width: '8%', selected: true },
-      { name: 'Updated at', key: 'updatedAt', width: '8%', selected: false },
-      { name: 'Updated by', key: 'updatedBy', width: '8%', selected: false },
-    ];
-    this.filteredTableColumns = this.tableColumns.filter((column) => column.key !== 'sno');
-    this.selectedColumns = this.tableColumns.filter((column) => column.selected);
-  } else {
-    this.tableColumns = [
-      { name: '#', key: 'sno', width: '5%' },
-      { name: 'First Name', key: 'firstname', width: '15%' },
-      { name: 'Last Name', key: 'lastname', width: '15%' },
-      { name: 'Username', key: 'username', width: '15%' },
-      { name: 'Email', key: 'email', width: '15%' },
-      { name: 'Realm', key: 'realm', width: '20%' },
-      { name: 'Start Date', key: 'start_date', width: '10%' },
-      { name: 'End Date', key: 'end_date', width: '10%' },
-      { name: 'Action', key: 'action', width: '10%' },
-    ];
+    if (this.from() !== 'customer') {
+      this.getAllCustomers();
+      this.getAllProducts();
+      this.tableColumns = [
+        { name: '#', key: 'sno', width: '4%', selected: true },
+        { name: 'Username', key: 'username', width: '8%', selected: false },
+        { name: 'First Name', key: 'firstname', width: '8%', selected: true },
+        { name: 'Email', key: 'email', width: '8%', selected: true },
+        { name: 'Products', key: 'products', width: '8%', selected: true },
+        { name: 'Customer', key: 'customer', width: '8%', selected: true },
+        { name: 'Start Date', key: 'start_date', width: '8%', selected: false },
+        { name: 'End Date', key: 'end_date', width: '8%', selected: true },
+        { name: 'Created by', key: 'createdBy', width: '8%', selected: false },
+        { name: 'Created at', key: 'createdAt', width: '8%', selected: false },
+        { name: 'Status', key: 'status', width: '8%', selected: true },
+        { name: 'Updated at', key: 'updatedAt', width: '8%', selected: false },
+        { name: 'Updated by', key: 'updatedBy', width: '8%', selected: false },
+      ];
+      this.filteredTableColumns = this.tableColumns.filter((column) => column.key !== 'sno');
+      this.selectedColumns = this.tableColumns.filter((column) => column.selected);
+    } else {
+      this.tableColumns = [
+        { name: '#', key: 'sno', width: '5%' },
+        { name: 'First Name', key: 'firstname', width: '15%' },
+        { name: 'Last Name', key: 'lastname', width: '15%' },
+        { name: 'Username', key: 'username', width: '15%' },
+        { name: 'Email', key: 'email', width: '15%' },
+        { name: 'Realm', key: 'realm', width: '20%' },
+        { name: 'Start Date', key: 'start_date', width: '10%' },
+        { name: 'End Date', key: 'end_date', width: '10%' },
+        { name: 'Action', key: 'action', width: '10%' },
+      ];
+    }
+
+    if (this.deferred()) {
+      this.pendingUsers = [...this.initialPendingUsers()];
+      this.syncPendingUsersToTable();
+      return;
+    }
+
+    this.subscriptions.push(
+      this.form.valueChanges.pipe(debounceTime(300)).subscribe(() => {
+        this.pageChange({ first: 0, rows: 20 });
+      }),
+    );
+
+    this.getList();
   }
-
-  if (this.deferred()) {
-    this.pendingUsers = [...this.initialPendingUsers()];
-    this.syncPendingUsersToTable();   // <-- ADD THIS LINE
-    return;
-  }
-
-  this.subscriptions.push(
-    this.form.valueChanges.pipe(debounceTime(300)).subscribe(() => {
-      this.pageChange({ first: 0, rows: 20 });
-    }),
-  );
-
-  this.getList();
-}
-
-
 
   getProductName(productId: string): string {
     if (!productId || !this.products.length) return '-';
@@ -255,8 +257,12 @@ ngOnInit() {
       this.userService.getList(reqData).subscribe({
         next: (resData) => {
           if (resData.status) {
+            const rows = (resData.data.users ?? resData.data.user ?? []).map((u: any) => ({
+              ...u,
+              realm: (u.sod_properties?.realm ?? u.realm ?? []).filter((r: any) => r && !r.deleted),
+            }));
             this.totalRecords.set(resData.data.total);
-            this.data.set(resData.data.users);
+            this.data.set(rows);
           } else {
             this.commonService.showError('Users', resData.message);
           }
@@ -333,40 +339,29 @@ ngOnInit() {
     });
   }
   getAllProductNames(products: any[]): string {
-    return products.map(product => product.name).join(', ');
-}
-onSort(event: any): void {
-  this.sortField = event.field;
-  this.sortOrder = event.order;
-  const sortedData = [...this.data()].sort((a, b) => {
-    const value1 = a[this.sortField];
-    const value2 = b[this.sortField];
-    if (value1 == null && value2 == null) return 0;
-    if (value1 == null) return -1 * this.sortOrder;
-    if (value2 == null) return 1 * this.sortOrder;
-    // Date sorting
-    if (
-      this.sortField === 'createdAt' ||
-      this.sortField === 'updatedAt'
-    ) {
+    return products.map((product) => product.name).join(', ');
+  }
+  onSort(event: any): void {
+    this.sortField = event.field;
+    this.sortOrder = event.order;
+    const sortedData = [...this.data()].sort((a, b) => {
+      const value1 = a[this.sortField];
+      const value2 = b[this.sortField];
+      if (value1 == null && value2 == null) return 0;
+      if (value1 == null) return -1 * this.sortOrder;
+      if (value2 == null) return 1 * this.sortOrder;
+      if (this.sortField === 'createdAt' || this.sortField === 'updatedAt') {
+        return (new Date(value1).getTime() - new Date(value2).getTime()) * this.sortOrder;
+      }
+      if (typeof value1 === 'number' && typeof value2 === 'number') {
+        return (value1 - value2) * this.sortOrder;
+      }
       return (
-        (new Date(value1).getTime() - new Date(value2).getTime()) *
-        this.sortOrder
+        String(value1).toLowerCase().localeCompare(String(value2).toLowerCase()) * this.sortOrder
       );
-    }
-    // Number sorting
-    if (typeof value1 === 'number' && typeof value2 === 'number') {
-      return (value1 - value2) * this.sortOrder;
-    }
-    // String sorting
-    return (
-      String(value1)
-        .toLowerCase()
-        .localeCompare(String(value2).toLowerCase()) * this.sortOrder
-    );
-  });
-  this.data.set(sortedData);
-}
+    });
+    this.data.set(sortedData);
+  }
 
   delete(id: string) {
     this.loading.set(true);
@@ -405,13 +400,13 @@ onSort(event: any): void {
     if (!this.selectedColumns?.length) return '';
     return `${this.selectedColumns.length} column${this.selectedColumns.length > 1 ? 's' : ''} selected`;
   }
-showDialog(dialogFor: string, data: any = {}) {
-  const dataForModal = {
-    mode: dialogFor,
-    ...data,
-    availableRealms: this.availableRealms(),
-    showRealm: this.showRealm(),                       // <-- ADD
-  };
+  showDialog(dialogFor: string, data: any = {}) {
+    const dataForModal = {
+      mode: dialogFor,
+      ...data,
+      availableRealms: this.availableRealms(),
+      showRealm: this.showRealm(),
+    };
     this.ref = this.dialogService.open(AddUser, {
       header: `${dialogFor} User`,
       width: '50vw',
@@ -421,43 +416,40 @@ showDialog(dialogFor: string, data: any = {}) {
       data: dataForModal,
     });
 
-  this.ref?.onClose.subscribe((formData: any) => {
-    if (!formData) return;
-    if (this.deferred()) {
-      this.addPendingUser(formData);
-    } else {
-    }
-  });
+    this.ref?.onClose.subscribe((formData: any) => {
+      if (!formData) return;
+      if (this.deferred()) this.addPendingUser(formData);
+      else if (formData.mode === 'Add') this.create(formData);
+      else if (formData.mode === 'Update') this.update(formData);
+    });
   }
 
-private addPendingUser(formData: any) {
-  this.pendingUsers = [...this.pendingUsers, { ...formData, _tempId: crypto.randomUUID() }];
-  this.syncPendingUsersToTable();     // <-- ADD
-  this.pendingUsersChanged.emit(this.pendingUsers);
-}
+  private addPendingUser(formData: any) {
+    this.pendingUsers = [...this.pendingUsers, { ...formData, _tempId: crypto.randomUUID() }];
+    this.syncPendingUsersToTable();
+    this.pendingUsersChanged.emit(this.pendingUsers);
+  }
 
-removePendingUser(tempId: string) {
-  this.pendingUsers = this.pendingUsers.filter((u) => u._tempId !== tempId);
-  this.syncPendingUsersToTable();     // <-- ADD
-  this.pendingUsersChanged.emit(this.pendingUsers);
-}
+  removePendingUser(tempId: string) {
+    this.pendingUsers = this.pendingUsers.filter((u) => u._tempId !== tempId);
+    this.syncPendingUsersToTable();
+    this.pendingUsersChanged.emit(this.pendingUsers);
+  }
 
-private syncPendingUsersToTable() {
-  const rows = this.pendingUsers.map((u) => ({
-    ...u,
-    firstname: u.firstName,
-    lastname: u.lastName,
-    start_date: u.startDate,
-    end_date: u.endDate,
-    realm: (u.realm ?? [])
-      .map((id: string) => this.availableRealms().find((r) => r._id === id))
-      .filter(Boolean),
-  }));
-  this.data.set(rows);
-  this.totalRecords.set(rows.length);
-}
-
-
+  private syncPendingUsersToTable() {
+    const rows = this.pendingUsers.map((u) => ({
+      ...u,
+      firstname: u.firstName,
+      lastname: u.lastName,
+      start_date: u.startDate,
+      end_date: u.endDate,
+      realm: (u.realm ?? [])
+        .map((id: string) => this.availableRealms().find((r) => r._id === id))
+        .filter(Boolean),
+    }));
+    this.data.set(rows);
+    this.totalRecords.set(rows.length);
+  }
 
   create(data: any) {
     const reqData = {
@@ -471,6 +463,12 @@ private syncPendingUsersToTable() {
       customer: data.customerID,
       permissions: data.permissions,
       superUserId: this.storageService.getUser()?._id,
+      sqlguru_properties: this.sqlguruOrgUserId()
+        ? JSON.stringify({ userType: 'organization-user', organizationId: this.sqlguruOrgUserId() })
+        : null,
+      identity_properties: this.identityRoleId()
+        ? JSON.stringify({ roleId: this.identityRoleId() })
+        : null,
     };
 
     this.loader.show();
@@ -543,28 +541,34 @@ private syncPendingUsersToTable() {
     this.first.set(ev.first);
     this.getList();
   }
-goToNext() {
-  if (this.deferred()) {
-    if (!this.pendingUsers.length) {
-      this.commonService.showError('Validation Failed', 'Please create at least one User before completing.');
+  goToNext() {
+    if (this.deferred()) {
+      if (!this.pendingUsers.length) {
+        this.commonService.showError(
+          'Validation Failed',
+          'Please create at least one User before completing.',
+        );
+        return;
+      }
+      this.submitEvent.emit(this.pendingUsers);
       return;
     }
-    this.submitEvent.emit(this.pendingUsers);
-    return;
-  }
 
-  if (this.loading()) {
-    return;
+    if (this.loading()) {
+      return;
+    }
+    if (!this.data() || this.data().length === 0) {
+      this.commonService.showError(
+        'Validation Failed',
+        'Please create at least one User before completing.',
+      );
+      return;
+    }
+    this.submitEvent.emit('complete');
   }
-  if (!this.data() || this.data().length === 0) {
-    this.commonService.showError('Validation Failed', 'Please create at least one User before completing.');
-    return;
+  goToPre() {
+    this.preEvent.emit('realm');
   }
-  this.submitEvent.emit('complete');
-}
-goToPre() {
-  this.preEvent.emit('realm');
-}
   openFilterDialog() {
     this.filterDialog = !this.filterDialog;
   }

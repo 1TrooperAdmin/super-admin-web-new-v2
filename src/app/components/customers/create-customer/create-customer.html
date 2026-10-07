@@ -1,7 +1,8 @@
 <div class="add-screen">
   <div class="card bg-white p-3">
     <p-toast></p-toast>
-    <p-stepper [value]="activeStep" (valueChange)="onActiveStepChange($event)" [linear]="true">
+    <p-stepper [value]="activeStep" (valueChange)="onActiveStepChange($event)" [linear]="mode() !== 'view'">
+
       <p-step-list>
         @for (step of steps; track step.label; let i = $index) {
         <p-step [value]="i + 1">{{ step.label }}</p-step>
@@ -11,20 +12,24 @@
   </div>
 
   <div class="card bg-white content">
+    @if (ready()) {
     @switch (activeForm) {
-@case ('customer') {
-<app-add-customer [initialValue]="customerFormValue" (submitEvent)="onCustomerNext($event)" (cancelEvent)="onCancel()"></app-add-customer>
-}
-@case ('setup') {
-<app-setup-configurations [families]="selectedFamilies" [customerId]="customerId" [customerName]="customerName"
-  [initialRealms]="realms" [availableProducts]="selectedProductObjects()"
-  (submitEvent)="onSetupNext($event)" (preEvent)="goToCustomerStep()"></app-setup-configurations>
-}
-@case ('user') {
-<app-users [deferred]="true" [initialPendingUsers]="pendingUsers" [from]="'customer'"
-  [availableRealms]="realms" [showRealm]="hasSod"
-  (submitEvent)="onFinalCreate($event)" (preEvent)="goToSetupStep()"></app-users>
-}
+    @case ('customer') {
+    <app-add-customer [initialValue]="customerFormValue" (submitEvent)="onCustomerNext($event)"
+      (cancelEvent)="onCancel()"></app-add-customer>
+    }
+    @case ('setup') {
+    <app-setup-configurations [families]="selectedFamilies" [customerId]="customerId" [customerName]="customerName"
+      [mode]="mode()" [initialRealms]="realms" [initialIdentity]="identityFormValue" [initialAccess]="accessTree"
+      [availableProducts]="selectedProductObjects()" (submitEvent)="onSetupNext($event)"
+      (preEvent)="goToCustomerStep()"></app-setup-configurations>
+    }
+    @case ('user') {
+    <app-users [deferred]="isAdd" [mode]="mode()" [initialPendingUsers]="pendingUsers" [from]="'customer'"
+      [availableRealms]="isAdd ? realms : []" [showRealm]="hasSod" [sqlguruOrgUserId]="sqlguruOrgUserId"
+      [identityRoleId]="identityRoleId" (submitEvent)="onUsersSubmit($event)" (preEvent)="goToSetupStep()"></app-users>
+    }
+    }
     }
   </div>
 </div>

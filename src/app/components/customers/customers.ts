@@ -93,7 +93,6 @@ export class Customers implements OnInit {
       { name: 'Updated By', key: 'updatedBy', width: '8%', selected: false },
       { name: 'Action', key: 'action', width: '12%', selected: true },
     ];
-   
 
     this.searchStr.valueChanges
       .pipe(debounceTime(300), takeUntilDestroyed())
@@ -302,39 +301,28 @@ export class Customers implements OnInit {
     this.getList();
   }
 
- onSort(event: any): void {
-  this.sortField = event.field;
-  this.sortOrder = event.order;
-  const sortedData = [...this.data()].sort((a, b) => {
-    const value1 = a[this.sortField];
-    const value2 = b[this.sortField];
-    if (value1 == null && value2 == null) return 0;
-    if (value1 == null) return -1 * this.sortOrder;
-    if (value2 == null) return 1 * this.sortOrder;
-    // Date sorting
-    if (
-      this.sortField === 'createdAt' ||
-      this.sortField === 'updatedAt'
-    ) {
+  onSort(event: any): void {
+    this.sortField = event.field;
+    this.sortOrder = event.order;
+    const sortedData = [...this.data()].sort((a, b) => {
+      const value1 = a[this.sortField];
+      const value2 = b[this.sortField];
+      if (value1 == null && value2 == null) return 0;
+      if (value1 == null) return -1 * this.sortOrder;
+      if (value2 == null) return 1 * this.sortOrder;
+      if (this.sortField === 'createdAt' || this.sortField === 'updatedAt') {
+        return (new Date(value1).getTime() - new Date(value2).getTime()) * this.sortOrder;
+      }
+      if (typeof value1 === 'number' && typeof value2 === 'number') {
+        return (value1 - value2) * this.sortOrder;
+      }
       return (
-        (new Date(value1).getTime() - new Date(value2).getTime()) *
-        this.sortOrder
+        String(value1).toLowerCase().localeCompare(String(value2).toLowerCase()) * this.sortOrder
       );
-    }
-    // Number sorting
-    if (typeof value1 === 'number' && typeof value2 === 'number') {
-      return (value1 - value2) * this.sortOrder;
-    }
-    // String sorting
-    return (
-      String(value1)
-        .toLowerCase()
-        .localeCompare(String(value2).toLowerCase()) * this.sortOrder
-    );
-  });
+    });
 
-  this.data.set(sortedData);
-}
+    this.data.set(sortedData);
+  }
   statusChange(ev: any, id: string): void {
     this.customerService
       .statusUpdate({ _id: id, status: ev.checked })

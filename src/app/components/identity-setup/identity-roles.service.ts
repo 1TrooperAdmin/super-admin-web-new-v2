@@ -17,4 +17,9 @@ export class IdentityRolesService {
   update(payload: any) {
     return this.http.post<any>(`${this.rootUrl}${BASE_URL}/update`, payload);
   }
+
+  getByClientId(clientId: string) {
+  return this.http.post<any>(`${this.rootUrl}${BASE_URL}/get-by-client`, { clientId });
+  }
+
 }

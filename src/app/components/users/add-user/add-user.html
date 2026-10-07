@@ -74,40 +74,40 @@
                 </div>
             </div>
 
-    <div class="col-12">
-  @if (showRealm) {
-  <div class="field">
-    <label class="field-label">Select Realm*</label>
-    <p-select [options]="realms" formControlName="realm" placeholder="Select Realm" optionValue="_id"
-      optionLabel="name" [showClear]="true" [appendTo]="'body'" [multiple]="true" class="w-full">
-<ng-template #header>
-    <div class="p-3 select-all-row">
-        <p-checkbox inputId="selectAllRealms" [ngModel]="allRealmsSelected()"
-            [ngModelOptions]="{ standalone: true }" [binary]="true"
-            [indeterminate]="someRealmsSelected()"
-            (ngModelChange)="onToggleAllRealms($event)" />
-        <label for="selectAllRealms" class="cursor-pointer select-none">Select All</label>
-    </div>
-</ng-template>
-   <ng-template let-realm #item>
-    <div class="flex items-center gap-2 select-all-row" style="border-bottom: none;">
-        <p-checkbox [ngModel]="isRealmSelected(realm)" [ngModelOptions]="{ standalone: true }"
-            [binary]="true" [tabindex]="-1" [readonly]="true" />
-        <span>{{ realm.name }}</span>
-    </div>
-</ng-template>
-    <ng-template #selectedItem>
-        <span>{{ selectedRealmsLabel() }}</span>
-    </ng-template>
-</p-select>
-            @if ((formSubmitted || formAbsCtrl['realm'].touched) && formAbsCtrl['realm'].errors) {
-    <small class="invalid">
-      @if (formAbsCtrl['realm'].errors?.['required']) { Realm is required! }
-    </small>
-    }
-  </div>
-  }
-</div>
+            <div class="col-12">
+                @if (showRealm) {
+                <div class="field">
+                    <label class="field-label">Select Realm*</label>
+                    <p-select [options]="realms" formControlName="realm" placeholder="Select Realm" optionValue="_id"
+                        optionLabel="name" [showClear]="true" [appendTo]="'body'" [multiple]="true" class="w-full">
+                        <ng-template #header>
+                            <div class="p-3 select-all-row">
+                                <p-checkbox inputId="selectAllRealms" [ngModel]="allRealmsSelected()"
+                                    [ngModelOptions]="{ standalone: true }" [binary]="true"
+                                    [indeterminate]="someRealmsSelected()"
+                                    (ngModelChange)="onToggleAllRealms($event)" />
+                                <label for="selectAllRealms" class="cursor-pointer select-none">Select All</label>
+                            </div>
+                        </ng-template>
+                        <ng-template let-realm #item>
+                            <div class="flex items-center gap-2 select-all-row" style="border-bottom: none;">
+                                <p-checkbox [ngModel]="isRealmSelected(realm)" [ngModelOptions]="{ standalone: true }"
+                                    [binary]="true" [tabindex]="-1" [readonly]="true" />
+                                <span>{{ realm.name }}</span>
+                            </div>
+                        </ng-template>
+                        <ng-template #selectedItem>
+                            <span>{{ selectedRealmsLabel() }}</span>
+                        </ng-template>
+                    </p-select>
+                    @if ((formSubmitted || formAbsCtrl['realm'].touched) && formAbsCtrl['realm'].errors) {
+                    <small class="invalid">
+                        @if (formAbsCtrl['realm'].errors?.['required']) { Realm is required! }
+                    </small>
+                    }
+                </div>
+                }
+            </div>
         </div>
 
         @if (mode !== 'View') {

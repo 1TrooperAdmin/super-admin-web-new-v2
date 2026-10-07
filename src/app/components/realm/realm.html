@@ -60,6 +60,8 @@
                   @if (!isViewMode()) {
                   <i class="pi pi-pencil ms-2" pTooltip="Edit" tooltipPosition="bottom"
                     (click)="editDialog(row, 'Update')"></i>
+                    <i class="pi pi-trash ms-2" pTooltip="Delete" tooltipPosition="bottom"
+   (click)="deferred() ? deleteLocal(row._id) : deleteConfirm($event, row._id)"></i>
                   }
                 </div>
                 }

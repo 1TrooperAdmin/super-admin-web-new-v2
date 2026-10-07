@@ -31,7 +31,9 @@ export class SetupConfigurations implements OnInit {
   identityCmp = viewChild<IdentitySetup>('identityCmp');
 
   submitEvent = output<{ realms: any[]; identity: any; accessTree: any[] | null }>();
-
+  mode = input<'add' | 'view' | 'update'>('add');
+  initialIdentity = input<any>(null);
+  initialAccess = input<any[] | null>(null);
   get hasSod() {
     return this.families().has('SOD');
   }
@@ -56,50 +58,41 @@ export class SetupConfigurations implements OnInit {
     this.preEvent.emit();
   }
 
-//   continue() {
-//     if (this.hasSod && !(this.realmCmp()?.data()?.length)) {
-//       this.commonService.showError('Validation Failed', 'Please create at least one Realm before proceeding.');
-//       this.setTab('realm');
-//       return;
-//     }
-
-//     if (this.hasIdentity) {
-//       const identity = this.identityCmp();
-//       identity?.markSubmitted();
-//       if (identity?.form.invalid) {
-//         this.commonService.showError('Validation Failed', 'Please complete Identity setup before proceeding.');
-//         this.setTab('identity');
-//         return;
-//       }
-//     }
-
-//     this.submitEvent.emit({
-//       realms: this.realmCmp()?.data() ?? [],
-//       identity: this.hasIdentity ? this.identityCmp()?.form.getRawValue() : null,
-//     });
-//   }
-continue() {
-  if (this.hasSod && !(this.realmCmp()?.data()?.length)) {
-    this.commonService.showError('Validation Failed', 'Please create at least one Realm before proceeding.');
-    this.setTab('realm');
-    return;
-  }
-
-  if (this.hasIdentity) {
-    const identity = this.identityCmp();
-    identity?.markSubmitted();
-    if (!identity?.isValid()) {
-      this.commonService.showError('Validation Failed', 'Please complete Identity setup before proceeding.');
-      this.setTab('identity');
+  continue() {
+    if (this.mode() === 'view') {
+      this.submitEvent.emit({
+        realms: [],
+        identity: this.initialIdentity(),
+        accessTree: this.initialAccess(),
+      });
       return;
     }
+    if (this.hasSod && !this.realmCmp()?.data()?.length) {
+      this.commonService.showError(
+        'Validation Failed',
+        'Please create at least one Realm before proceeding.',
+      );
+      this.setTab('realm');
+      return;
+    }
+
+    if (this.hasIdentity) {
+      const identity = this.identityCmp();
+      identity?.markSubmitted();
+      if (!identity?.isValid()) {
+        this.commonService.showError(
+          'Validation Failed',
+          'Please complete Identity setup before proceeding.',
+        );
+        this.setTab('identity');
+        return;
+      }
+    }
+
+    this.submitEvent.emit({
+      realms: this.realmCmp()?.data() ?? [],
+      identity: this.hasIdentity ? this.identityCmp()?.getPayload() : null,
+      accessTree: this.hasIdentity ? (this.identityCmp()?.getAccessTree() ?? null) : null,
+    });
   }
-
-  this.submitEvent.emit({
-    realms: this.realmCmp()?.data() ?? [],
-    identity: this.hasIdentity ? this.identityCmp()?.getPayload() : null,
-    accessTree: this.hasIdentity ? this.identityCmp()?.getAccessTree() ?? null : null,
-  });
-}
-
 }

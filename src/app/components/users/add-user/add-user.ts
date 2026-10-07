@@ -100,7 +100,7 @@ ngOnInit(): void {
   this.getProductsList();
 
   const dataPassed = this.config.data;
-  this.showRealm = dataPassed?.showRealm !== false;      // default true unless explicitly false
+  this.showRealm = dataPassed?.showRealm !== false;    
 
   if (this.showRealm) {
     if (dataPassed?.availableRealms?.length) {

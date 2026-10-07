@@ -28,7 +28,6 @@ export class SqlguruSetup implements OnInit, OnDestroy {
       isActive: [true],
     });
 
-    // email always mirrors username, field stays disabled
     this.subscriptions.push(
       this.form.get('username')!.valueChanges.subscribe((value) => {
         this.form.get('email')?.setValue(value, { emitEvent: false });
@@ -50,9 +49,6 @@ export class SqlguruSetup implements OnInit, OnDestroy {
     return this.form.controls;
   }
 
-  /** organization_name/username/email are what gets stored on the customer
-   *  under sqlguru_properties. clientKey/clientName mirror the customer's
-   *  own id/name for reference and aren't separately editable. */
   getPayload() {
     const username = this.form.get('username')?.value;
     return {

@@ -38,9 +38,6 @@ export class TreeTableComponent implements OnChanges {
       this.treeData = [];
       return;
     }
-
-    // viewMode = true  -> tableData is already the flat roles array
-    // viewMode = false -> tableData is a wrapper object like { access: [...] }
     const source = this.viewMode ? this.tableData : this.tableData?.access;
 
     this.treeData = this.convertRolesToTree(source ?? []);
