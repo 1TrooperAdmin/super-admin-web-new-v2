@@ -64,7 +64,7 @@ availableProducts = input<any[]>([]);
     this.data.set(this.initialRealms());
     this.loading.set(false);
   } else {
-    this.getList(); // existing server-backed behavior, unchanged
+    this.getList(); 
   }
 
     this.subscriptions.push(

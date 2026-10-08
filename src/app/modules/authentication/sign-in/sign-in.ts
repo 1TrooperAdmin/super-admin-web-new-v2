@@ -75,6 +75,6 @@ export class SignIn {
     });
   }
   togglePasswordVisibility() {
-  this.showPassword.update(v => !v);
-}
+    this.showPassword.update((v) => !v);
+  }
 }

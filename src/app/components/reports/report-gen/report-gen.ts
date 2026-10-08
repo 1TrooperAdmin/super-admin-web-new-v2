@@ -130,7 +130,6 @@ export class ReportGen implements OnInit, OnDestroy {
       .join(', ');
   }
 
-  // --- Users (customer-user form only) ---
   get usersControl() {
     return this.form.get('users');
   }
@@ -211,7 +210,6 @@ export class ReportGen implements OnInit, OnDestroy {
     const getAllUserApi = this.userService.getAllUsersByCustomer({ customer }).subscribe({
       next: (resData) => {
         if (resData.status) {
-          // NOTE: unconfirmed shape — see flag below
           this.users = resData.data.user;
         } else {
           this.commonService.showError('Users', resData.message);
@@ -232,7 +230,6 @@ export class ReportGen implements OnInit, OnDestroy {
     const getAllProductsApi = this.productService.getProductsForDD().subscribe({
       next: (resData) => {
         if (resData.status) {
-          // NOTE: unconfirmed shape — see flag below
           this.products = resData.data.product;
         } else {
           this.commonService.showError('Products', resData.message);
@@ -250,7 +247,7 @@ export class ReportGen implements OnInit, OnDestroy {
   }
 
 ngOnDestroy() {
-  if (!this.ref?.close) { /* no-op, ref already gone */ }
+  if (!this.ref?.close) { }
   this.subscriptions.forEach((s) => s?.unsubscribe());
 }
 

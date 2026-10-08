@@ -1,5 +1,4 @@
 import { Component, input, inject, OnInit, OnDestroy } from '@angular/core';
-import { AppCommonModule } from '../../shared/common.module';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ClientConfigurationService } from '../client-configuration/client-configuration.service';
@@ -21,10 +20,19 @@ import { TreeTableComponent } from '../treetable/treetable.component';
   selector: 'app-identity-setup',
   imports: [
     ReactiveFormsModule,
-    CheckboxModule, InputTextModule, ButtonModule, RadioButtonModule, ToggleSwitchModule,
-    SelectModule, FileUploadModule,
-    Accordion, AccordionPanel, AccordionHeader, AccordionContent,
-    InputNumber,TreeTableComponent
+    CheckboxModule,
+    InputTextModule,
+    ButtonModule,
+    RadioButtonModule,
+    ToggleSwitchModule,
+    SelectModule,
+    FileUploadModule,
+    Accordion,
+    AccordionPanel,
+    AccordionHeader,
+    AccordionContent,
+    InputNumber,
+    TreeTableComponent,
   ],
   templateUrl: './identity-setup.html',
   styleUrl: './identity-setup.scss',
@@ -51,17 +59,20 @@ export class IdentitySetup implements OnInit, OnDestroy {
   logoPreviewError: string | null = null;
 
   rolesConfig = identityRolesConfig;
-accessTree: any[] = identityRolesConfig.access;   
+  accessTree: any[] = identityRolesConfig.access;
 
-initialValue = input<any>(null);
-accessSource = input<any[] | null>(null);   // saved role.access (flat array)
-readonly = input(false);
+  initialValue = input<any>(null);
+  accessSource = input<any[] | null>(null);
+  readonly = input(false);
 
-private originalAccess: any[] = [];
+  private originalAccess: any[] = [];
 
-get treeData() { return this.accessSource() ?? this.rolesConfig; }
-get treeIsFlat() { return !!this.accessSource(); }   // TreeTable's viewMode = "tableData is a flat array"
-
+  get treeData() {
+    return this.accessSource() ?? this.rolesConfig;
+  }
+  get treeIsFlat() {
+    return !!this.accessSource();
+  }
 
   form: FormGroup;
 
@@ -79,10 +90,37 @@ get treeIsFlat() { return !!this.accessSource(); }   // TreeTable's viewMode = "
   }
 
   tableColumns: any = [
-  { name: "Access Page", key: "accessPage", width: '50%', field: 'accessPage', visible: true, sortable: true, filterable: true, customRowData: false },
-  { name: "View", key: "view", width: '25%', field: 'view', visible: true, sortable: false, filterable: false, customRowData: true },
-  { name: "Edit", key: "edit", width: '25%', field: 'edit', visible: true, sortable: false, filterable: false, customRowData: true },
-];
+    {
+      name: 'Access Page',
+      key: 'accessPage',
+      width: '50%',
+      field: 'accessPage',
+      visible: true,
+      sortable: true,
+      filterable: true,
+      customRowData: false,
+    },
+    {
+      name: 'View',
+      key: 'view',
+      width: '25%',
+      field: 'view',
+      visible: true,
+      sortable: false,
+      filterable: false,
+      customRowData: true,
+    },
+    {
+      name: 'Edit',
+      key: 'edit',
+      width: '25%',
+      field: 'edit',
+      visible: true,
+      sortable: false,
+      filterable: false,
+      customRowData: true,
+    },
+  ];
 
   constructor() {
     this.form = this.fb.group({
@@ -128,78 +166,78 @@ get treeIsFlat() { return !!this.accessSource(); }   // TreeTable's viewMode = "
     );
   }
 
-ngOnInit(): void {
-  this.originalAccess = this.accessSource() ?? this.rolesConfig.access;
-  this.accessTree = this.originalAccess;
+  ngOnInit(): void {
+    this.originalAccess = this.accessSource() ?? this.rolesConfig.access;
+    this.accessTree = this.originalAccess;
 
-  const saved = this.initialValue();
-  if (saved) this.patchFromSaved(saved);
-  if (this.readonly()) this.form.disable();
-}
-
-private patchFromSaved(p: any) {
-  const sched = (s: any) => ({
-    enabled: !!s,
-    frequencyType: s?.frequencyType ?? 'daily',
-    everyNHours: s?.everyNHours ?? 1,
-    dailyTime: s?.dailyTime ?? '00:00',
-  });
-  const frp = p.futureRoleProvisioning ?? {};
-
-  this.form.patchValue({
-    userLimit: p.userLimit,
-    supportMail: p.supportMail,
-    serviceMail: p.serviceMail ?? '',
-    // p-select compares by reference, so map saved JSON back to the option objects
-    applicationType: (p.applicationType ?? []).map(
-      (a: any) => this.productTypes.find((t) => t.key === a.key) ?? a),
-    isSingleApp: !!p.isSingleApp,
-    schedule: { startDate: sched(frp.startDate), endDate: sched(frp.endDate) },
-  });
-  this.onAppTypeChange();
-
-  if (p.smtp) {
-    this.smtpGroup.patchValue(p.smtp);
-    this.smtpVerified = true;            // set AFTER patch: the valueChanges handler resets it
-  } else {
-    this.toggleSmtpSkip(true);
+    const saved = this.initialValue();
+    if (saved) this.patchFromSaved(saved);
+    if (this.readonly()) this.form.disable();
   }
-}
+
+  private patchFromSaved(p: any) {
+    const sched = (s: any) => ({
+      enabled: !!s,
+      frequencyType: s?.frequencyType ?? 'daily',
+      everyNHours: s?.everyNHours ?? 1,
+      dailyTime: s?.dailyTime ?? '00:00',
+    });
+    const frp = p.futureRoleProvisioning ?? {};
+
+    this.form.patchValue({
+      userLimit: p.userLimit,
+      supportMail: p.supportMail,
+      serviceMail: p.serviceMail ?? '',
+      applicationType: (p.applicationType ?? []).map(
+        (a: any) => this.productTypes.find((t) => t.key === a.key) ?? a,
+      ),
+      isSingleApp: !!p.isSingleApp,
+      schedule: { startDate: sched(frp.startDate), endDate: sched(frp.endDate) },
+    });
+    this.onAppTypeChange();
+
+    if (p.smtp) {
+      this.smtpGroup.patchValue(p.smtp);
+      this.smtpVerified = true;
+    } else {
+      this.toggleSmtpSkip(true);
+    }
+  }
 
   onAccessTreeToggled(updatedTree: any) {
-  this.accessTree = updatedTree;
-}
-
-getAccessTree(): any[] {
-  const orig = new Map(this.originalAccess.map((r: any) => [r.key, r]));
-  const superAdmin = this.originalAccess.filter((r: any) => r.name === 'Super Admin');
-  const edited = this.accessTree
-    .filter((r: any) => r.name !== 'Super Admin')
-    .map((r: any) => {
-      const features = orig.get(r.key)?.features;
-      return features ? { ...r, features } : r;
-    });
-  return [...superAdmin, ...edited];
-}
-
- onAppTypeChange(): void {
-  const selected = this.form.get('applicationType')?.value || [];
-  const singleApp = this.form.get('isSingleApp');
-
-  if (selected.length > 1) {
-    singleApp?.setValue(false);
-    singleApp?.disable();
-  } else {
-    singleApp?.enable();
+    this.accessTree = updatedTree;
   }
-}
+
+  getAccessTree(): any[] {
+    const orig = new Map(this.originalAccess.map((r: any) => [r.key, r]));
+    const superAdmin = this.originalAccess.filter((r: any) => r.name === 'Super Admin');
+    const edited = this.accessTree
+      .filter((r: any) => r.name !== 'Super Admin')
+      .map((r: any) => {
+        const features = orig.get(r.key)?.features;
+        return features ? { ...r, features } : r;
+      });
+    return [...superAdmin, ...edited];
+  }
+
+  onAppTypeChange(): void {
+    const selected = this.form.get('applicationType')?.value || [];
+    const singleApp = this.form.get('isSingleApp');
+
+    if (selected.length > 1) {
+      singleApp?.setValue(false);
+      singleApp?.disable();
+    } else {
+      singleApp?.enable();
+    }
+  }
 
   get startDateGroup(): FormGroup {
-  return this.scheduleGroup.get('startDate') as FormGroup;
-}
-get endDateGroup(): FormGroup {
-  return this.scheduleGroup.get('endDate') as FormGroup;
-}
+    return this.scheduleGroup.get('startDate') as FormGroup;
+  }
+  get endDateGroup(): FormGroup {
+    return this.scheduleGroup.get('endDate') as FormGroup;
+  }
 
   onLogoSelected(event: any) {
     const file: File = event.files?.[0];
@@ -255,7 +293,8 @@ get endDateGroup(): FormGroup {
         },
         error: (err: any) => {
           this.smtpVerifying = false;
-          this.smtpVerifyError = err?.error?.message || 'Verification failed. Check your credentials.';
+          this.smtpVerifyError =
+            err?.error?.message || 'Verification failed. Check your credentials.';
           this.commonService.showError('SMTP', this.smtpVerifyError!);
         },
       }),
@@ -298,8 +337,10 @@ get endDateGroup(): FormGroup {
     if (f.get('applicationType')?.invalid) return 'Select at least one application type.';
 
     if (!f.get('smtpSkipped')?.value) {
-      if (this.smtpGroup.invalid) return 'Fill in all SMTP fields, or turn on "Skip SMTP configuration".';
-      if (!this.smtpVerified) return 'Click "Verify credentials" for SMTP, or turn on "Skip SMTP configuration".';
+      if (this.smtpGroup.invalid)
+        return 'Fill in all SMTP fields, or turn on "Skip SMTP configuration".';
+      if (!this.smtpVerified)
+        return 'Click "Verify credentials" for SMTP, or turn on "Skip SMTP configuration".';
     }
 
     if (!this.isScheduleSectionValid('startDate')) return 'Complete the start date schedule.';
@@ -311,23 +352,22 @@ get endDateGroup(): FormGroup {
     return this.getValidationError() === null;
   }
 
-  /** Everything JSON-safe — goes straight into customer.identity_properties (Mixed). */
-getPayload(): any {
-  const raw = this.form.getRawValue();
-  return {
-    userLimit: raw.userLimit,
-    supportMail: raw.supportMail,
-    serviceMail: raw.serviceMail,
-    applicationType: raw.applicationType,
-    isSingleApp: raw.isSingleApp,
-    smtp: raw.smtpSkipped ? null : raw.smtp,
-    futureRoleProvisioning: {
-      startDate: raw.schedule.startDate.enabled ? raw.schedule.startDate : null,
-      endDate: raw.schedule.endDate.enabled ? raw.schedule.endDate : null,
-    },
-  };
-}
-  /** The logo File can't travel through JSON/Mixed — caller handles it separately. */
+  getPayload(): any {
+    const raw = this.form.getRawValue();
+    return {
+      userLimit: raw.userLimit,
+      supportMail: raw.supportMail,
+      serviceMail: raw.serviceMail,
+      applicationType: raw.applicationType,
+      isSingleApp: raw.isSingleApp,
+      smtp: raw.smtpSkipped ? null : raw.smtp,
+      futureRoleProvisioning: {
+        startDate: raw.schedule.startDate.enabled ? raw.schedule.startDate : null,
+        endDate: raw.schedule.endDate.enabled ? raw.schedule.endDate : null,
+      },
+    };
+  }
+
   getLogoFile(): File | null {
     return this.form.get('logo')?.value ?? null;
   }

@@ -60,50 +60,13 @@ export class SetupConfigurations implements OnInit {
     this.preEvent.emit();
   }
 
-//   continue() {
-//     if (this.hasSod && !(this.realmCmp()?.data()?.length)) {
-//       this.commonService.showError('Validation Failed', 'Please create at least one Realm before proceeding.');
-//       this.setTab('realm');
-//       return;
-//     }
-
-//     if (this.hasIdentity) {
-//       const identity = this.identityCmp();
-//       identity?.markSubmitted();
-//       if (identity?.form.invalid) {
-//         this.commonService.showError('Validation Failed', 'Please complete Identity setup before proceeding.');
-//         this.setTab('identity');
-//         return;
-//       }
-//     }
-
-//     this.submitEvent.emit({
-//       realms: this.realmCmp()?.data() ?? [],
-//       identity: this.hasIdentity ? this.identityCmp()?.form.getRawValue() : null,
-//     });
-//   }
-continue() {
-      if (this.mode() === 'view') {
+  continue() {
+    if (this.mode() === 'view') {
       this.submitEvent.emit({
         realms: [],
         identity: this.initialIdentity(),
         accessTree: this.initialAccess(),
       });
-    }
-  if (this.hasSod && !(this.realmCmp()?.data()?.length)) {
-    this.commonService.showError('Validation Failed', 'Please create at least one Realm before proceeding.');
-    this.setTab('realm');
-    return;
-  }
-
-  if (this.hasIdentity) {
-    const identity = this.identityCmp();
-    identity?.markSubmitted();
-    const error = identity ? identity.getValidationError() : 'Open the Identity Setup tab and complete it.';
-    if (error) {
-      this.commonService.showError('Identity Setup', error);
-      this.setTab('identity');
-      return;
     }
     if (this.hasSod && !this.realmCmp()?.data()?.length) {
       this.commonService.showError(
@@ -117,21 +80,41 @@ continue() {
     if (this.hasIdentity) {
       const identity = this.identityCmp();
       identity?.markSubmitted();
-      if (!identity?.isValid()) {
-        this.commonService.showError(
-          'Validation Failed',
-          'Please complete Identity setup before proceeding.',
-        );
+      const error = identity
+        ? identity.getValidationError()
+        : 'Open the Identity Setup tab and complete it.';
+      if (error) {
+        this.commonService.showError('Identity Setup', error);
         this.setTab('identity');
         return;
       }
-    }
+      if (this.hasSod && !this.realmCmp()?.data()?.length) {
+        this.commonService.showError(
+          'Validation Failed',
+          'Please create at least one Realm before proceeding.',
+        );
+        this.setTab('realm');
+        return;
+      }
 
-    this.submitEvent.emit({
-      realms: this.realmCmp()?.data() ?? [],
-      identity: this.hasIdentity ? this.identityCmp()?.getPayload() : null,
-      accessTree: this.hasIdentity ? (this.identityCmp()?.getAccessTree() ?? null) : null,
-    });
+      if (this.hasIdentity) {
+        const identity = this.identityCmp();
+        identity?.markSubmitted();
+        if (!identity?.isValid()) {
+          this.commonService.showError(
+            'Validation Failed',
+            'Please complete Identity setup before proceeding.',
+          );
+          this.setTab('identity');
+          return;
+        }
+      }
+
+      this.submitEvent.emit({
+        realms: this.realmCmp()?.data() ?? [],
+        identity: this.hasIdentity ? this.identityCmp()?.getPayload() : null,
+        accessTree: this.hasIdentity ? (this.identityCmp()?.getAccessTree() ?? null) : null,
+      });
+    }
   }
-}
 }

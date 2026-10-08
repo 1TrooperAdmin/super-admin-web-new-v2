@@ -20,7 +20,7 @@
     padding: 0.2rem !important;
 }
 
-::ng-deep .p-datepicker table td > span {
+::ng-deep .p-datepicker table td>span {
     width: 1.7rem;
     height: 1.7rem;
 }
@@ -64,13 +64,13 @@
 .table-name {
     display: flex;
     align-items: center;
-    width: auto;        // was 100% — let it size to content instead of pushing the form below
+    width: auto;
     flex: 0 0 auto;
 }
 
-.header-container > form {
+.header-container>form {
     flex: 0 0 auto;
-    margin: 0;           // avoid any default form margin nudging it out of vertical center
+    margin: 0;
 }
 
 
@@ -88,14 +88,9 @@
         .p-button-label {
             line-height: normal;
         }
-    }}
+    }
+}
 
-// .table-name {
-//     display: flex;
-//     align-items: center;
-//     justify-content: space-between;
-//     width: 100%;
-// }
 
 .table-title {
     font-weight: 700;
@@ -110,9 +105,8 @@
     gap: 0.5rem;
 }
 
-// --- Table polish ---
 ::ng-deep .list-table {
-    .p-datatable-thead > tr > th {
+    .p-datatable-thead>tr>th {
         background: #f9fafb;
         color: #374151;
         font-weight: 600;
@@ -121,10 +115,10 @@
         border-bottom: 1px solid #e5e7eb;
     }
 
-    .p-datatable-tbody > tr {
+    .p-datatable-tbody>tr {
         transition: background-color 0.15s ease;
 
-        > td {
+        >td {
             padding: 0.75rem 1rem;
             font-size: 0.875rem;
             color: #374151;

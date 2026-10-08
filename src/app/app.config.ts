@@ -5,7 +5,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeuix/themes/aura';
-import { environment } from '../environements/environment.dev';
+import { environment } from '../environements/environment';
 import { routes } from './app.routes';
 import { httpInterceptor } from './helper/http-interceptor';
 import {httpErrorInterceptor} from './helper/http-error-interceptor';

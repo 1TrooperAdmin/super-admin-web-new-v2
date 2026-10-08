@@ -177,7 +177,6 @@ export const identityRolesConfig = {
         { name: "Manage Job Title", key: "manage_persona", routerKey: '/system-configuration/persona', status: true, viewMode: true, editMode: true },
         { name: "Security Role Mapping", key: "security_role_mapping", routerKey: '/system-configuration/security-context', status: true, viewMode: true, editMode: true },
         { name: "Role Details", key: "role_details", routerKey: '/system-configuration/role-details', status: true, viewMode: true, editMode: true },
-        // { name: "Job Title to Role Mapping", key: "jobtitle_rolemapping", routerKey: '/system-configuration/jobTitle-to-roleMapping', status: true, viewMode: true, editMode: true },
         { name: "Manage User Groups", key: "manage_user_groups", routerKey: '/system-configuration/user-groups', status: true, viewMode: true, editMode: true },
         { name: "Manage Workflow", key: "manage_workflow", routerKey: '/system-configuration/workflow', status: true, viewMode: true, editMode: true },
         { name: "Datasource Configuration", key: "datasource_configuration", routerKey: '/system-configuration/datasource-config', status: true, viewMode: true, editMode: true },

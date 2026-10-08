@@ -60,8 +60,8 @@
                   @if (!isViewMode()) {
                   <i class="pi pi-pencil ms-2" pTooltip="Edit" tooltipPosition="bottom"
                     (click)="editDialog(row, 'Update')"></i>
-                    <i class="pi pi-trash ms-2" pTooltip="Delete" tooltipPosition="bottom"
-   (click)="deferred() ? deleteLocal(row._id) : deleteConfirm($event, row._id)"></i>
+                  <i class="pi pi-trash ms-2" pTooltip="Delete" tooltipPosition="bottom"
+                    (click)="deferred() ? deleteLocal(row._id) : deleteConfirm($event, row._id)"></i>
                   }
                 </div>
                 }
@@ -69,16 +69,15 @@
               }
             </tr>
           </ng-template>
-<!-- only override the paginator buttons when NOT embedded in the composite step -->
-@if (!embedded()) {
-<ng-template #paginatorleft>
-  <button pButton class="p-button-sm" severity="warn" (click)="goToPre()">Previous</button>
-</ng-template>
-<ng-template #paginatorright>
-  <button pButton type="button" (click)="goToNext()" class="p-button-sm"
-    [disabled]="loading() || !data() || data().length === 0">Next</button>
-</ng-template>
-}
+          @if (!embedded()) {
+          <ng-template #paginatorleft>
+            <button pButton class="p-button-sm" severity="warn" (click)="goToPre()">Previous</button>
+          </ng-template>
+          <ng-template #paginatorright>
+            <button pButton type="button" (click)="goToNext()" class="p-button-sm"
+              [disabled]="loading() || !data() || data().length === 0">Next</button>
+          </ng-template>
+          }
         </p-table>
       </div>
     </div>
