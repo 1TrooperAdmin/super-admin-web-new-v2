@@ -48,4 +48,8 @@ export class UserService {
     requestData.status = status;
     return this.webservice.post('user/updateStatus', requestData);
   }
+
+  getOrganizationUsers(id: string): Observable<any> {
+  return this.webservice.get(`user/organization-users/${id}`);
+  }
 }

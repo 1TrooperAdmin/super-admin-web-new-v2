@@ -4,6 +4,10 @@
     <button pButton type="button" [severity]="activeTab === 'realm' ? 'primary' : 'secondary'" class="p-button-sm"
       (click)="setTab('realm')">SOD Setup</button>
     }
+    @if (hasSqlguru) {
+    <button pButton type="button" [severity]="activeTab === 'sqlguru' ? 'primary' : 'secondary'" class="p-button-sm"
+      (click)="setTab('sqlguru')">SQLGuru Setup</button>
+    }
     @if (hasIdentity) {
     <button pButton type="button" [severity]="activeTab === 'identity' ? 'primary' : 'secondary'" class="p-button-sm"
       (click)="setTab('identity')">Identity Setup</button>
@@ -17,6 +21,14 @@
 
     }
   </div>
+
+  <div [style.display]="activeTab === 'sqlguru' ? 'block' : 'none'">
+    @if (hasSqlguru) {
+    <app-sqlguru-setup #sqlguruCmp [embedded]="true" [initialMenu]="initialSqlguruMenu()"
+      [readonly]="mode() === 'view'"></app-sqlguru-setup>
+    }
+  </div>
+
   <div [style.display]="activeTab === 'identity' ? 'block' : 'none'">
     @if (hasIdentity) {
     <app-identity-setup #identityCmp [embedded]="true" [initialValue]="initialIdentity()"

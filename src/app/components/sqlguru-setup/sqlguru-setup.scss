@@ -1,0 +1,181 @@
+$border: #e5e7eb;
+$header-bg: #f8fafc;
+$row-hover: #f5f8ff;
+$text: #1f2937;
+$text-muted: #6b7280;
+$primary: var(--p-primary-color, #3b6fe0);
+$radius: 12px;
+
+:host {
+  display: block;
+}
+
+.sqlguru-setup {
+  background: #fff;
+  border: 1px solid $border;
+  border-radius: $radius;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+  overflow: hidden;
+}
+
+:host ::ng-deep .menu-access-table {
+  .col-menu {
+    width: auto;
+    text-align: left;
+  }
+
+  .col-enabled {
+    width: 160px;
+    text-align: center;
+  }
+
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .p-treetable-thead > tr > th {
+    background: $header-bg;
+    color: $text-muted;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.875rem 1.25rem;
+    border: none;
+    border-bottom: 1px solid $border;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .p-treetable-tbody > tr {
+    background: #fff;
+    transition: background-color 0.15s ease;
+
+    > td {
+      padding: 0.75rem 1.25rem;
+      border: none;
+      border-bottom: 1px solid $border;
+      color: $text;
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+
+    &:last-child > td {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background: $row-hover;
+    }
+
+    &.is-child {
+      background: #fcfcfd;
+
+      .menu-label {
+        color: #4b5563;
+        font-weight: 400;
+      }
+
+      &:hover {
+        background: $row-hover;
+      }
+    }
+
+    &.is-off .menu-label {
+      color: $text-muted;
+    }
+  }
+
+  .menu-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2rem;
+  }
+
+  .menu-label {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .p-treetable-toggler {
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-right: 0 !important;
+    border-radius: 6px;
+    color: $text-muted;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      background: #eef2ff;
+      color: $primary;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary;
+      outline-offset: 1px;
+    }
+  }
+
+  .col-enabled p-toggleswitch {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  .p-toggleswitch {
+    width: 2.75rem;
+    height: 1.5rem;
+
+    .p-toggleswitch-slider {
+      background: #d1d5db;
+      border: none;
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .p-toggleswitch-handle {
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    &.p-toggleswitch-checked .p-toggleswitch-slider {
+      background: $primary;
+    }
+
+    &:not(.p-disabled):hover .p-toggleswitch-slider {
+      filter: brightness(0.95);
+    }
+
+    &.p-disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  .empty-cell {
+    text-align: center;
+    padding: 2.5rem 1rem !important;
+    color: $text-muted;
+  }
+}
+
+@media (max-width: 576px) {
+  :host ::ng-deep .menu-access-table {
+    .col-enabled {
+      width: 96px;
+    }
+
+    .p-treetable-thead > tr > th,
+    .p-treetable-tbody > tr > td {
+      padding: 0.625rem 0.75rem;
+    }
+  }
+}

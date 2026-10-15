@@ -1,49 +1,41 @@
-<div class="add-form">
-  <form [formGroup]="form">
-    <div class="grid">
-      <div class="col-12">
-        <div class="field">
-          <label class="field-label">SQLGuru Client Key</label>
-          <input pInputText [value]="customerId()" class="w-full" [disabled]="true" />
-        </div>
-      </div>
+<div class="sqlguru-setup">
+  <p-treetable
+    [value]="nodes"
+    styleClass="menu-access-table"
+    [tableStyle]="{ 'table-layout': 'fixed', width: '100%' }">
 
-      <div class="col-12">
-        <div class="field">
-          <label class="field-label">Organization Name*</label>
-          <input pInputText formControlName="organizationName" class="w-full" />
-          @if ((formSubmitted || formAbsCtrl['organizationName'].touched) && formAbsCtrl['organizationName'].errors) {
-          <small class="invalid">
-            @if (formAbsCtrl['organizationName'].errors?.['required']) { Organization Name is required! }
-          </small>
-          }
-        </div>
-      </div>
+    <ng-template #header>
+      <tr>
+        <th class="col-menu">Menu</th>
+        <th class="col-enabled">Enabled</th>
+      </tr>
+    </ng-template>
 
-      <div class="col-6">
-        <div class="field">
-          <label class="field-label">Username*</label>
-          <input pInputText formControlName="username" class="w-full" />
-          @if ((formSubmitted || formAbsCtrl['username'].touched) && formAbsCtrl['username'].errors) {
-          <small class="invalid">
-            @if (formAbsCtrl['username'].errors?.['required']) { Username is required! }
-            @if (formAbsCtrl['username'].errors?.['email']) { Enter a valid email address! }
-          </small>
-          }
-        </div>
-      </div>
+    <ng-template #body let-rowNode let-rowData="rowData">
+      <tr
+        [ttRow]="rowNode"
+        [class.is-child]="rowNode.level > 0"
+        [class.is-off]="!rowData.enabled">
+        <td class="col-menu">
+          <div class="menu-cell">
+            <p-treetable-toggler [rowNode]="rowNode"></p-treetable-toggler>
+            <span class="menu-label">{{ rowData.label }}</span>
+          </div>
+        </td>
+        <td class="col-enabled">
+          <p-toggleswitch
+            [ngModel]="rowData.enabled"
+            [disabled]="readonly()"
+            (onChange)="onToggle(rowNode.node, $event.checked)">
+          </p-toggleswitch>
+        </td>
+      </tr>
+    </ng-template>
 
-      <div class="col-6">
-        <div class="field">
-          <label class="field-label">Email*</label>
-          <input pInputText formControlName="email" class="w-full" [disabled]="true" />
-        </div>
-      </div>
-
-      <div class="col-12 flex align-items-center gap-2">
-        <p-checkbox formControlName="isActive" [binary]="true" inputId="isActive"></p-checkbox>
-        <label for="isActive">Active</label>
-      </div>
-    </div>
-  </form>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="2" class="empty-cell">No menus available</td>
+      </tr>
+    </ng-template>
+  </p-treetable>
 </div>
