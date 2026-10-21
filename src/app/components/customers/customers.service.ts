@@ -93,6 +93,7 @@ export class CustomerService {
         totalUsers: number;
         totalProducts: number;
         totalRealms: number;
+        totalAccessRoles: number;
       };
     }>
   > {
@@ -103,6 +104,7 @@ export class CustomerService {
           totalUsers: number;
           totalProducts: number;
           totalRealms: number;
+          totalAccessRoles: number;
         };
       }>
     >('customer/total');

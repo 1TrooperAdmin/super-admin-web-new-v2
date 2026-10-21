@@ -1,0 +1,124 @@
+:host {
+  --sa-border: var(--p-content-border-color, #e2e8f0);
+  --sa-muted: var(--p-text-muted-color, #64748b);
+  --sa-soft: var(--p-surface-50, #f8fafc);
+  --sa-primary: var(--p-primary-color, #10b981);
+  --sa-primary-soft: var(--p-primary-50, #ecfdf5);
+  display: block;
+}
+
+.empty {
+  color: var(--sa-muted);
+  font-size: 0.875rem;
+}
+
+/* ---------- Product tabs ---------- */
+.product-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.product-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--sa-border);
+  border-radius: 999px;
+  background: var(--p-content-background, #fff);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+
+  .count {
+    font-size: 0.75rem;
+    color: var(--sa-muted);
+    background: var(--sa-soft);
+    border-radius: 999px;
+    padding: 0.05rem 0.45rem;
+  }
+
+  &:hover {
+    border-color: var(--sa-primary);
+  }
+
+  &.active {
+    border-color: var(--sa-primary);
+    background: var(--sa-primary-soft);
+    color: var(--sa-primary);
+
+    .count {
+      background: var(--p-content-background, #fff);
+    }
+  }
+
+  &.has-error {
+    border-color: var(--p-red-400, #f87171);
+  }
+}
+
+/* ---------- Panel ---------- */
+.access-panel {
+  border: 1px solid var(--sa-border);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.panel-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.panel-hint {
+  font-size: 0.78rem;
+  color: var(--sa-muted);
+  margin-top: 2px;
+}
+
+.panel-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.state-box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: var(--sa-soft);
+  color: var(--sa-muted);
+
+  &.error {
+    background: var(--p-red-50, #fef2f2);
+    color: var(--p-red-600, #dc2626);
+  }
+}
+
+:host ::ng-deep .menu-tree {
+  .p-tree {
+    padding: 0;
+    border: 0;
+  }
+}
+
+.invalid {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--p-red-500, #ef4444);
+}

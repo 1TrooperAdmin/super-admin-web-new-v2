@@ -1,0 +1,73 @@
+<div class="sod-access">
+    @if (!products().length) {
+    <p class="empty">No SOD products are selected for this customer.</p>
+    } @else {
+
+    <!-- One tab per selected SOD product -->
+    <div class="product-tabs">
+        @for (p of products(); track p._id) {
+        <button type="button" class="product-tab" [class.active]="p._id === activeId()"
+            [class.has-error]="submitted && !loading() && (!enabledCount(p._id) || loadFailed[p._id])"
+            (click)="activeId.set(p._id)">
+            <span>{{ p.name }}</span>
+            @if (!loading()) {
+            <span class="count">{{ enabledCount(p._id) }}/{{ totalCount(p._id) }}</span>
+            }
+        </button>
+        }
+    </div>
+
+    @if (loading()) {
+    <div class="state-box">
+        <i class="pi pi-spin pi-spinner"></i>
+        <span>Loading access roles…</span>
+    </div>
+    } @else {
+
+    @for (p of products(); track p._id) {
+    @if (p._id === activeId()) {
+    <div class="access-panel">
+        <div class="panel-head">
+            <div>
+                <div class="panel-title">{{ p.name }} roles</div>
+                <div class="panel-hint">
+                    @if (readonly()) { Roles enabled for this customer. } @else {
+                    Ticked roles are available to this customer. A group is shown when any of its roles is ticked. }
+                </div>
+            </div>
+            @if (totalCount(p._id) && !readonly()) {
+            <div class="panel-actions">
+                <p-button label="Select all" icon="pi pi-check-square" size="small" [text]="true"
+                    (onClick)="selectAll(p._id)"></p-button>
+                <p-button label="Clear" icon="pi pi-times" size="small" [text]="true" severity="secondary"
+                    (onClick)="clear(p._id)"></p-button>
+            </div>
+            }
+        </div>
+
+        @if (loadFailed[p._id]) {
+        <div class="state-box error">
+            <i class="pi pi-exclamation-triangle"></i>
+            <span>Couldn't load access roles for {{ p.name }}.</span>
+            <p-button label="Retry" size="small" [text]="true" (onClick)="retry()"></p-button>
+        </div>
+        } @else if (!totalCount(p._id)) {
+        <div class="state-box">
+            <i class="pi pi-info-circle"></i>
+            <span>No access roles exist for {{ p.name }} yet. Create them in Access Roles, then come back to this
+                step.</span>
+        </div>
+        } @else {
+        <p-tree [value]="nodes[p._id]" selectionMode="checkbox" [(selection)]="selection[p._id]"
+            class="menu-tree w-full" [class.pointer-events-none]="readonly()"></p-tree>
+
+        @if (submitted && !enabledCount(p._id)) {
+        <small class="invalid">Enable at least one role for {{ p.name }}.</small>
+        }
+        }
+    </div>
+    }
+    }
+    }
+    }
+</div>

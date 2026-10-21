@@ -21,7 +21,7 @@
         <div class="col table-row">
             <div class="col border-0 shadow-none card p-0 table-col">
                 <p-table #dt class="list-table" [value]="data()" [loading]="loading()" [scrollable]="true"
-                    scrollHeight="calc(100% - 65px)" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
+                    scrollHeight="flex" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
                     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
                     [rowsPerPageOptions]="rowPerPage">
                     <ng-template #header>

@@ -19,13 +19,14 @@ import {
   cleanCertificate,
   ssoProviderByCode,
 } from '../../../config/sso-provider.config';
+import { stableStringify } from '../../../shared/utils/stable-stringify';
 
 const HTTP_URL_PATTERN = /^https?:\/\/.+$/;
 const LEGACY_SSO_PROVIDER = 'ONELOGIN';
 
 @Component({
   selector: 'app-add-customer',
-  imports: [AppCommonModule, PanelModule,ChipModule],
+  imports: [AppCommonModule, PanelModule, ChipModule],
   templateUrl: './add-customer.html',
   styleUrl: './add-customer.scss',
 })
@@ -59,16 +60,17 @@ export class AddCustomer implements OnInit, OnDestroy {
 
   readonly ssoProviders: SsoProviderDef[] = SSO_PROVIDERS;
   private ssoGroupCache = new Map<string, FormGroup>();
+  private savedSnapshot: string | null = null;
 
   get formAbsCtrl(): { [key: string]: AbstractControl } {
     return this.form.controls;
   }
 
   get selectedProductNames(): string[] {
-  const selected: string[] = this.productsControl?.value ?? [];
-  return selected
-    .map((id) => this.products.find((p) => p._id === id)?.name)
-    .filter(Boolean);
+    const selected: string[] = this.productsControl?.value ?? [];
+    return selected
+      .map((id) => this.products.find((p) => p._id === id)?.name)
+      .filter(Boolean);
   }
 
   constructor() {
@@ -305,6 +307,7 @@ export class AddCustomer implements OnInit, OnDestroy {
         } else if (params['id'] === 'update') {
           this.mode = 'Update';
           this.patchForm(this.customerDetails);
+          this.savedSnapshot = stableStringify(this.buildReqData(this.form.getRawValue()));
         } else {
           this.mode = 'Add';
           if (this.initialValue()) this.restoreDraft(this.initialValue());
@@ -346,6 +349,13 @@ export class AddCustomer implements OnInit, OnDestroy {
       this.submitEvent.emit({ formValue, reqData, products: formValue.products });
       return;
     }
+
+    // Update mode: nothing changed → go to the next step without calling the API
+    if (this.savedSnapshot && stableStringify(reqData) === this.savedSnapshot) {
+      this.goToNext();
+      return;
+    }
+
 
     this.update(reqData);
   }
@@ -424,6 +434,7 @@ export class AddCustomer implements OnInit, OnDestroy {
             localStorage.setItem('CustomerDetails', JSON.stringify(resData.data));
             this.commonService.showSuccess('Customer', resData.message);
             this.goToNext(resData.data);
+            this.savedSnapshot = stableStringify(reqData);
           } else {
             this.commonService.showError('Customer', resData.message);
           }

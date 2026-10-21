@@ -1,0 +1,107 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.view-screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+
+  .header-container {
+    flex: 0 0 auto;
+    min-height: 50px;
+  }
+
+  .table-container {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;      // replaces height: calc(100% - 50px)
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .table-col {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .filter-select,
+  .search-input {
+    width: 220px;
+  }
+
+  .role-code {
+    font-family: monospace;
+    font-size: 0.85rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    background: var(--p-surface-100, #f1f5f9);
+  }
+
+  .action-td i {
+    cursor: pointer;
+  }
+
+  .product-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .product-chip {
+    font-size: 0.75rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: var(--p-primary-50, #ecfdf5);
+    color: var(--p-primary-700, #047857);
+
+    &.more {
+      background: var(--p-surface-100, #f1f5f9);
+      color: var(--p-text-muted-color, #64748b);
+    }
+  }
+}
+
+// p-table internals
+:host ::ng-deep .list-table {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+:host ::ng-deep .list-table .p-datatable {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+}
+
+:host ::ng-deep .list-table .p-datatable-table-container {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+// keep headings visible while rows scroll
+:host ::ng-deep .list-table .p-datatable-thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+// paginator stays pinned below the scroll area
+:host ::ng-deep .list-table .p-paginator {
+  flex: 0 0 auto;
+}

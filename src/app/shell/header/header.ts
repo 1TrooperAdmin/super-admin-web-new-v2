@@ -66,6 +66,11 @@ showNav = computed(() => !this.isAuthFlowRoute());
         items: [
           { label: 'Email', routerLink: '/settings/email' }
         ]
+      },
+      {
+        label: 'Roles',
+        icon: 'pi pi-id-card',
+        routerLink: '/roles'
       }
     ];
   }

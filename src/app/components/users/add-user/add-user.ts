@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, DestroyRef, viewChild, signal } from '@angular/core';
 import { AppCommonModule } from '../../../shared/common.module';
 import { CommonService } from '../../../shared/services/common.service';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
@@ -8,9 +8,11 @@ import { ProductService } from '../../products/products.service';
 import { Subscription } from 'rxjs';
 import { RealmService } from '../../realm/realm.service';
 import { RadioButtonModule } from 'primeng/radiobutton';
+import { UserRoles } from '../user-roles/user-roles';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 @Component({
   selector: 'app-add-user',
-  imports: [AppCommonModule, RadioButtonModule],
+  imports: [AppCommonModule, RadioButtonModule, UserRoles],
   templateUrl: './add-user.html',
   styleUrl: './add-user.scss'
 })
@@ -30,8 +32,17 @@ export class AddUser implements OnInit, OnDestroy {
   formSubmitted = false;
 
   products: any;
-  realms: any;
-  showRealm = true; 
+  realms: any[] = [];
+  showRealm = true;
+
+  private destroyRef = inject(DestroyRef);
+  userRoleCmp = viewChild<UserRoles>('userRoleCmp');
+
+  selectedRealms = signal<any[]>([]);
+  sodProducts: any[] = [];
+  customerSodAccess: any[] = [];
+  sodAccess: any[] = [];
+  realmOptional = false;
 
   get formAbsCtrl(): { [key: string]: AbstractControl } {
     return this.form.controls;
@@ -61,73 +72,95 @@ export class AddUser implements OnInit, OnDestroy {
   }
 
 
-get realmControl() {
-  return this.form.get('realm'); 
-}
-
-allRealmsSelected(): boolean {
-  const selected = this.realmControl?.value ?? [];
-  return this.realms.length > 0 && selected.length === this.realms.length;
-}
-
-someRealmsSelected(): boolean {
-  const selected = this.realmControl?.value ?? [];
-  return selected.length > 0 && !this.allRealmsSelected();
-}
-
-isRealmSelected(realm: any): boolean {
-  const selected = this.realmControl?.value ?? [];
-  return selected.includes(realm._id);
-}
-
-onToggleAllRealms(checked: boolean) {
-  this.realmControl?.setValue(checked ? this.realms.map((r:any) => r._id) : []);
-}
-
-selectedRealmsLabel(): string {
-  const selected = this.realmControl?.value ?? [];
-  if (selected.length === 0) return '';
-  if (selected.length > 3) {
-    return `${selected.length} items selected`;
+  get realmControl() {
+    return this.form.get('realm');
   }
-  return selected
-    .map((id: string) => this.realms.find((r:any) => r._id === id)?.name)
-    .filter(Boolean)
-    .join(', ');
-}
 
-ngOnInit(): void {
-  this.getProductsList();
+  allRealmsSelected(): boolean {
+    const selected = this.realmControl?.value ?? [];
+    return this.realms.length > 0 && selected.length === this.realms.length;
+  }
 
-  const dataPassed = this.config.data;
-  this.showRealm = dataPassed?.showRealm !== false;    
+  someRealmsSelected(): boolean {
+    const selected = this.realmControl?.value ?? [];
+    return selected.length > 0 && !this.allRealmsSelected();
+  }
 
-  if (this.showRealm) {
-    if (dataPassed?.availableRealms?.length) {
-      this.realms = dataPassed.availableRealms;
-    } else {
-      this.getRealmList();
+  isRealmSelected(realm: any): boolean {
+    const selected = this.realmControl?.value ?? [];
+    return selected.includes(realm._id);
+  }
+
+  onToggleAllRealms(checked: boolean) {
+    this.realmControl?.setValue(checked ? this.realms.map((r: any) => r._id) : []);
+  }
+
+  selectedRealmsLabel(): string {
+    const selected = this.realmControl?.value ?? [];
+    if (selected.length === 0) return '';
+    if (selected.length > 3) {
+      return `${selected.length} items selected`;
     }
-  } else {
-    this.realms = [];
-    this.form.get('realm')?.clearValidators();
-    this.form.get('realm')?.setValue([]);
-    this.form.get('realm')?.updateValueAndValidity();
+    return selected
+      .map((id: string) => this.realms.find((r: any) => r._id === id)?.name)
+      .filter(Boolean)
+      .join(', ');
   }
 
-  if (dataPassed) {
-    this.mode = dataPassed.mode;
+  ngOnInit(): void {
+    this.getProductsList();
 
-    if (dataPassed.mode === 'Update') {
-      this.patchForm(dataPassed);
-    } else if (dataPassed.mode === 'View') {
-      this.patchForm(dataPassed);
-      this.setFormReadonly(true);
+    const dataPassed = this.config.data;
+    this.showRealm = dataPassed?.showRealm !== false;
+    this.realmOptional = this.showRealm && !!dataPassed?.hasIdentity;
+
+    if (this.showRealm) {
+      if (dataPassed?.availableRealms?.length) {
+        this.realms = dataPassed.availableRealms;
+      } else {
+        this.getRealmList();
+      }
+
+      if (this.realmOptional) {
+        this.form.get('realm')?.clearValidators();
+        this.form.get('realm')?.updateValueAndValidity();
+      }
     } else {
-      this.form.patchValue({ mode: this.mode });
+      this.realms = [];
+      this.form.get('realm')?.clearValidators();
+      this.form.get('realm')?.setValue([]);
+      this.form.get('realm')?.updateValueAndValidity();
     }
+
+    if (dataPassed) {
+      this.mode = dataPassed.mode;
+
+      if (dataPassed.mode === 'Update') {
+        this.patchForm(dataPassed);
+      } else if (dataPassed.mode === 'View') {
+        this.patchForm(dataPassed);
+        this.setFormReadonly(true);
+      } else {
+        this.form.patchValue({ mode: this.mode });
+      }
+    }
+
+    const data = this.config.data ?? {};
+    this.sodProducts = data.sodProducts ?? [];
+    this.customerSodAccess = data.customerSodAccess ?? [];
+    this.sodAccess = data.sod_properties?.access ?? data.sodAccess ?? [];
+
+    this.syncSelectedRealms();
+    this.formAbsCtrl['realm'].valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.syncSelectedRealms());
   }
-}
+
+  // Realm ids in the form → realm objects (the access component needs each realm's product).
+  private syncSelectedRealms(): void {
+    const ids = (this.form.getRawValue().realm ?? []).map((r: any) => String(r?._id ?? r));
+    this.selectedRealms.set((this.realms ?? []).filter((r: any) => ids.includes(String(r._id))));
+  }
 
   setFormReadonly(readonly: boolean) {
     readonly ? this.form.disable() : this.form.enable();
@@ -145,12 +178,23 @@ ngOnInit(): void {
 
   submitForm() {
     this.formSubmitted = true;
-    if (this.form.valid) {
-      this.ref.close(this.form.value);
-    } else {
+
+    if (!this.form.valid) {
       this.markFormGroupTouched(this.form);
       this.commonService.showError('Validation Failed', 'Please enter valid details!');
+      return;
     }
+
+    const sodError = this.userRoleCmp()?.getValidationError() ?? null;
+    if (sodError) {
+      this.commonService.showError('Role Access', sodError);
+      return;
+    }
+
+    this.ref.close({
+      ...this.form.value,
+      sodAccess: this.userRoleCmp()?.getAccess() ?? [],
+    });
   }
 
   cancel() {
@@ -158,7 +202,7 @@ ngOnInit(): void {
   }
 
   getRealmIds(data: any) {
-    return data.map((realm: any) => realm._id);
+    return (data ?? []).map((realm: any) => realm?._id ?? realm);
   }
 
   markFormGroupTouched(formGroup: FormGroup) {
@@ -178,7 +222,7 @@ ngOnInit(): void {
       lastName: data.lastname,
       startDate: new Date(data.start_date),
       endDate: new Date(data.end_date),
-     realm: this.getRealmIds(data.realm ?? []), 
+      realm: this.getRealmIds(data.realm ?? []),
       mode: this.mode,
       _id: data._id
     });
@@ -207,6 +251,7 @@ ngOnInit(): void {
         next: resData => {
           if (resData.status) {
             this.realms = resData.data;
+            this.syncSelectedRealms();
           } else {
             this.commonService.showError('Realm', resData.message);
           }

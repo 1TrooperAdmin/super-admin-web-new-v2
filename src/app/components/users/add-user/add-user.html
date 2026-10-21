@@ -74,40 +74,76 @@
                 </div>
             </div>
 
+            @if (showRealm) {
             <div class="col-12">
-                @if (showRealm) {
-                <div class="field">
-                    <label class="field-label">Select Realm*</label>
-                    <p-select [options]="realms" formControlName="realm" placeholder="Select Realm" optionValue="_id"
-                        optionLabel="name" [showClear]="true" [appendTo]="'body'" [multiple]="true" class="w-full">
-                        <ng-template #header>
-                            <div class="p-3 select-all-row">
-                                <p-checkbox inputId="selectAllRealms" [ngModel]="allRealmsSelected()"
-                                    [ngModelOptions]="{ standalone: true }" [binary]="true"
-                                    [indeterminate]="someRealmsSelected()"
-                                    (ngModelChange)="onToggleAllRealms($event)" />
-                                <label for="selectAllRealms" class="cursor-pointer select-none">Select All</label>
+                <div class="border-1 surface-border border-round p-3 mt-2">
+
+                    <!-- Section header -->
+                    <div class="flex align-items-start justify-content-between gap-2 mb-3">
+                        <div>
+                            <div class="flex align-items-center gap-2 font-semibold">
+                                <i class="pi pi-shield text-primary"></i>
+                                <span>SOD Access</span>
+                                <span
+                                    class="text-xs font-normal px-2 py-1 border-round surface-100 text-color-secondary">
+                                    SOD products only
+                                </span>
                             </div>
-                        </ng-template>
-                        <ng-template let-realm #item>
-                            <div class="flex items-center gap-2 select-all-row" style="border-bottom: none;">
-                                <p-checkbox [ngModel]="isRealmSelected(realm)" [ngModelOptions]="{ standalone: true }"
-                                    [binary]="true" [tabindex]="-1" [readonly]="true" />
-                                <span>{{ realm.name }}</span>
-                            </div>
-                        </ng-template>
-                        <ng-template #selectedItem>
-                            <span>{{ selectedRealmsLabel() }}</span>
-                        </ng-template>
-                    </p-select>
-                    @if ((formSubmitted || formAbsCtrl['realm'].touched) && formAbsCtrl['realm'].errors) {
-                    <small class="invalid">
-                        @if (formAbsCtrl['realm'].errors?.['required']) { Realm is required! }
-                    </small>
+                            <small class="text-color-secondary">
+                                @if (realmOptional) {
+                                Only needed for users who work in the SOD apps. Leave empty for Identity-only users.
+                                } @else {
+                                Realms and roles this user can access in the SOD apps.
+                                }
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Realm -->
+                    <div class="field">
+                        <label class="field-label">Realm{{ realmOptional ? '' : '*' }}</label>
+                        <p-select [options]="realms" formControlName="realm" placeholder="Select Realm"
+                            optionValue="_id" optionLabel="name" [showClear]="true" [appendTo]="'body'"
+                            [multiple]="true" class="w-full">
+                            <ng-template #header>
+                                <div class="p-3 select-all-row">
+                                    <p-checkbox inputId="selectAllRealms" [ngModel]="allRealmsSelected()"
+                                        [ngModelOptions]="{ standalone: true }" [binary]="true"
+                                        [indeterminate]="someRealmsSelected()"
+                                        (ngModelChange)="onToggleAllRealms($event)" />
+                                    <label for="selectAllRealms" class="cursor-pointer select-none">Select All</label>
+                                </div>
+                            </ng-template>
+                            <ng-template let-realm #item>
+                                <div class="flex items-center gap-2 select-all-row" style="border-bottom: none;">
+                                    <p-checkbox [ngModel]="isRealmSelected(realm)"
+                                        [ngModelOptions]="{ standalone: true }" [binary]="true" [tabindex]="-1"
+                                        [readonly]="true" />
+                                    <span>{{ realm.name }}</span>
+                                </div>
+                            </ng-template>
+                            <ng-template #selectedItem>
+                                <span>{{ selectedRealmsLabel() }}</span>
+                            </ng-template>
+                        </p-select>
+                        @if ((formSubmitted || formAbsCtrl['realm'].touched) && formAbsCtrl['realm'].errors) {
+                        <small class="invalid">
+                            @if (formAbsCtrl['realm'].errors?.['required']) { Realm is required! }
+                        </small>
+                        }
+                    </div>
+
+                    <!-- Roles (only once at least one realm is selected) -->
+                    @if (sodProducts.length && selectedRealms().length) {
+                    <div class="field mt-3 mb-0">
+                        <app-user-roles #userRoleCmp [realms]="selectedRealms()" [products]="sodProducts"
+                            [customerAccess]="customerSodAccess" [value]="sodAccess"
+                            [readonly]="mode === 'View'"></app-user-roles>
+                    </div>
                     }
                 </div>
-                }
             </div>
+            }
         </div>
 
         @if (mode !== 'View') {

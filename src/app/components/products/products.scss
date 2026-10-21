@@ -1,13 +1,59 @@
-.page-name-buttons {
-    display: flex;
-    flex-direction: column;
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
-.table-name {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    font-weight: bold !important;
-    font-size: 24px;
-    // no padding-top, no margin-bottom hack — flex align-items on the parent row handles centering
+.view-screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.page-name-buttons {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;   // header keeps its natural height
+}
+
+.table-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.table-row {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.table-col {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+// PrimeNG table fills the card
+:host ::ng-deep .list-table {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+}
+
+:host ::ng-deep .list-table .p-datatable-table-container {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
 }

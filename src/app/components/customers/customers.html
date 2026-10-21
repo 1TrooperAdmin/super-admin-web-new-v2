@@ -51,10 +51,10 @@
         <div class="col border-0 shadow-none card p-0 table-col">
 
           <p-table #dt class="list-table" [lazy]="true" [value]="data()" [scrollable]="true" [loading]="loading()"
-            [scrollHeight]="'calc(100% - 65px)'" [paginator]="true" [rows]="limit" [showCurrentPageReport]="true"
+            scrollHeight="flex" [paginator]="true" [rows]="limit" [showCurrentPageReport]="true"
             [columns]="tableColumns" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
             [rowsPerPageOptions]="rowPerPage" (onPage)="pageChange($event)" (onSort)="onSort($event)"
-            [totalRecords]="totalRecords()" dataKey="_id">
+            [totalRecords]="totalRecords()" dataKey="_id" [paginatorDropdownAppendTo]="'body'">
 
             <ng-template #header let-columns>
               <tr>

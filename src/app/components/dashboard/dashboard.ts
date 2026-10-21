@@ -21,7 +21,7 @@ export class Dashboard implements OnInit {
   private customerService = inject(CustomerService);
   private commonService = inject(CommonService);
 
-  readonly colorList = ['#3ecd5e', '#e44002', '#952aff', '#cd3e94'] as const;
+  readonly colorList = ['#3ecd5e', '#e44002', '#952aff', '#cd3e94', '#5c6bc0'] as const;
 
   dashboardData = signal<DashboardItem[]>([
     {
@@ -34,6 +34,7 @@ export class Dashboard implements OnInit {
     { desc: 'Users', icon: 'pi pi-user', key: 'users', count: 0, routerPath: ['/users'] },
     { desc: 'Products', icon: 'pi pi-tag', key: 'products', count: 0, routerPath: ['/products'] },
     { desc: 'Realms', icon: 'pi pi-arrows-alt', key: 'realms', count: 0, routerPath: ['/realm'] },
+    { desc: 'Roles', icon: 'pi pi-shield', key: 'accessRoles', count: 0, routerPath: ['/roles'] },
   ]);
 
   ngOnInit() {
@@ -44,7 +45,7 @@ export class Dashboard implements OnInit {
     this.customerService.getCount().subscribe({
       next: (resData) => {
         if (resData.status) {
-          const { totalCustomers, totalUsers, totalProducts, totalRealms } = resData.data.customer;
+          const { totalCustomers, totalUsers, totalProducts, totalRealms, totalAccessRoles } = resData.data.customer;
           this.dashboardData.update((items) =>
             items.map((item) => {
               switch (item.key) {
@@ -56,6 +57,8 @@ export class Dashboard implements OnInit {
                   return { ...item, count: totalProducts || 0 };
                 case 'realms':
                   return { ...item, count: totalRealms || 0 };
+                case 'accessRoles':
+                  return {...item, count: totalAccessRoles || 0}
                 default:
                   return item;
               }

@@ -21,13 +21,14 @@
     @case ('setup') {
     <app-setup-configurations [families]="selectedFamilies" [customerId]="customerId" [customerName]="customerName"
       [mode]="mode()" [initialRealms]="realms" [initialIdentity]="identityFormValue" [initialAccess]="accessTree"
-      [availableProducts]="selectedProductObjects()" (submitEvent)="onSetupNext($event)"
+      [initialSodAccess]="sodAccess" [availableProducts]="selectedProducts" (submitEvent)="onSetupNext($event)"
       (preEvent)="goToCustomerStep()"></app-setup-configurations>
     }
     @case ('user') {
     <app-users [deferred]="isAdd" [mode]="mode()" [initialPendingUsers]="pendingUsers" [from]="'customer'"
       [availableRealms]="isAdd ? realms : []" [showRealm]="hasSod" [sqlguruOrgUserId]="sqlguruOrgUserId"
-      [identityRoleId]="identityRoleId" (submitEvent)="onUsersSubmit($event)" (preEvent)="goToSetupStep()"></app-users>
+      [identityRoleId]="identityRoleId" [sodProducts]="hasSod ? selectedProducts : []" [customerSodAccess]="sodAccess"
+      (submitEvent)="onUsersSubmit($event)" (preEvent)="goToSetupStep()"></app-users>
     }
     }
     }

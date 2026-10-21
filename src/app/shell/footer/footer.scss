@@ -1,4 +1,8 @@
-.footer{
-    background-color: #3b82f6 !important;
-    height: 2.813rem !important;
+.footer {
+  background-color: #3b82f6 !important;
+  height: 2.813rem;
+  min-height: 2.813rem;
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
