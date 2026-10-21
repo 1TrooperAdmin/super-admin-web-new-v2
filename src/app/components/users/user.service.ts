@@ -4,7 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { WebService } from '../../shared/services/web.service';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environements/environment.dev';
+import { environment } from '../../../environements/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -47,5 +47,9 @@ export class UserService {
     if (endDate) requestData.endDate = endDate;
     requestData.status = status;
     return this.webservice.post('user/updateStatus', requestData);
+  }
+
+  getOrganizationUsers(id: string): Observable<any> {
+  return this.webservice.get(`user/organization-users/${id}`);
   }
 }

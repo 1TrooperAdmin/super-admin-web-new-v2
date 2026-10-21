@@ -25,11 +25,12 @@
     outline: 2px solid #3b82f6;
     outline-offset: 2px;
   }
+
   .account-menu__trigger {
-  .pi-user {
-    font-size: 1rem;
+    .pi-user {
+      font-size: 1rem;
+    }
   }
-}
 }
 
 .account-menu__chevron {
@@ -80,16 +81,16 @@
 }
 
 p-menubar {
-    padding: 0.5rem;
-    background: #f9fafb;
-    color: #4b5563;
-    border: 1px solid #e5e7eb;
-    border-radius: 6px;
-    width: 100%;
-    height: 3.70rem !important;
+  padding: 0.5rem;
+  background: #f9fafb;
+  color: #4b5563;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  width: 100%;
+  height: 3.70rem !important;
 }
 
-.p-toolbar{
-padding: 0px !important;
-height: 56px;
+.p-toolbar {
+  padding: 0px !important;
+  height: 56px;
 }

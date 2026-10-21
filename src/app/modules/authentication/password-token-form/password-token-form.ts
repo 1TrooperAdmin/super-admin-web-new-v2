@@ -17,7 +17,6 @@ export class PasswordTokenForm implements OnDestroy {
   private readonly webService = inject(WebService);
   private readonly commonService = inject(CommonService);
 
-  // Resolved from the short code after verify-token succeeds — not read from the URL directly
   username = signal<string | null>(null);
   private code: string | null = null;
 
@@ -39,11 +38,9 @@ export class PasswordTokenForm implements OnDestroy {
   errorMsg = signal<string | null>(null);
   successMsg = signal<string | null>(null);
 
-  // --- Token pre-validation state ---
   checkingToken = signal(true);
   tokenValid = signal(false);
 
-  // --- Redirect countdown state ---
   private readonly REDIRECT_SECONDS = 5;
   countdown = signal(this.REDIRECT_SECONDS);
   willRedirect = signal(false);
@@ -127,7 +124,10 @@ export class PasswordTokenForm implements OnDestroy {
       next: (res: any) => {
         this.submitting.set(false);
         this.successMsg.set(res?.message ?? 'Password updated successfully.');
-        this.commonService.showSuccess('Password', res?.message ?? 'Password updated successfully.');
+        this.commonService.showSuccess(
+          'Password',
+          res?.message ?? 'Password updated successfully.',
+        );
 
         this.pendingRedirectUrl = res?.redirectUrl ?? null;
 

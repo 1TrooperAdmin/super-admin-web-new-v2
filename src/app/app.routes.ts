@@ -78,7 +78,12 @@ export const routes: Routes = [
       import('./modules/authentication/password-token-form/password-token-form').then(
         (m) => m.PasswordTokenForm,
       ),
-    { endpoint: 'user/set-password', title: 'Set your password', successRedirect: '/sign-in', tokenType: 'set-password' },
+    {
+      endpoint: 'user/set-password',
+      title: 'Set your password',
+      successRedirect: '/sign-in',
+      tokenType: 'set-password',
+    },
   ),
   authFlowShellRoute(
     'reset-password/:code',
@@ -90,7 +95,6 @@ export const routes: Routes = [
       endpoint: 'user/reset-password',
       title: 'Reset your password',
       successRedirect: '/sign-in',
-      // requireOldPassword: true,
       tokenType: 'reset-password',
     },
   ),
@@ -114,7 +118,12 @@ export const routes: Routes = [
       import('./modules/authentication/password-token-form/password-token-form').then(
         (m) => m.PasswordTokenForm,
       ),
-    { endpoint: 'user/forgot-password', title: 'Reset your password', successRedirect: '/sign-in', tokenType: 'forgot-password' },
+    {
+      endpoint: 'user/forgot-password',
+      title: 'Reset your password',
+      successRedirect: '/sign-in',
+      tokenType: 'forgot-password',
+    },
   ),
   authFlowShellRoute(
     'password-expired/:code',

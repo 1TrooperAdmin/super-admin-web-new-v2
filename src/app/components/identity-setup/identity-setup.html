@@ -2,7 +2,6 @@
   <form [formGroup]="form">
     <p-accordion [value]="['0','1','2','3']" [multiple]="true" class="setup-accordion">
 
-      <!-- Client Details -->
       <p-accordion-panel value="0">
         <p-accordion-header>
           <div class="panel-title">
@@ -98,7 +97,6 @@
         </p-accordion-content>
       </p-accordion-panel>
 
-      <!-- SMTP -->
       <p-accordion-panel value="1">
         <p-accordion-header>
           <div class="panel-title">
@@ -174,7 +172,6 @@
         </p-accordion-content>
       </p-accordion-panel>
 
-      <!-- Schedule -->
       <p-accordion-panel value="2">
         <p-accordion-header>
           <div class="panel-title">
@@ -188,7 +185,6 @@
         <p-accordion-content>
           <div formGroupName="schedule" class="grid">
 
-            <!-- Start Date -->
             <div class="col-12 lg:col-6">
               <div class="schedule-card" [formGroup]="startDateGroup"
                 [class.active]="startDateGroup.get('enabled')?.value">
@@ -239,7 +235,6 @@
               </div>
             </div>
 
-            <!-- End Date -->
             <div class="col-12 lg:col-6">
               <div class="schedule-card" [formGroup]="endDateGroup" [class.active]="endDateGroup.get('enabled')?.value">
                 <div class="setting-row borderless">
@@ -293,7 +288,6 @@
         </p-accordion-content>
       </p-accordion-panel>
 
-      <!-- Access Control -->
       <p-accordion-panel value="3">
         <p-accordion-header>
           <div class="panel-title">
@@ -306,8 +300,8 @@
         </p-accordion-header>
         <p-accordion-content>
           <div class="table-container">
-  <app-treetable [tableData]="treeData" [viewMode]="treeIsFlat" [disabled]="readonly()"
-  [tableColumns]="tableColumns" (statusToggled)="onAccessTreeToggled($event)"></app-treetable>
+            <app-treetable [tableData]="treeData" [viewMode]="treeIsFlat" [disabled]="readonly()"
+              [tableColumns]="tableColumns" (statusToggled)="onAccessTreeToggled($event)"></app-treetable>
           </div>
         </p-accordion-content>
       </p-accordion-panel>

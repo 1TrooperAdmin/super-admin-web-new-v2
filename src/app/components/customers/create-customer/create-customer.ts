@@ -59,15 +59,19 @@ export class CreateCustomer implements OnInit {
   private savingSetup = false;
   private cdr = inject(ChangeDetectorRef);
 
+  sqlguruMenu: any[] | null = null;
+
   get isAdd() {
     return this.mode() === 'add';
   }
-  get sqlguruOrgUserId(): string | null {
-    return this.existingCustomer?.sqlguru_properties?.organization_user_id ?? null;
-  }
+
   get identityRoleId(): string | null {
     return this.identityRole?._id ?? this.existingCustomer?.identity_properties?.roleId ?? null;
   }
+
+  get hasSqlguruSetup(): boolean {
+  return this.hasSqlguru && !!this.customerFormValue?.enableSSO;
+}
 
   get hasIdentity(): boolean {
     return this.selectedFamilies.has('IDENTITY');
@@ -136,7 +140,8 @@ export class CreateCustomer implements OnInit {
 
       this.customerId = c.customer_id;
       this.customerName = c.name;
-      this.customerFormValue = { products: ids };
+      this.customerFormValue = { products: ids, enableSSO: !!c.is_sso };
+      this.sqlguruMenu = c.sqlguru_properties?.menuList ?? null;
       this.selectedFamilies = getProductFamilies(ids, this.productsById);
       this.selectedProducts = this.selectedProductObjects();
 
@@ -213,7 +218,8 @@ export class CreateCustomer implements OnInit {
     this.selectedFamilies = getProductFamilies(this.customerFormValue.products, this.productsById);
     this.selectedProducts = this.selectedProductObjects();
 
-    const needsSetup = this.hasSod || this.hasIdentity;
+    const needsSetup = this.hasSod || this.hasIdentity || this.hasSqlguruSetup;
+    if (!this.hasSqlguruSetup) this.sqlguruMenu = null;
 
     if (!needsSetup) {
       this.setupSkipped = true;
@@ -235,7 +241,7 @@ export class CreateCustomer implements OnInit {
       .filter((p: any) => classifyProductFamily(p.productCode) === 'SOD');
   }
 
-  async onSetupNext(payload: { realms: any[]; identity: any; accessTree: any[] | null; sodAccess: any[] }) {
+  async onSetupNext(payload: { realms: any[]; identity: any; accessTree: any[] | null; sodAccess: any[]; sqlguruMenu: any[] | null }) {
     if (this.savingSetup) return;
     this.savingSetup = true;
 
@@ -244,15 +250,43 @@ export class CreateCustomer implements OnInit {
       this.identityFormValue = payload.identity;
       this.accessTree = payload.accessTree;
       this.sodAccess = payload.sodAccess;
+      this.sqlguruMenu = payload.sqlguruMenu;
 
       if (this.mode() === 'update') {
         if (this.hasIdentity && this.identityChanged() && !(await this.persistIdentity())) return;
         if (this.hasSod && this.sodAccessChanged() && !(await this.persistSodAccess())) return;
+        if (this.hasSqlguruSetup && !(await this.persistSqlguru())) return;
       }
 
       this.goToStep(3);
     } finally {
       this.savingSetup = false;
+    }
+  }
+
+  private async persistSqlguru(): Promise<boolean> {
+    this.loader.show();
+    try {
+      const res: any = await firstValueFrom(
+        this.customerService.update({
+          ...this.buildCustomerBase(this.customerFormValue),
+          sqlguru_properties: this.buildSqlguruCustomerProperties(),
+          _id: this.existingCustomer._id,
+        } as any),
+      );
+      if (!res.status) {
+        this.commonService.showError('SQLGuru', res.message);
+        return false;
+      }
+      this.existingCustomer = res.data;
+      localStorage.setItem('CustomerDetails', JSON.stringify(res.data));
+      this.commonService.showSuccess('SQLGuru', 'SQLGuru menu updated successfully');
+      return true;
+    } catch (err: any) {
+      this.commonService.showError('SQLGuru', err?.error?.message ?? 'Failed to update SQLGuru setup');
+      return false;
+    } finally {
+      this.loader.hide();
     }
   }
 
@@ -332,18 +366,7 @@ export class CreateCustomer implements OnInit {
       superUserId: this.storageService.getUser()?._id,
     };
   }
-  private buildSqlguruCustomerProperties(organizationUserId: string | null = null) {
-    if (!this.hasSqlguru) return null;
-    const customerName = this.customerFormValue?.customerName;
-    const customerEmail = this.customerFormValue?.emailID;
-    return {
-      organization_name: customerName,
-      username: customerEmail,
-      email: customerEmail,
-      is_active: true,
-      organization_user_id: organizationUserId,
-    };
-  }
+
 
   private buildCustomerBase(formValue: any) {
     return {
@@ -375,6 +398,10 @@ export class CreateCustomer implements OnInit {
     };
   }
 
+  private buildSqlguruCustomerProperties() {
+    return this.hasSqlguruSetup && this.sqlguruMenu ? { menuList: this.sqlguruMenu } : null;
+  }
+
   private buildIdentityProperties(identityPayload: any) {
     if (!this.hasIdentity || !identityPayload) return null;
     return {
@@ -383,27 +410,11 @@ export class CreateCustomer implements OnInit {
     };
   }
 
-  private buildSqlguruOrgUserReqData(customerId: string) {
-    const customerName = this.customerFormValue?.customerName;
-    const customerEmail = this.customerFormValue?.emailID;
-    return {
-      firstname: customerName,
-      lastname: '',
-      username: customerEmail,
-      email: customerEmail,
-      customer: customerId,
-      realm: JSON.stringify([]),
-      start_date: new Date(),
-      sqlguru_properties: JSON.stringify({ userType: 'organization' }),
-      superUserId: this.storageService.getUser()?._id,
-    };
-  }
 
   private buildUserReqData(
     user: any,
     customerId: string,
     realmIds: string[],
-    sqlguruOrgUserId: string | null,
     identityRoleId: string | null,
     realmIdMap: Map<string, string>,
   ) {
@@ -422,8 +433,8 @@ export class CreateCustomer implements OnInit {
       email: user.email,
       customer: customerId,
       permissions: user.permissions,
-      sqlguru_properties: sqlguruOrgUserId
-        ? JSON.stringify({ userType: 'organization-user', organizationId: sqlguruOrgUserId })
+      sqlguru_properties: this.hasSqlguru
+        ? JSON.stringify({ userType: 'organization' })
         : null,
       identity_properties: identityRoleId ? JSON.stringify({ roleId: identityRoleId }) : null,
       superUserId: this.storageService.getUser()?._id,
@@ -445,19 +456,6 @@ export class CreateCustomer implements OnInit {
       const customerId = customerRes.data._id;
       localStorage.setItem('CustomerID', customerId);
       localStorage.setItem('CustomerDetails', JSON.stringify(customerRes.data));
-
-      let sqlguruOrgUserId: string | null = null;
-      if (this.hasSqlguru) {
-        const r: any = await firstValueFrom(
-          this.userService.create(this.buildSqlguruOrgUserReqData(customerId)),
-        );
-        if (r.status) sqlguruOrgUserId = r.data._id;
-        else
-          this.commonService.showError(
-            'SQLGuru',
-            r.message ?? 'Failed to create SQLGuru organization account.',
-          );
-      }
 
       let identityRoleId: string | null = null;
       if (this.hasIdentity && this.accessTree) {
@@ -491,24 +489,17 @@ export class CreateCustomer implements OnInit {
         );
       }
 
-      if (sqlguruOrgUserId || identityRoleId) {
-        const patchRes: any = await firstValueFrom(
-          this.customerService.update({
-            ...this.buildCustomerBase(this.customerFormValue),
-            ...(sqlguruOrgUserId
-              ? { sqlguru_properties: this.buildSqlguruCustomerProperties(sqlguruOrgUserId) }
-              : {}),
-            ...(identityRoleId
-              ? {
-                identity_properties: {
-                  ...(this.buildIdentityProperties(this.identityFormValue) ?? {}),
-                  roleId: identityRoleId,
-                },
-              }
-              : {}),
-            _id: customerId,
-          } as any),
-        );
+      if (identityRoleId) {
+      const patchRes: any = await firstValueFrom(
+        this.customerService.update({
+          ...this.buildCustomerBase(this.customerFormValue),
+          identity_properties: {
+            ...(this.buildIdentityProperties(this.identityFormValue) ?? {}),
+            roleId: identityRoleId,
+          },
+          _id: customerId,
+        } as any),
+      );
         if (patchRes.status) localStorage.setItem('CustomerDetails', JSON.stringify(patchRes.data));
         else
           this.commonService.showError(
@@ -529,7 +520,6 @@ export class CreateCustomer implements OnInit {
                 user,
                 customerId,
                 mappedRealmIds,
-                sqlguruOrgUserId,
                 identityRoleId,
                 realmIdMap,
               ),

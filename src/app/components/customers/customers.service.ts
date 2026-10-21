@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { WebService } from '../../shared/services/web.service';
-import { environment } from '../../../environements/environment.dev';
+import { environment } from '../../../environements/environment';
 
 export interface ApiResponse<T = unknown> {
   status: boolean;

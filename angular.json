@@ -41,23 +41,53 @@
           "configurations": {
             "production": {
               "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
-                }
+                { "type": "initial", "maximumWarning": "500kB", "maximumError": "1MB" },
+                { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/environements/environment.ts",
+                  "with": "src/environements/environment.prod.ts"
+                }
+              ]
+            },
+            "stag": {
+              "budgets": [
+                { "type": "initial", "maximumWarning": "500kB", "maximumError": "1MB" },
+                { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }
+              ],
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/environements/environment.ts",
+                  "with": "src/environements/environment.stag.ts"
+                }
+              ]
+            },
+            "uat": {
+              "budgets": [
+                { "type": "initial", "maximumWarning": "500kB", "maximumError": "1MB" },
+                { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }
+              ],
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/environements/environment.ts",
+                  "with": "src/environements/environment.uat.ts"
+                }
+              ]
             },
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environements/environment.ts",
+                  "with": "src/environements/environment.dev.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -65,12 +95,10 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
-            "production": {
-              "buildTarget": "super-admin-web-new:build:production"
-            },
-            "development": {
-              "buildTarget": "super-admin-web-new:build:development"
-            }
+            "production":  { "buildTarget": "super-admin-web-new:build:production" },
+            "stag":        { "buildTarget": "super-admin-web-new:build:stag" },
+            "uat":         { "buildTarget": "super-admin-web-new:build:uat" },
+            "development": { "buildTarget": "super-admin-web-new:build:development" }
           },
           "defaultConfiguration": "development"
         },

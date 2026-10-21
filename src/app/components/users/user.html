@@ -70,7 +70,7 @@
                                 [class.text-center]="col.key === 'sno'">
                                 <div class="d-inline">
                                     <span>{{ col.name }}</span>
-                                    @if (!['sno','action','desc','realm','start_date','end_date'].includes(col.key)) {
+                                    @if (!['sno','action','desc','realm','start_date','end_date','products','status'].includes(col.key)) {
                                     <p-sort-icon [field]="col.key"></p-sort-icon>
                                     }
                                 </div>
@@ -175,7 +175,9 @@
                             <tr>
                                 @for (col of columns; track col.key) {
                                 @if (col.selected) {
-                                <th [pSortableColumn]="col.key" [style.width]="col.width" [style.max-width]="col.width"
+                                <th [pSortableColumn]="col.key"
+                                    [pSortableColumnDisabled]="['sno','action'].includes(col.key)"
+                                    [style.width]="col.width" [style.max-width]="col.width"
                                     [class.text-center]="col.key === 'sno'">
                                     <div class="d-inline">
                                         <span>{{ col.name }}</span>
@@ -334,6 +336,12 @@
 
                                     </div>
                                     }
+                                    @if (col.key === 'action') {
+                                    <div class="text-center">
+                                        <i class="pi pi-eye cursor-pointer" pTooltip="View" tooltipPosition="bottom"
+                                            (click)="openUserDetails(row)"></i>
+                                    </div>
+                                    }
                                 </td>
                                 }
                                 }
@@ -359,4 +367,115 @@
             <button pButton type="button" (click)="saveEndDate()">Save</button>
         </div>
     </div>
+</p-dialog>
+<p-dialog header="User Details" [(visible)]="viewVisible" [modal]="true" [draggable]="false"
+    [dismissableMask]="true" [style]="{ width: '60vw', maxWidth: '960px' }" styleClass="user-details-dialog">
+
+    @if (selectedUser(); as u) {
+
+    <div class="ud-profile">
+        <div class="ud-avatar">{{ getInitials(u) }}</div>
+        <div class="ud-profile-info">
+            <div class="ud-name">{{ u.firstname }} {{ u.lastname }}</div>
+            <div class="ud-sub">{{ u.email }}</div>
+        </div>
+        <div class="ud-badges">
+            <span class="ud-badge" [class.ud-badge-success]="u.status" [class.ud-badge-danger]="!u.status">
+                {{ u.status ? 'Active' : 'Inactive' }}
+            </span>
+            <span class="ud-badge" [class.ud-badge-info]="u.verified" [class.ud-badge-warn]="!u.verified">
+                {{ u.verified ? 'Verified' : 'Unverified' }}
+            </span>
+            @if (u.is_locked) {
+            <span class="ud-badge ud-badge-danger">Locked</span>
+            }
+        </div>
+    </div>
+
+    <section class="ud-section">
+        <h4 class="ud-section-title">Account</h4>
+        <div class="ud-grid">
+            <div class="ud-field"><label>Username</label><span>{{ u.username }}</span></div>
+            <div class="ud-field"><label>User Type</label>
+                <span class="ud-capitalize">{{ u.sqlguru_properties?.userType || '-' }}</span>
+            </div>
+            <div class="ud-field"><label>Provider</label><span>{{ u.provider || '-' }}</span></div>
+            <div class="ud-field"><label>Start Date</label><span>{{ (u.start_date | date:'dd-MM-yyyy') || '-' }}</span></div>
+            <div class="ud-field"><label>End Date</label><span>{{ (u.end_date | date:'dd-MM-yyyy') || '-' }}</span></div>
+            <div class="ud-field"><label>Created At</label><span>{{ (u.createdAt | date:'dd-MM-yyyy hh:mm a') || '-' }}</span></div>
+        </div>
+    </section>
+
+    <section class="ud-section">
+        <h4 class="ud-section-title">Access</h4>
+        <div class="ud-stack">
+            <div class="ud-field"><label>Customer</label><span>{{ u.customer?.name || '-' }}</span></div>
+
+            <div class="ud-field"><label>Products</label>
+                <div class="ud-chips">
+                    @for (p of u.customer?.products; track p._id) {
+                    <span class="ud-chip">{{ p.name }}</span>
+                    } @empty {
+                    <span class="ud-muted">-</span>
+                    }
+                </div>
+            </div>
+
+            <div class="ud-field"><label>Realms</label>
+                <div class="ud-chips">
+                    @for (r of u.sod_properties?.realm; track r?._id) {
+                    @if (r) { <span class="ud-chip ud-chip-alt">{{ r.name }}</span> }
+                    } @empty {
+                    <span class="ud-muted">-</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @if (u.sqlguru_properties?.userType === 'organization') {
+    <section class="ud-section">
+        <div class="ud-section-head">
+            <h4 class="ud-section-title">Organization Users</h4>
+            <span class="ud-count">{{ orgUsers().length }}</span>
+        </div>
+
+        <p-table [value]="orgUsers()" [loading]="orgUsersLoading()" [paginator]="orgUsers().length > 5"
+            [rows]="5" dataKey="_id" styleClass="ud-table">
+            <ng-template #header>
+                <tr>
+                    <th style="width: 48px" class="text-center">#</th>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th class="text-center">Status</th>
+                    <th>Start Date</th>
+                    <th>Created At</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-ou let-i="rowIndex">
+                <tr>
+                    <td class="text-center">{{ i + 1 }}</td>
+                    <td>{{ ou.firstname }} {{ ou.lastname }}</td>
+                    <td>{{ ou.username }}</td>
+                    <td>{{ ou.email }}</td>
+                    <td class="text-center">
+                        <span class="ud-badge ud-badge-sm" [class.ud-badge-success]="ou.status"
+                            [class.ud-badge-danger]="!ou.status">{{ ou.status ? 'Active' : 'Inactive' }}</span>
+                    </td>
+                    <td>{{ ou.start_date | date:'dd-MM-yyyy' }}</td>
+                    <td>{{ ou.createdAt | date:'dd-MM-yyyy' }}</td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="7" class="ud-empty">No organization users found</td></tr>
+            </ng-template>
+        </p-table>
+    </section>
+    }
+    }
+
+    <ng-template #footer>
+        <button pButton type="button" severity="secondary" class="p-button-sm" (click)="closeDetails()">Close</button>
+    </ng-template>
 </p-dialog>

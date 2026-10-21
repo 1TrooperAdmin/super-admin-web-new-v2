@@ -8,5 +8,7 @@ import { AppCommonModule } from '../../shared/common.module';
   styleUrl: './footer.scss'
 })
 export class Footer {
+
   copyrightTxt = `Copyrights © ${new Date().getFullYear()}, 1Trooper. All Rights Reserved`;
+  
 }

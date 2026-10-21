@@ -54,6 +54,11 @@ export class User implements OnInit, OnDestroy {
   allColumnsSelected: boolean = false;
   someColumnsSelected: boolean = false;
 
+  viewVisible = false;
+  selectedUser = signal<any | null>(null);
+  orgUsers = signal<any[]>([]);
+  orgUsersLoading = signal(false);
+
   isViewMode = false;
   filterDialog = false;
   statusOptions = [
@@ -84,8 +89,8 @@ export class User implements OnInit, OnDestroy {
   totalRecords = signal(0);
   loading = signal(false);
 
-  sqlguruOrgUserId = input<string | null>(null);
   identityRoleId = input<string | null>(null);
+  hasSqlguru = input(false);
 
   sodProducts = input<any[]>([]);
   customerSodAccess = input<any[]>([]);
@@ -130,9 +135,11 @@ export class User implements OnInit, OnDestroy {
         { name: 'Status', key: 'status', width: '8%', selected: true },
         { name: 'Updated at', key: 'updatedAt', width: '8%', selected: false },
         { name: 'Updated by', key: 'updatedBy', width: '8%', selected: false },
+        { name: 'Actions', key: 'action', width: '6%', selected: true }
       ];
-      this.filteredTableColumns = this.tableColumns.filter((column) => column.key !== 'sno');
-      this.selectedColumns = this.tableColumns.filter((column) => column.selected);
+      
+    this.filteredTableColumns = this.tableColumns.filter(c => c.key !== 'sno' && c.key !== 'action');
+    this.selectedColumns = this.filteredTableColumns.filter(c => c.selected); 
     } else {
       this.tableColumns = [
         { name: '#', key: 'sno', width: '5%' },
@@ -211,10 +218,11 @@ export class User implements OnInit, OnDestroy {
   isColumnSelected(col: any): boolean {
     return this.selectedColumns.some((c: any) => c.key === col.key);
   }
+  
   private applyColumnSelection(selected: any[]) {
     const selectedKeys = new Set(selected.map((c: any) => c.key));
     this.tableColumns.forEach((col) => {
-      col.selected = selectedKeys.has(col.key);
+      col.selected = col.key === 'sno' || col.key === 'action' || selectedKeys.has(col.key);
     });
   }
 
@@ -473,8 +481,8 @@ export class User implements OnInit, OnDestroy {
       customer: data.customerID,
       permissions: data.permissions,
       superUserId: this.storageService.getUser()?._id,
-      sqlguru_properties: this.sqlguruOrgUserId()
-        ? JSON.stringify({ userType: 'organization-user', organizationId: this.sqlguruOrgUserId() })
+      sqlguru_properties: this.hasSqlguru()
+        ? JSON.stringify({ userType: 'organization' })
         : null,
       identity_properties: this.identityRoleId()
         ? JSON.stringify({ roleId: this.identityRoleId() })
@@ -630,5 +638,42 @@ export class User implements OnInit, OnDestroy {
       .map((id: string) => this.products.find((p) => p._id === id)?.name)
       .filter(Boolean)
       .join(', ');
+  }
+
+  openUserDetails(row: any) {
+    this.selectedUser.set(row);
+    this.orgUsers.set([]);
+    this.viewVisible = true;
+    if (row.sqlguru_properties?.userType === 'organization') {
+      this.loadOrgUsers(row._id);
+    }
+  }
+
+  private loadOrgUsers(orgId: string) {
+    this.orgUsersLoading.set(true);
+    this.subscriptions.push(
+      this.userService.getOrganizationUsers(orgId).subscribe({
+        next: (res) => {
+          if (res.status) this.orgUsers.set(res.data.users ?? []);
+          else this.commonService.showError('Organization Users', res.message);
+        },
+        error: (err) =>
+          this.commonService.showError(
+            'Organization Users',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          ),
+        complete: () => this.orgUsersLoading.set(false),
+      }),
+    );
+  }
+
+  getInitials(u: any): string {
+    const f = (u?.firstname || '').trim().charAt(0);
+    const l = (u?.lastname || '').trim().charAt(0);
+    return (f + l).toUpperCase() || (u?.username || '?').charAt(0).toUpperCase();
+  }
+
+  closeDetails() {
+    this.viewVisible = false;
   }
 }

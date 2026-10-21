@@ -1,7 +1,13 @@
 import { Component, OnInit, OnDestroy, inject, DestroyRef, viewChild, signal } from '@angular/core';
 import { AppCommonModule } from '../../../shared/common.module';
 import { CommonService } from '../../../shared/services/common.service';
-import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormGroup,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { UserService } from '../user.service';
 import { ProductService } from '../../products/products.service';
@@ -14,7 +20,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'app-add-user',
   imports: [AppCommonModule, RadioButtonModule, UserRoles],
   templateUrl: './add-user.html',
-  styleUrl: './add-user.scss'
+  styleUrl: './add-user.scss',
 })
 export class AddUser implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
@@ -49,25 +55,28 @@ export class AddUser implements OnInit, OnDestroy {
   }
 
   constructor() {
-    this.form = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      username: ['', [Validators.required]],
-      firstName: ['', [Validators.required]],
-      lastName: [''],
-      startDate: ['', [Validators.required]],
-      endDate: ['', [Validators.required]],
-      realm: [[], [Validators.required]],
-      customerID: [localStorage.getItem('CustomerID') || ''],
-      _id: [''],
-      mode: ['']
-    }, {
-      validators: this.dateRangeValidator
-    });
+    this.form = this.fb.group(
+      {
+        email: ['', [Validators.required, Validators.email]],
+        username: ['', [Validators.required]],
+        firstName: ['', [Validators.required]],
+        lastName: [''],
+        startDate: ['', [Validators.required]],
+        endDate: ['', [Validators.required]],
+        realm: [[], [Validators.required]],
+        customerID: [localStorage.getItem('CustomerID') || ''],
+        _id: [''],
+        mode: [''],
+      },
+      {
+        validators: this.dateRangeValidator,
+      },
+    );
 
     this.subscriptions.push(
-      this.form.get('email')!.valueChanges.subscribe(value => {
+      this.form.get('email')!.valueChanges.subscribe((value) => {
         this.form.patchValue({ username: value });
-      })
+      }),
     );
   }
 
@@ -114,23 +123,23 @@ export class AddUser implements OnInit, OnDestroy {
     this.showRealm = dataPassed?.showRealm !== false;
     this.realmOptional = this.showRealm && !!dataPassed?.hasIdentity;
 
-    if (this.showRealm) {
-      if (dataPassed?.availableRealms?.length) {
-        this.realms = dataPassed.availableRealms;
-      } else {
-        this.getRealmList();
-      }
+      if (this.showRealm) {
+        if (dataPassed?.availableRealms?.length) {
+          this.realms = dataPassed.availableRealms;
+        } else {
+          this.getRealmList();
+        }
 
       if (this.realmOptional) {
         this.form.get('realm')?.clearValidators();
         this.form.get('realm')?.updateValueAndValidity();
       }
-    } else {
-      this.realms = [];
-      this.form.get('realm')?.clearValidators();
-      this.form.get('realm')?.setValue([]);
-      this.form.get('realm')?.updateValueAndValidity();
-    }
+      } else {
+        this.realms = [];
+        this.form.get('realm')?.clearValidators();
+        this.form.get('realm')?.setValue([]);
+        this.form.get('realm')?.updateValueAndValidity();
+      }
 
     if (dataPassed) {
       this.mode = dataPassed.mode;
@@ -206,7 +215,7 @@ export class AddUser implements OnInit, OnDestroy {
   }
 
   markFormGroupTouched(formGroup: FormGroup) {
-    Object.values(formGroup.controls).forEach(control => {
+    Object.values(formGroup.controls).forEach((control) => {
       control.markAsTouched();
       if (control instanceof FormGroup) {
         this.markFormGroupTouched(control);
@@ -224,31 +233,34 @@ export class AddUser implements OnInit, OnDestroy {
       endDate: new Date(data.end_date),
       realm: this.getRealmIds(data.realm ?? []),
       mode: this.mode,
-      _id: data._id
+      _id: data._id,
     });
   }
 
   getProductsList() {
     this.subscriptions.push(
       this.productService.getProductsForDD().subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData.status) {
             this.products = resData.data;
           } else {
             this.commonService.showError('Products', resData.message);
           }
         },
-        error: err => {
-          this.commonService.showError('Products', err.error?.message ?? 'Something went wrong, Please try again!');
+        error: (err) => {
+          this.commonService.showError(
+            'Products',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
         },
-      })
+      }),
     );
   }
 
   getRealmList() {
     this.subscriptions.push(
       this.realmService.getRealmsForDD({ customer: localStorage.getItem('CustomerID') }).subscribe({
-        next: resData => {
+        next: (resData) => {
           if (resData.status) {
             this.realms = resData.data;
             this.syncSelectedRealms();
@@ -256,14 +268,17 @@ export class AddUser implements OnInit, OnDestroy {
             this.commonService.showError('Realm', resData.message);
           }
         },
-        error: err => {
-          this.commonService.showError('Realm', err.error?.message ?? 'Something went wrong, Please try again!');
+        error: (err) => {
+          this.commonService.showError(
+            'Realm',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          );
         },
-      })
+      }),
     );
   }
 
   ngOnDestroy() {
-    this.subscriptions.forEach(sub => sub?.unsubscribe());
+    this.subscriptions.forEach((sub) => sub?.unsubscribe());
   }
 }

@@ -5,12 +5,12 @@ import { IdentitySetup } from '../identity-setup/identity-setup';
 import { ProductFamily } from '../../shared/utils/product-family.util';
 import { CommonService } from '../../shared/services/common.service';
 import { SodAccess, SodProductAccess } from '../sod-access/sod-access';
+import { SqlguruSetup } from '../sqlguru-setup/sqlguru-setup';
 
-type SetupTab = 'realm' | 'identity' | 'sodAccess';
-
+type SetupTab = 'realm' | 'identity' | 'sodAccess' | 'sqlguru';
 @Component({
   selector: 'app-setup-configurations',
-  imports: [AppCommonModule, Realm, IdentitySetup, SodAccess],
+  imports: [AppCommonModule, Realm, IdentitySetup, SqlguruSetup, SodAccess],
   templateUrl: './setup-configurations.html',
   styleUrl: './setup-configurations.scss',
 })
@@ -31,10 +31,24 @@ export class SetupConfigurations implements OnInit {
   realmCmp = viewChild<Realm>('realmCmp');
   identityCmp = viewChild<IdentitySetup>('identityCmp');
 
-  submitEvent = output<{ realms: any[]; identity: any; accessTree: any[] | null; sodAccess: SodProductAccess[]; }>();
+  submitEvent = output<{
+    realms: any[]; identity: any; accessTree: any[] | null; sqlguruMenu: any[] | null;
+    sodAccess: SodProductAccess[];
+  }>();
   mode = input<'add' | 'view' | 'update'>('add');
   initialIdentity = input<any>(null);
   initialAccess = input<any[] | null>(null);
+
+
+
+  sqlguruEnabled = input(false);
+  initialSqlguruMenu = input<any[] | null>(null);
+  sqlguruCmp = viewChild<SqlguruSetup>('sqlguruCmp');
+
+  get hasSqlguru() {
+    return this.sqlguruEnabled();
+  }
+
 
   initialSodAccess = input<SodProductAccess[]>([]);
   sodAccessCmp = viewChild<SodAccess>('sodAccessCmp');
@@ -44,6 +58,7 @@ export class SetupConfigurations implements OnInit {
     realm: 'SOD Setup',
     sodAccess: 'SOD Access',
     identity: 'Identity Setup',
+    sqlguru: 'SQL Guru Setup'
   };
 
   get tabOrder(): SetupTab[] {
@@ -62,9 +77,9 @@ export class SetupConfigurations implements OnInit {
 
   ngOnInit() {
     document.querySelector('.add-screen')?.scrollIntoView({ block: 'start' });
-
     if (this.hasSod) this.activeTab = 'realm';
     else if (this.hasIdentity) this.activeTab = 'identity';
+    else if (this.hasSqlguru) this.activeTab = 'sqlguru';
     this.visitedTabs.add(this.activeTab);
   }
 
@@ -73,8 +88,8 @@ export class SetupConfigurations implements OnInit {
   }
 
   setTab(tab: SetupTab) {
-    this.activeTab = tab;            // your existing line(s)
-    this.visitedTabs.add(tab);       // ← add
+    this.activeTab = tab;
+    this.visitedTabs.add(tab);
   }
 
   back() {
@@ -111,6 +126,7 @@ export class SetupConfigurations implements OnInit {
         identity: this.initialIdentity(),
         accessTree: this.initialAccess(),
         sodAccess: this.hasSod ? (this.sodAccessCmp()?.getAccess() ?? []) : [],
+        sqlguruMenu: this.initialSqlguruMenu(),
       });
       return;
     }
@@ -156,6 +172,7 @@ export class SetupConfigurations implements OnInit {
       identity: this.hasIdentity ? this.identityCmp()?.getPayload() : null,
       accessTree: this.hasIdentity ? (this.identityCmp()?.getAccessTree() ?? null) : null,
       sodAccess: this.hasSod ? (this.sodAccessCmp()?.getAccess() ?? []) : [],
+      sqlguruMenu: this.hasSqlguru ? (this.sqlguruCmp()?.getMenuList() ?? null) : null,
     });
   }
 
@@ -171,6 +188,10 @@ export class SetupConfigurations implements OnInit {
         const cmp = this.identityCmp();
         cmp?.markSubmitted();
         return cmp ? cmp.getValidationError() : 'Open the Identity Setup tab and complete it.';
+      }
+      case 'sqlguru': {
+        const cmp = this.sqlguruCmp();
+        return cmp ? cmp.getValidationError() : 'Open the SQL Guru Setup tab and complete it.';
       }
     }
   }
