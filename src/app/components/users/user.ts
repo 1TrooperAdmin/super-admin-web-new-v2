@@ -149,6 +149,9 @@ export class User implements OnInit, OnDestroy {
         { name: 'End Date', key: 'end_date', width: '10%' },
         { name: 'Action', key: 'action', width: '10%' },
       ];
+       if (!this.showRealm()) {
+        this.tableColumns = this.tableColumns.filter((c) => c.key !== 'realm');
+      }
     }
 
     if (this.deferred()) {
@@ -414,11 +417,17 @@ statusChange(ev: any, data: any) {
   }
   showDialog(dialogFor: string, data: any = {}) {
     const dataForModal = {
-      mode: dialogFor,
       ...data,
+      mode: dialogFor,
       availableRealms: this.availableRealms(),
       showRealm: this.showRealm(),
+      pendingEmails: this.deferred()
+        ? this.pendingUsers
+            .filter((u) => u._tempId !== data._tempId)
+            .map((u) => (u.email ?? '').toLowerCase())
+        : [],
     };
+
     this.ref = this.dialogService.open(AddUser, {
       header: `${dialogFor} User`,
       width: '50vw',
@@ -430,10 +439,23 @@ statusChange(ev: any, data: any) {
 
     this.ref?.onClose.subscribe((formData: any) => {
       if (!formData) return;
-      if (this.deferred()) this.addPendingUser(formData);
-      else if (formData.mode === 'Add') this.create(formData);
+      if (this.deferred()) {
+        formData.mode === 'Update'
+          ? this.updatePendingUser(data._tempId, formData)
+          : this.addPendingUser(formData);
+        return;
+      }
+      if (formData.mode === 'Add') this.create(formData);
       else if (formData.mode === 'Update') this.update(formData);
     });
+  }
+
+  private updatePendingUser(tempId: string, formData: any) {
+    this.pendingUsers = this.pendingUsers.map((u) =>
+      u._tempId === tempId ? { ...formData, _tempId: tempId } : u,
+    );
+    this.syncPendingUsersToTable();
+    this.pendingUsersChanged.emit(this.pendingUsers);
   }
 
   private addPendingUser(formData: any) {

@@ -52,4 +52,8 @@ export class UserService {
   getOrganizationUsers(id: string): Observable<any> {
   return this.webservice.get(`user/organization-users/${id}`);
   }
+
+    checkUserExists(data: { username?: string; email?: string; excludeId?: string }) {
+    return this.webservice.post('user/check-userName', data);
+  }
 }

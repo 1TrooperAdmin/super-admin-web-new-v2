@@ -6,6 +6,12 @@
                 <div class="field">
                     <label class="field-label">Email*</label>
                     <input pInputText formControlName="email" class="w-full" />
+                    @if (formAbsCtrl['email'].pending) {
+                    <small class="hint-text">Checking availability...</small>
+                    }
+                    @if (formAbsCtrl['email'].errors?.['userExists']) {
+                    <small class="invalid">User already exists with this email / username!</small>
+                    }
                     @if ((formSubmitted || formAbsCtrl['email'].touched) && formAbsCtrl['email'].errors) {
                     <small class="invalid">
                         @if (formAbsCtrl['email'].errors?.['required']) { Email is required! }

@@ -1,17 +1,20 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { AppCommonModule } from '../../../shared/common.module';
 import { CommonService } from '../../../shared/services/common.service';
+import { catchError, filter, map, switchMap, take, tap } from 'rxjs/operators';
+
 import {
   AbstractControl,
   FormBuilder,
   FormGroup,
   ValidationErrors,
   Validators,
+  AsyncValidatorFn
 } from '@angular/forms';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { UserService } from '../user.service';
 import { ProductService } from '../../products/products.service';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription, of, timer } from 'rxjs';
 import { RealmService } from '../../realm/realm.service';
 import { RadioButtonModule } from 'primeng/radiobutton';
 @Component({
@@ -39,6 +42,9 @@ export class AddUser implements OnInit, OnDestroy {
   realms: any;
   showRealm = true;
 
+  private originalEmail = '';
+  private pendingEmails: string[] = [];
+
   get formAbsCtrl(): { [key: string]: AbstractControl } {
     return this.form.controls;
   }
@@ -46,7 +52,7 @@ export class AddUser implements OnInit, OnDestroy {
   constructor() {
     this.form = this.fb.group(
       {
-        email: ['', [Validators.required, Validators.email]],
+        email: ['', [Validators.required, Validators.email], [this.uniqueUserValidator()]],
         username: ['', [Validators.required]],
         firstName: ['', [Validators.required]],
         lastName: [''],
@@ -108,6 +114,7 @@ export class AddUser implements OnInit, OnDestroy {
     this.getProductsList();
 
     const dataPassed = this.config.data;
+    this.pendingEmails = dataPassed?.pendingEmails ?? [];
     this.showRealm = dataPassed?.showRealm !== false;
 
     if (this.showRealm) {
@@ -141,6 +148,34 @@ export class AddUser implements OnInit, OnDestroy {
     readonly ? this.form.disable() : this.form.enable();
   }
 
+    private uniqueUserValidator(): AsyncValidatorFn {
+    return (control: AbstractControl): Observable<ValidationErrors | null> => {
+      const value = (control.value ?? '').toString().trim().toLowerCase();
+      if (!value) return of(null);
+      if (this.originalEmail && value === this.originalEmail.toLowerCase()) return of(null);
+
+      if (this.pendingEmails.includes(value)) {
+        this.commonService.showError('User', 'User already exists!');
+        return of({ userExists: true });
+      }
+
+      return timer(400).pipe(
+        switchMap(() =>
+          this.userService.checkUserExists({
+            username: value,
+            email: value,
+            excludeId: this.form.get('_id')?.value || undefined,
+          }),
+        ),
+        map((res: any) => (res?.status ? null : { userExists: true })),
+        catchError((err) => of(err?.status === 409 ? { userExists: true } : null)),
+        tap((errors) => {
+          if (errors) this.commonService.showError('User', 'User already exists!');
+        }),
+      );
+    };
+  }
+
   dateRangeValidator(control: AbstractControl): ValidationErrors | null {
     const startDate = control.get('startDate')?.value;
     const endDate = control.get('endDate')?.value;
@@ -153,11 +188,19 @@ export class AddUser implements OnInit, OnDestroy {
 
   submitForm() {
     this.formSubmitted = true;
+    if (this.form.pending) {
+      this.form.statusChanges
+        .pipe(filter((s) => s !== 'PENDING'), take(1))
+        .subscribe(() => this.submitForm());
+      return;
+    }
     if (this.form.valid) {
       this.ref.close(this.form.value);
     } else {
       this.markFormGroupTouched(this.form);
-      this.commonService.showError('Validation Failed', 'Please enter valid details!');
+      if (!this.form.get('email')?.hasError('userExists')) {
+        this.commonService.showError('Validation Failed', 'Please enter valid details!');
+      }
     }
   }
 
@@ -179,6 +222,7 @@ export class AddUser implements OnInit, OnDestroy {
   }
 
   patchForm(data: any) {
+    this.originalEmail = data.email ?? '';
     this.form.patchValue({
       email: data.email,
       username: data.username,

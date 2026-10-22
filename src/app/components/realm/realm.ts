@@ -44,9 +44,9 @@ export class Realm implements OnInit, OnDestroy {
   embedded = input(false);
 
   deferred = input(false);
-initialRealms = input<any[]>([]);
-realmsChanged = output<any[]>();
-availableProducts = input<any[]>([]);
+  initialRealms = input<any[]>([]);
+  realmsChanged = output<any[]>();
+  availableProducts = input<any[]>([]);
   rowPerPage = [20, 50, 100];
   searchStr = new FormControl('');
 
@@ -111,8 +111,8 @@ availableProducts = input<any[]>([]);
 
     this.ref = this.dialogService.open(AddRealm, {
       header: `${dialogFor} Realm`,
-  width: '650px',
-  contentStyle: { overflow: 'visible', 'max-height': 'none' },
+      width: '650px',
+      contentStyle: { overflow: 'visible', 'max-height': 'none' },
       modal: true,
       closable: true,
       maximizable: false,
