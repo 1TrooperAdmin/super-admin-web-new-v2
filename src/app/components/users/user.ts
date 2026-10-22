@@ -247,7 +247,7 @@ export class User implements OnInit, OnDestroy {
       username: this.form.get('username')?.value,
       firstname: this.form.get('firstname')?.value,
       email: this.form.get('email')?.value,
-      products: this.form.get('products')?.value,
+      products: this.form.get('products')?.value?.length ? this.form.get('products')?.value : null,
       status: this.form.get('status')?.value,
       startDate: this.form.get('start_date')?.value,
       endDate: this.form.get('end_date')?.value,
