@@ -70,18 +70,12 @@ p-table.list-table {
         word-break: break-word;
 
         &:nth-child(n) {
-          // float: left;
           font-size: 14px;
-          // padding: 5px 10px;
           border: 0.5px solid #0b00001a;
           height: 35px;
         }
 
         div {
-          // overflow: hidden;
-          // text-overflow: ellipsis;
-          // white-space: nowrap;
-
           &.toggle-td {
             margin-top: -2px;
           }
