@@ -31,16 +31,13 @@
                 <div class="input-group mt-4">
                     <span class="p-float-label">
                         <input pInputText formControlName="dataSourceURL" />
-                        <label>Data Source URL*</label>
+                        <label>Data Source URL</label>
                     </span>
                     @if ((formSubmitted || formAbsCtrl['dataSourceURL'].touched) && formAbsCtrl['dataSourceURL'].errors)
                     {
                     <div class="mt-1">
-                        @if (formAbsCtrl['dataSourceURL'].errors?.['required']) {
-                        <small class="invalid">Data Source URL is required!</small>
-                        }
                         @if (formAbsCtrl['dataSourceURL'].errors?.['pattern']) {
-                        <small class="invalid">Please provide valid URL!</small>
+                        <small class="invalid">Please provide a valid URL!</small>
                         }
                     </div>
                     }
@@ -68,15 +65,12 @@
                 <div class="input-group mt-4">
                     <span class="p-float-label">
                         <input pInputText formControlName="amazonS3URL" />
-                        <label>Amazon S3 URL*</label>
+                        <label>Amazon S3 URL</label>
                     </span>
                     @if ((formSubmitted || formAbsCtrl['amazonS3URL'].touched) && formAbsCtrl['amazonS3URL'].errors) {
                     <div class="mt-1">
-                        @if (formAbsCtrl['amazonS3URL'].errors?.['required']) {
-                        <small class="invalid">s3 URL is required!</small>
-                        }
                         @if (formAbsCtrl['amazonS3URL'].errors?.['pattern']) {
-                        <small class="invalid">Please provide valid URL!</small>
+                        <small class="invalid">Please provide a valid URL!</small>
                         }
                     </div>
                     }

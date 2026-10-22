@@ -1,0 +1,41 @@
+<div class="sqlguru-setup">
+  <p-treetable
+    [value]="nodes"
+    styleClass="menu-access-table"
+    [tableStyle]="{ 'table-layout': 'fixed', width: '100%' }">
+
+    <ng-template #header>
+      <tr>
+        <th class="col-menu">Menu</th>
+        <th class="col-enabled">Enabled</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-rowNode let-rowData="rowData">
+      <tr
+        [ttRow]="rowNode"
+        [class.is-child]="rowNode.level > 0"
+        [class.is-off]="!rowData.enabled">
+        <td class="col-menu">
+          <div class="menu-cell">
+            <p-treetable-toggler [rowNode]="rowNode"></p-treetable-toggler>
+            <span class="menu-label">{{ rowData.label }}</span>
+          </div>
+        </td>
+        <td class="col-enabled">
+          <p-toggleswitch
+            [ngModel]="rowData.enabled"
+            [disabled]="readonly()"
+            (onChange)="onToggle(rowNode.node, $event.checked)">
+          </p-toggleswitch>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="2" class="empty-cell">No menus available</td>
+      </tr>
+    </ng-template>
+  </p-treetable>
+</div>

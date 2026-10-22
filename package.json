@@ -3,8 +3,14 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve --proxy-config proxy.config.json",
+    "start": "ng serve",
+    "start:stag": "ng serve -c stag",
+    "start:uat": "ng serve -c uat",
     "build": "ng build",
+    "build:dev": "ng build -c development",
+    "build:stag": "ng build -c stag",
+    "build:uat": "ng build -c uat",
+    "build:prod": "ng build -c production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

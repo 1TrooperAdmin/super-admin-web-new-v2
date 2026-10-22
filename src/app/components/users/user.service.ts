@@ -4,7 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { WebService } from '../../shared/services/web.service';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environements/environment.dev';
+import { environment } from '../../../environements/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -31,10 +31,6 @@ export class UserService {
     return this.webservice.post('user/', data);
   }
 
-  getRole(data: any): Observable<any> {
-    return this.webservice.post('role/', data);
-  }
-
   getAllUsersByCustomer(data: any): Observable<any> {
     return this.webservice.get(`user/all-user?customer=${data.customer}`);
   }
@@ -51,5 +47,9 @@ export class UserService {
     if (endDate) requestData.endDate = endDate;
     requestData.status = status;
     return this.webservice.post('user/updateStatus', requestData);
+  }
+
+  getOrganizationUsers(id: string): Observable<any> {
+  return this.webservice.get(`user/organization-users/${id}`);
   }
 }

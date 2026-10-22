@@ -1,0 +1,53 @@
+<div class="card h-full">
+  <p-treetable [value]="treeData" [scrollable]="true" (onNodeExpand)="onNodeExpand($event)"
+    (onNodeCollapse)="onNodeCollapse($event)">
+
+    <ng-template #header>
+      <tr>
+        @for (col of displayColumns; track col.key) {
+        <th [style.width]="col.width">{{ col.name }}</th>
+        }
+      </tr>
+    </ng-template>
+
+    <ng-template #emptymessage>
+      <tr>
+        <td [attr.colspan]="displayColumns.length">
+          <div class="flex flex-column align-items-center justify-content-center py-5">
+            <img src="images/no_record_found.svg" alt="No data" class="mb-5 image-size-no-data" />
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-rowNode let-rowData="rowData">
+      <tr [ttRow]="rowNode">
+        <td [style.width]="displayColumns[0].width">
+          <p-treetable-toggler [rowNode]="rowNode"></p-treetable-toggler>
+          {{ rowData.accessPage }}
+        </td>
+
+        @if (displayColumns[2]) {
+        <td [style.width]="displayColumns[2].width">
+          <p-toggleswitch class="toggleButton" [ngModel]="normalizeToBoolean(rowData.view)"
+            (onChange)="onToggle($event, rowData, 'view', rowNode)"
+            [disabled]="disabled || isParentDisabled(rowNode, 'view')"
+            [style.pointer-events]="(disabled || isParentDisabled(rowNode, 'view')) ? 'none' : 'auto'">
+          </p-toggleswitch>
+        </td>
+        }
+
+        @if (displayColumns[1]) {
+        <td [style.width]="displayColumns[1].width">
+          <p-toggleswitch class="toggleButton" [ngModel]="normalizeToBoolean(rowData.edit)"
+            (onChange)="onToggle($event, rowData, 'edit', rowNode)"
+            [disabled]="disabled || isParentDisabled(rowNode, 'edit') || !normalizeToBoolean(rowData.view)"
+            [style.pointer-events]="(disabled || isParentDisabled(rowNode, 'edit') || !normalizeToBoolean(rowData.view)) ? 'none' : 'auto'">
+          </p-toggleswitch>
+        </td>
+        }
+      </tr>
+    </ng-template>
+
+  </p-treetable>
+</div>

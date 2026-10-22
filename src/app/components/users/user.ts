@@ -40,6 +40,12 @@ export class User implements OnInit, OnDestroy {
   customers: any[] = [];
   products: any[] = [];
 
+  deferred = input(false);
+  initialPendingUsers = input<any[]>([]);
+  pendingUsersChanged = output<any[]>();
+
+  pendingUsers: any[] = [];
+
   ref: DynamicDialogRef | null = null;
   private subscriptions: Subscription[] = [];
   popup = false;
@@ -47,6 +53,11 @@ export class User implements OnInit, OnDestroy {
 
   allColumnsSelected: boolean = false;
   someColumnsSelected: boolean = false;
+
+  viewVisible = false;
+  selectedUser = signal<any | null>(null);
+  orgUsers = signal<any[]>([]);
+  orgUsersLoading = signal(false);
 
   isViewMode = false;
   filterDialog = false;
@@ -56,21 +67,30 @@ export class User implements OnInit, OnDestroy {
   ];
   selectedColumns: any[] = [];
 
+  mode = input<'add' | 'view' | 'update'>('add');
+
   visible = false;
-  rowPerPage = [20, 50, 100];
+  rowPerPage = [10, 20, 50];
   first = signal(0);
   pageSize = 10;
-  limit = 20;
+  limit = 10;
   offset = 0;
   currentPage = 1;
   selectedUserProducts: any[] = [];
   currentRowData: any;
   tableColumns: any[] = [];
   filteredTableColumns: any[] = [];
+  sortField = '';
+  sortOrder = 1;
+  availableRealms = input<any[]>([]);
+  showRealm = input(true);
 
   data = signal<any[]>([]);
   totalRecords = signal(0);
   loading = signal(false);
+
+  identityRoleId = input<string | null>(null);
+  hasSqlguru = input(false);
 
   constructor() {
     this.form = this.fb.group({
@@ -88,7 +108,6 @@ export class User implements OnInit, OnDestroy {
       updatedAt: [''],
     });
   }
-
   ngOnInit() {
     this.subscriptions.push(
       this.route.params.subscribe((params) => {
@@ -113,9 +132,11 @@ export class User implements OnInit, OnDestroy {
         { name: 'Status', key: 'status', width: '8%', selected: true },
         { name: 'Updated at', key: 'updatedAt', width: '8%', selected: false },
         { name: 'Updated by', key: 'updatedBy', width: '8%', selected: false },
+        { name: 'Actions', key: 'action', width: '6%', selected: true }
       ];
-      this.filteredTableColumns = this.tableColumns.filter((column) => column.key !== 'sno');
-      this.selectedColumns = this.tableColumns.filter((column) => column.selected);
+      
+    this.filteredTableColumns = this.tableColumns.filter(c => c.key !== 'sno' && c.key !== 'action');
+    this.selectedColumns = this.filteredTableColumns.filter(c => c.selected); 
     } else {
       this.tableColumns = [
         { name: '#', key: 'sno', width: '5%' },
@@ -128,6 +149,12 @@ export class User implements OnInit, OnDestroy {
         { name: 'End Date', key: 'end_date', width: '10%' },
         { name: 'Action', key: 'action', width: '10%' },
       ];
+    }
+
+    if (this.deferred()) {
+      this.pendingUsers = [...this.initialPendingUsers()];
+      this.syncPendingUsersToTable();
+      return;
     }
 
     this.subscriptions.push(
@@ -188,10 +215,11 @@ export class User implements OnInit, OnDestroy {
   isColumnSelected(col: any): boolean {
     return this.selectedColumns.some((c: any) => c.key === col.key);
   }
+  
   private applyColumnSelection(selected: any[]) {
     const selectedKeys = new Set(selected.map((c: any) => c.key));
     this.tableColumns.forEach((col) => {
-      col.selected = selectedKeys.has(col.key);
+      col.selected = col.key === 'sno' || col.key === 'action' || selectedKeys.has(col.key);
     });
   }
 
@@ -237,8 +265,12 @@ export class User implements OnInit, OnDestroy {
       this.userService.getList(reqData).subscribe({
         next: (resData) => {
           if (resData.status) {
+            const rows = (resData.data.users ?? resData.data.user ?? []).map((u: any) => ({
+              ...u,
+              realm: (u.sod_properties?.realm ?? u.realm ?? []).filter((r: any) => r && !r.deleted),
+            }));
             this.totalRecords.set(resData.data.total);
-            this.data.set(resData.data.users);
+            this.data.set(rows);
           } else {
             this.commonService.showError('Users', resData.message);
           }
@@ -254,17 +286,21 @@ export class User implements OnInit, OnDestroy {
     );
   }
 
-  statusChange(ev: any, data: any) {
-    const currentDate = new Date();
-    const endDate = new Date(data.end_date);
-
-    if (ev.checked && endDate.getTime() >= currentDate.getTime()) {
-      this.updateStatus(data._id, true);
-    } else {
-      this.popup = ev.checked && endDate.getTime() < currentDate.getTime();
-      this.currentRowData = data;
-    }
+statusChange(ev: any, data: any) {
+  if (!ev.checked) {
+    this.updateStatus(data._id, false);
+    return;
   }
+
+  const expired = data.end_date && new Date(data.end_date).getTime() < Date.now();
+  if (expired) {
+    this.currentRowData = data;
+    this.endDateUpdate = null;
+    this.popup = true;
+  } else {
+    this.updateStatus(data._id, true);
+  }
+}
 
   saveEndDate() {
     if (this.endDateUpdate && this.currentRowData) {
@@ -285,22 +321,22 @@ export class User implements OnInit, OnDestroy {
       this.userService.updateUserStatus(userId, status, endDate).subscribe({
         next: (resData) => {
           if (resData.status) {
-            this.commonService.showSuccess('Customer', resData.message);
-            this.getList();
+            this.commonService.showSuccess('Users', resData.message);
           } else {
-            this.commonService.showError('Customer', resData.message);
+            this.commonService.showError('Users', resData.message);
           }
+          this.getList();   
         },
         error: (err) => {
           this.commonService.showError(
-            'Customer',
+            'Users',
             err.error?.message ?? 'Something went wrong, Please try again!',
           );
+          this.getList();
         },
       }),
     );
   }
-
   deleteConfirm(event: Event, _id: string) {
     this.confirmationService.confirm({
       target: event.target as EventTarget,
@@ -313,6 +349,30 @@ export class User implements OnInit, OnDestroy {
       rejectIcon: 'none',
       accept: () => this.delete(_id),
     });
+  }
+  getAllProductNames(products: any[]): string {
+    return products.map((product) => product.name).join(', ');
+  }
+  onSort(event: any): void {
+    this.sortField = event.field;
+    this.sortOrder = event.order;
+    const sortedData = [...this.data()].sort((a, b) => {
+      const value1 = a[this.sortField];
+      const value2 = b[this.sortField];
+      if (value1 == null && value2 == null) return 0;
+      if (value1 == null) return -1 * this.sortOrder;
+      if (value2 == null) return 1 * this.sortOrder;
+      if (this.sortField === 'createdAt' || this.sortField === 'updatedAt') {
+        return (new Date(value1).getTime() - new Date(value2).getTime()) * this.sortOrder;
+      }
+      if (typeof value1 === 'number' && typeof value2 === 'number') {
+        return (value1 - value2) * this.sortOrder;
+      }
+      return (
+        String(value1).toLowerCase().localeCompare(String(value2).toLowerCase()) * this.sortOrder
+      );
+    });
+    this.data.set(sortedData);
   }
 
   delete(id: string) {
@@ -353,7 +413,12 @@ export class User implements OnInit, OnDestroy {
     return `${this.selectedColumns.length} column${this.selectedColumns.length > 1 ? 's' : ''} selected`;
   }
   showDialog(dialogFor: string, data: any = {}) {
-    const dataForModal = { mode: dialogFor, ...data };
+    const dataForModal = {
+      mode: dialogFor,
+      ...data,
+      availableRealms: this.availableRealms(),
+      showRealm: this.showRealm(),
+    };
     this.ref = this.dialogService.open(AddUser, {
       header: `${dialogFor} User`,
       width: '50vw',
@@ -363,45 +428,39 @@ export class User implements OnInit, OnDestroy {
       data: dataForModal,
     });
 
-    this.ref?.onClose.subscribe((data: any) => {
-      if (data) {
-        this.getRoles(data, data.mode);
-      }
+    this.ref?.onClose.subscribe((formData: any) => {
+      if (!formData) return;
+      if (this.deferred()) this.addPendingUser(formData);
+      else if (formData.mode === 'Add') this.create(formData);
+      else if (formData.mode === 'Update') this.update(formData);
     });
   }
 
-  getRoles(data: any, mode: string) {
-    const reqData = {
-      customer: data.customerID,
-      product: data.realm[0].product,
-      superUserId: this.storageService.getUser()?._id,
-    };
+  private addPendingUser(formData: any) {
+    this.pendingUsers = [...this.pendingUsers, { ...formData, _tempId: crypto.randomUUID() }];
+    this.syncPendingUsersToTable();
+    this.pendingUsersChanged.emit(this.pendingUsers);
+  }
 
-    this.loader.show();
-    this.subscriptions.push(
-      this.userService.getRole(reqData).subscribe({
-        next: (resData) => {
-          if (resData.status) {
-            const submitReqData = { ...data, role: JSON.stringify(resData.data.roles) };
-            if (mode === 'Add') {
-              this.create(submitReqData);
-            } else if (mode === 'Update') {
-              this.update(submitReqData);
-            }
-          } else {
-            this.commonService.showError('Role', resData.message);
-          }
-        },
-        error: (err) => {
-          this.loader.hide();
-          this.commonService.showError(
-            'Role',
-            err.error?.message ?? 'Something went wrong, Please try again!',
-          );
-        },
-        complete: () => this.loader.hide(),
-      }),
-    );
+  removePendingUser(tempId: string) {
+    this.pendingUsers = this.pendingUsers.filter((u) => u._tempId !== tempId);
+    this.syncPendingUsersToTable();
+    this.pendingUsersChanged.emit(this.pendingUsers);
+  }
+
+  private syncPendingUsersToTable() {
+    const rows = this.pendingUsers.map((u) => ({
+      ...u,
+      firstname: u.firstName,
+      lastname: u.lastName,
+      start_date: u.startDate,
+      end_date: u.endDate,
+      realm: (u.realm ?? [])
+        .map((id: string) => this.availableRealms().find((r) => r._id === id))
+        .filter(Boolean),
+    }));
+    this.data.set(rows);
+    this.totalRecords.set(rows.length);
   }
 
   create(data: any) {
@@ -412,12 +471,16 @@ export class User implements OnInit, OnDestroy {
       realm: JSON.stringify(data.realm),
       start_date: data.startDate,
       end_date: data.endDate,
-      allow_datasource: data.allowDatasource,
       email: data.email,
       customer: data.customerID,
-      role: data.role,
       permissions: data.permissions,
       superUserId: this.storageService.getUser()?._id,
+      sqlguru_properties: this.hasSqlguru()
+        ? JSON.stringify({ userType: 'organization' })
+        : null,
+      identity_properties: this.identityRoleId()
+        ? JSON.stringify({ roleId: this.identityRoleId() })
+        : null,
     };
 
     this.loader.show();
@@ -451,10 +514,8 @@ export class User implements OnInit, OnDestroy {
       realm: JSON.stringify(data.realm),
       start_date: data.startDate,
       end_date: data.endDate,
-      allow_datasource: data.allowDatasource,
       email: data.email,
       customer: data.customerID,
-      role: data.role,
       permissions: data.permissions,
       superUserId: this.storageService.getUser()?._id,
       _id: data._id,
@@ -493,6 +554,28 @@ export class User implements OnInit, OnDestroy {
     this.getList();
   }
   goToNext() {
+    if (this.deferred()) {
+      if (!this.pendingUsers.length) {
+        this.commonService.showError(
+          'Validation Failed',
+          'Please create at least one User before completing.',
+        );
+        return;
+      }
+      this.submitEvent.emit(this.pendingUsers);
+      return;
+    }
+
+    if (this.loading()) {
+      return;
+    }
+    if (!this.data() || this.data().length === 0) {
+      this.commonService.showError(
+        'Validation Failed',
+        'Please create at least one User before completing.',
+      );
+      return;
+    }
     this.submitEvent.emit('complete');
   }
   goToPre() {
@@ -540,5 +623,42 @@ export class User implements OnInit, OnDestroy {
       .map((id: string) => this.products.find((p) => p._id === id)?.name)
       .filter(Boolean)
       .join(', ');
+  }
+
+  openUserDetails(row: any) {
+    this.selectedUser.set(row);
+    this.orgUsers.set([]);
+    this.viewVisible = true;
+    if (row.sqlguru_properties?.userType === 'organization') {
+      this.loadOrgUsers(row._id);
+    }
+  }
+
+  private loadOrgUsers(orgId: string) {
+    this.orgUsersLoading.set(true);
+    this.subscriptions.push(
+      this.userService.getOrganizationUsers(orgId).subscribe({
+        next: (res) => {
+          if (res.status) this.orgUsers.set(res.data.users ?? []);
+          else this.commonService.showError('Organization Users', res.message);
+        },
+        error: (err) =>
+          this.commonService.showError(
+            'Organization Users',
+            err.error?.message ?? 'Something went wrong, Please try again!',
+          ),
+        complete: () => this.orgUsersLoading.set(false),
+      }),
+    );
+  }
+
+  getInitials(u: any): string {
+    const f = (u?.firstname || '').trim().charAt(0);
+    const l = (u?.lastname || '').trim().charAt(0);
+    return (f + l).toUpperCase() || (u?.username || '?').charAt(0).toUpperCase();
+  }
+
+  closeDetails() {
+    this.viewVisible = false;
   }
 }

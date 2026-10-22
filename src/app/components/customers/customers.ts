@@ -47,9 +47,9 @@ export class Customers implements OnInit {
   selectedColumns: TableColumn[] = [];
   filteredTableColumns: TableColumn[] = [];
 
-  rowPerPage = [20, 50, 100];
+  rowPerPage = [10, 20, 50];
   first = 0;
-  limit = 20;
+  limit = 10;
   offset = 0;
   searchStr = new FormControl('');
   statusFilter: string = 'all';
@@ -59,6 +59,8 @@ export class Customers implements OnInit {
   data = signal<any[]>([]);
   totalRecords = signal(0);
   loading = signal(false);
+  sortField = '';
+  sortOrder = 1;
 
   statusOptions = [
     { label: 'Active', value: 'active' },
@@ -70,7 +72,7 @@ export class Customers implements OnInit {
       name: [''],
       contact_person: [''],
       email: [''],
-      mobile: [],
+      phone: [],
       status: [''],
       createdAt: [],
       createdBy: [],
@@ -83,7 +85,7 @@ export class Customers implements OnInit {
       { name: 'Name', key: 'name', width: '10%', selected: true },
       { name: 'Contact Person', key: 'contact_person', width: '12%', selected: true },
       { name: 'Email', key: 'email', width: '10%', selected: true },
-      { name: 'Contact', key: 'mobile', width: '10%', selected: true },
+      { name: 'Contact', key: 'phone', width: '10%', selected: true },
       { name: 'Status', key: 'status', width: '10%', selected: false },
       { name: 'Created At', key: 'createdAt', width: '8%', selected: true },
       { name: 'Updated At', key: 'updatedAt', width: '8%', selected: false },
@@ -218,7 +220,7 @@ export class Customers implements OnInit {
       name: this.form.get('name')?.value,
       contactPerson: this.form.get('contact_person')?.value,
       email: this.form.get('email')?.value,
-      mobile: this.form.get('mobile')?.value,
+      phone: this.form.get('phone')?.value,
       status: this.form.get('status')?.value || this.statusFilter,
       createdAt: this.form.get('createdAt')?.value,
       createdBy: this.form.get('createdBy')?.value,
@@ -299,6 +301,28 @@ export class Customers implements OnInit {
     this.getList();
   }
 
+  onSort(event: any): void {
+    this.sortField = event.field;
+    this.sortOrder = event.order;
+    const sortedData = [...this.data()].sort((a, b) => {
+      const value1 = a[this.sortField];
+      const value2 = b[this.sortField];
+      if (value1 == null && value2 == null) return 0;
+      if (value1 == null) return -1 * this.sortOrder;
+      if (value2 == null) return 1 * this.sortOrder;
+      if (this.sortField === 'createdAt' || this.sortField === 'updatedAt') {
+        return (new Date(value1).getTime() - new Date(value2).getTime()) * this.sortOrder;
+      }
+      if (typeof value1 === 'number' && typeof value2 === 'number') {
+        return (value1 - value2) * this.sortOrder;
+      }
+      return (
+        String(value1).toLowerCase().localeCompare(String(value2).toLowerCase()) * this.sortOrder
+      );
+    });
+
+    this.data.set(sortedData);
+  }
   statusChange(ev: any, id: string): void {
     this.customerService
       .statusUpdate({ _id: id, status: ev.checked })

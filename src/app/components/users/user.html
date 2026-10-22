@@ -1,7 +1,7 @@
 <div class="view-screen h-full">
-    <div class="card mx-2 header-container" [ngClass]="{'h-50': from() === 'customer'}">
-        <div class="row flex p-2 justify-content-between">
-            <div class="flex align-items-center font-bold">USER</div>
+    <div class="mx-2 header-container" [ngClass]="{'header-compact': from() === 'customer'}">
+        <div class="table-name">
+            <span class="table-title">USER</span>
 
             @if (from() === 'customer') {
             <div class="action-container">
@@ -13,47 +13,42 @@
         </div>
 
         @if (from() !== 'customer') {
-        <div class="row flex p-2 justify-content-between">
-            <div class="flex align-items-center font-bold"></div>
-            <form [formGroup]="form">
-                <div class="action-container flex align-items-center">
-                    <div class="input-group mr-3">
-                        <button pButton type="button" icon="pi pi-filter" (click)="openFilterDialog()">Filter</button>
-                    </div>
-                    <div class="input-group mr-3">
-                        <p-select [options]="filteredTableColumns" [(ngModel)]="selectedColumns"
-                            [ngModelOptions]="{standalone: true}" [multiple]="true" optionLabel="name" appendTo="body"
-                            placeholder="Select a column" (onChange)="onColumnSelectionChange($event)"
-                            styleClass="column-select-trigger">
+        <form [formGroup]="form">
+            <div class="filter-row flex align-items-center justify-content-end flex-wrap gap-2">
+                <button pButton type="button" icon="pi pi-filter" (click)="openFilterDialog()"
+                    class="p-button-sm">Filter</button>
 
-                            <ng-template #header>
-                                <div class="p-3 flex align-items-center gap-2">
-                                    <p-checkbox inputId="selectAllColumns" [ngModel]="allColumnsSelectedGetter"
-                                        [binary]="true" [ngModelOptions]="{standalone: true}"
-                                        [indeterminate]="someColumnsSelectedGetter"
-                                        (ngModelChange)="onToggleAllColumns($event)" />
-                                    <label for="selectAllColumns" class="cursor-pointer select-none">Select All</label>
-                                </div>
-                            </ng-template>
+                <p-select [options]="filteredTableColumns" [(ngModel)]="selectedColumns"
+                    [ngModelOptions]="{standalone: true}" [multiple]="true" optionLabel="name" appendTo="body"
+                    placeholder="Select a column" (onChange)="onColumnSelectionChange($event)"
+                    styleClass="column-select-trigger">
 
-                            <ng-template let-col #item>
-                                <div class="flex items-center gap-2">
-                                    <p-checkbox [ngModel]="isColumnSelected(col)" [binary]="true" [tabindex]="-1"
-                                        [readonly]="true" [ngModelOptions]="{standalone: true}" />
-                                    <span>{{ col.name }}</span>
-                                </div>
-                            </ng-template>
+                    <ng-template #header>
+                        <div class="p-3 select-all-row">
+                            <p-checkbox inputId="selectAllColumns" [ngModel]="allColumnsSelectedGetter" [binary]="true"
+                                [ngModelOptions]="{standalone: true}" [indeterminate]="someColumnsSelectedGetter"
+                                (ngModelChange)="onToggleAllColumns($event)" />
+                            <label for="selectAllColumns" class="cursor-pointer select-none">Select All</label>
+                        </div>
+                    </ng-template>
 
-                            <ng-template #selectedItem>
-                                <span>{{ getSelectedColumnsLabel() }}</span>
-                            </ng-template>
-                        </p-select>
-                    </div>
-                    <button pButton type="button" (click)="resetSearch()" severity="secondary"
-                        class="p-button-sm">Reset</button>
-                </div>
-            </form>
-        </div>
+                    <ng-template let-col #item>
+                        <div class="flex items-center gap-2">
+                            <p-checkbox [ngModel]="isColumnSelected(col)" [binary]="true" [tabindex]="-1"
+                                [readonly]="true" [ngModelOptions]="{standalone: true}" />
+                            <span>{{ col.name }}</span>
+                        </div>
+                    </ng-template>
+
+                    <ng-template #selectedItem>
+                        <span>{{ getSelectedColumnsLabel() }}</span>
+                    </ng-template>
+                </p-select>
+
+                <button pButton type="button" (click)="resetSearch()" severity="secondary"
+                    class="p-button-sm">Reset</button>
+            </div>
+        </form>
         }
     </div>
 
@@ -75,7 +70,7 @@
                                 [class.text-center]="col.key === 'sno'">
                                 <div class="d-inline">
                                     <span>{{ col.name }}</span>
-                                    @if (!['sno','action','desc','realm','start_date','end_date'].includes(col.key)) {
+                                    @if (!['sno','action','desc','realm','start_date','end_date','products','status'].includes(col.key)) {
                                     <p-sort-icon [field]="col.key"></p-sort-icon>
                                     }
                                 </div>
@@ -119,6 +114,10 @@
                                 <div class="action-td">
                                     <i class="pi pi-eye" pTooltip="View" tooltipPosition="bottom"
                                         (click)="viewDialog(row, 'View')"></i>
+                                    @if (!isViewMode && !deferred()) {
+                                    <i class="pi pi-pencil ms-2" pTooltip="Edit" tooltipPosition="bottom"
+                                        (click)="editDialog(row, 'Update')"></i>
+                                    }
                                 </div>
                                 }
                             </td>
@@ -130,10 +129,12 @@
                         <button pButton type="button" (click)="goToPre()" severity="warn"
                             class="p-button-sm">Previous</button>
                     </ng-template>
+                    @if (mode() === 'add') {
                     <ng-template #paginatorright>
-                        <button pButton type="button" (click)="goToNext()" severity="success"
-                            class="p-button-sm">Complete</button>
+                        <button pButton type="button" (click)="goToNext()" severity="success" class="p-button-sm"
+                            [disabled]="loading() || !data() || data().length === 0">Complete</button>
                     </ng-template>
+                    }
                 </p-table>
             </div>
         </div>
@@ -149,13 +150,15 @@
                         [paginator]="true" [rows]="limit" [showCurrentPageReport]="true"
                         currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
                         [columns]="tableColumns" [rowsPerPageOptions]="rowPerPage" (onPage)="pageChange($event)"
-                        dataKey="_id">
+                        (onSort)="onSort($event)" dataKey="_id">
 
                         <ng-template #header let-columns>
                             <tr>
                                 @for (col of columns; track col.key) {
                                 @if (col.selected) {
-                                <th [pSortableColumn]="col.key" [style.width]="col.width" [style.max-width]="col.width"
+                                <th [pSortableColumn]="col.key"
+                                    [pSortableColumnDisabled]="['sno','action'].includes(col.key)"
+                                    [style.width]="col.width" [style.max-width]="col.width"
                                     [class.text-center]="col.key === 'sno'">
                                     <div class="d-inline">
                                         <span>{{ col.name }}</span>
@@ -257,7 +260,7 @@
                                     @if (col.key === 'sno') {
                                     <div class="text-center" [pTooltip]="first() + rowIndex + 1"
                                         tooltipPosition="bottom">
-                                        {{ first() + rowIndex + 1 }}
+                                        {{ rowIndex +1}}
                                     </div>
                                     }
                                     @if (col.key === 'start_date' || col.key === 'end_date' || col.key === 'createdAt'
@@ -277,19 +280,47 @@
                                             (onChange)="statusChange($event, row)"></p-toggleswitch>
                                     </div>
                                     }
+
                                     @if (col.key === 'products') {
                                     <div class="text-center">
                                         @if (row.customer && row.customer.products?.length) {
-                                        <div class="products-list">
-                                            @for (list of row.customer.products; track list._id; let lastItem = $last) {
+
+                                        <div class="products-list"
+                                            [pTooltip]="getAllProductNames(row.customer.products)"
+                                            tooltipPosition="top">
+
+                                            @for (
+                                            list of row.customer.products.slice(0, 3);
+                                            track list._id;
+                                            let lastItem = $last
+                                            ) {
                                             <span>{{ list.name }}</span>
-                                            @if (!lastItem) { <span>, </span> }
+
+                                            @if (!lastItem) {
+                                            <span>,</span>
                                             }
+                                            }
+
+                                            @if (row.customer.products.length > 3) {
+                                            <span>...</span>
+                                            }
+
+                                        </div>
+
+                                        }
+
+                                        @if (!row.customer || !row.customer.products?.length) {
+                                        <div class="products-list">
+                                            <span>-</span>
                                         </div>
                                         }
-                                        @if (!row.customer || !row.customer.products?.length) {
-                                        <div class="products-list"><span>-</span></div>
-                                        }
+
+                                    </div>
+                                    }
+                                    @if (col.key === 'action') {
+                                    <div class="text-center">
+                                        <i class="pi pi-eye cursor-pointer" pTooltip="View" tooltipPosition="bottom"
+                                            (click)="openUserDetails(row)"></i>
                                     </div>
                                     }
                                 </td>
@@ -317,4 +348,115 @@
             <button pButton type="button" (click)="saveEndDate()">Save</button>
         </div>
     </div>
+</p-dialog>
+<p-dialog header="User Details" [(visible)]="viewVisible" [modal]="true" [draggable]="false"
+    [dismissableMask]="true" [style]="{ width: '60vw', maxWidth: '960px' }" styleClass="user-details-dialog">
+
+    @if (selectedUser(); as u) {
+
+    <div class="ud-profile">
+        <div class="ud-avatar">{{ getInitials(u) }}</div>
+        <div class="ud-profile-info">
+            <div class="ud-name">{{ u.firstname }} {{ u.lastname }}</div>
+            <div class="ud-sub">{{ u.email }}</div>
+        </div>
+        <div class="ud-badges">
+            <span class="ud-badge" [class.ud-badge-success]="u.status" [class.ud-badge-danger]="!u.status">
+                {{ u.status ? 'Active' : 'Inactive' }}
+            </span>
+            <span class="ud-badge" [class.ud-badge-info]="u.verified" [class.ud-badge-warn]="!u.verified">
+                {{ u.verified ? 'Verified' : 'Unverified' }}
+            </span>
+            @if (u.is_locked) {
+            <span class="ud-badge ud-badge-danger">Locked</span>
+            }
+        </div>
+    </div>
+
+    <section class="ud-section">
+        <h4 class="ud-section-title">Account</h4>
+        <div class="ud-grid">
+            <div class="ud-field"><label>Username</label><span>{{ u.username }}</span></div>
+            <div class="ud-field"><label>User Type</label>
+                <span class="ud-capitalize">{{ u.sqlguru_properties?.userType || '-' }}</span>
+            </div>
+            <div class="ud-field"><label>Provider</label><span>{{ u.provider || '-' }}</span></div>
+            <div class="ud-field"><label>Start Date</label><span>{{ (u.start_date | date:'dd-MM-yyyy') || '-' }}</span></div>
+            <div class="ud-field"><label>End Date</label><span>{{ (u.end_date | date:'dd-MM-yyyy') || '-' }}</span></div>
+            <div class="ud-field"><label>Created At</label><span>{{ (u.createdAt | date:'dd-MM-yyyy hh:mm a') || '-' }}</span></div>
+        </div>
+    </section>
+
+    <section class="ud-section">
+        <h4 class="ud-section-title">Access</h4>
+        <div class="ud-stack">
+            <div class="ud-field"><label>Customer</label><span>{{ u.customer?.name || '-' }}</span></div>
+
+            <div class="ud-field"><label>Products</label>
+                <div class="ud-chips">
+                    @for (p of u.customer?.products; track p._id) {
+                    <span class="ud-chip">{{ p.name }}</span>
+                    } @empty {
+                    <span class="ud-muted">-</span>
+                    }
+                </div>
+            </div>
+
+            <div class="ud-field"><label>Realms</label>
+                <div class="ud-chips">
+                    @for (r of u.sod_properties?.realm; track r?._id) {
+                    @if (r) { <span class="ud-chip ud-chip-alt">{{ r.name }}</span> }
+                    } @empty {
+                    <span class="ud-muted">-</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @if (u.sqlguru_properties?.userType === 'organization') {
+    <section class="ud-section">
+        <div class="ud-section-head">
+            <h4 class="ud-section-title">Organization Users</h4>
+            <span class="ud-count">{{ orgUsers().length }}</span>
+        </div>
+
+        <p-table [value]="orgUsers()" [loading]="orgUsersLoading()" [paginator]="orgUsers().length > 5"
+            [rows]="5" dataKey="_id" styleClass="ud-table">
+            <ng-template #header>
+                <tr>
+                    <th style="width: 48px" class="text-center">#</th>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th class="text-center">Status</th>
+                    <th>Start Date</th>
+                    <th>Created At</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-ou let-i="rowIndex">
+                <tr>
+                    <td class="text-center">{{ i + 1 }}</td>
+                    <td>{{ ou.firstname }} {{ ou.lastname }}</td>
+                    <td>{{ ou.username }}</td>
+                    <td>{{ ou.email }}</td>
+                    <td class="text-center">
+                        <span class="ud-badge ud-badge-sm" [class.ud-badge-success]="ou.status"
+                            [class.ud-badge-danger]="!ou.status">{{ ou.status ? 'Active' : 'Inactive' }}</span>
+                    </td>
+                    <td>{{ ou.start_date | date:'dd-MM-yyyy' }}</td>
+                    <td>{{ ou.createdAt | date:'dd-MM-yyyy' }}</td>
+                </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+                <tr><td colspan="7" class="ud-empty">No organization users found</td></tr>
+            </ng-template>
+        </p-table>
+    </section>
+    }
+    }
+
+    <ng-template #footer>
+        <button pButton type="button" severity="secondary" class="p-button-sm" (click)="closeDetails()">Close</button>
+    </ng-template>
 </p-dialog>

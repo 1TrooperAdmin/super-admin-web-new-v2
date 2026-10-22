@@ -1,5 +1,4 @@
-// password-token-form.ts
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AppCommonModule } from '../../../shared/common.module';
 import { WebService } from '../../../shared/services/web.service';
@@ -12,22 +11,20 @@ import { CommonService } from '../../../shared/services/common.service';
   templateUrl: './password-token-form.html',
   styleUrl: './password-token-form.scss',
 })
-export class PasswordTokenForm {
+export class PasswordTokenForm implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly webService = inject(WebService);
   private readonly commonService = inject(CommonService);
 
   username = signal<string | null>(null);
-  token = signal<string | null>(null);
+  private code: string | null = null;
 
   private autoRedirect = false;
 
-
-    showOldPassword = signal(false);
-    showNewPassword = signal(false);
-    showConfirmPassword = signal(false);
-
+  showOldPassword = signal(false);
+  showNewPassword = signal(false);
+  showConfirmPassword = signal(false);
 
   title = signal('Set your password');
   requireOldPassword = signal(false);
@@ -41,21 +38,52 @@ export class PasswordTokenForm {
   errorMsg = signal<string | null>(null);
   successMsg = signal<string | null>(null);
 
+  checkingToken = signal(true);
+  tokenValid = signal(false);
+
+  private readonly REDIRECT_SECONDS = 5;
+  countdown = signal(this.REDIRECT_SECONDS);
+  willRedirect = signal(false);
+  progressPercent = computed(
+    () => ((this.REDIRECT_SECONDS - this.countdown()) / this.REDIRECT_SECONDS) * 100,
+  );
+  private countdownHandle: ReturnType<typeof setInterval> | null = null;
+  private pendingRedirectUrl: string | null = null;
+
   constructor() {
     const data = this.route.snapshot.data;
     this.title.set(data['title'] ?? this.title());
     this.endpoint = data['endpoint'] ?? this.endpoint;
     this.successRedirect = data['successRedirect'] ?? this.successRedirect;
     this.requireOldPassword.set(!!data['requireOldPassword']);
-     this.autoRedirect = !!data['autoRedirect'];
+    this.autoRedirect = !!data['autoRedirect'];
 
-    const params = this.route.snapshot.queryParamMap;
-    this.username.set(params.get('username'));
-    this.token.set(params.get('token'));
+    this.code = this.route.snapshot.paramMap.get('code');
 
-    if (!this.username() || !this.token()) {
+    if (!this.code) {
       this.router.navigate(['/sign-in']);
+      return;
     }
+
+    this.verifyToken();
+  }
+
+  private verifyToken() {
+    this.checkingToken.set(true);
+
+    this.webService.get(`user/verify-token?code=${encodeURIComponent(this.code!)}`).subscribe({
+      next: (res: any) => {
+        this.checkingToken.set(false);
+        this.tokenValid.set(!!res?.valid);
+        if (res?.valid) {
+          this.username.set(res?.username ?? null);
+        }
+      },
+      error: () => {
+        this.checkingToken.set(false);
+        this.tokenValid.set(false);
+      },
+    });
   }
 
   onSubmit() {
@@ -83,8 +111,7 @@ export class PasswordTokenForm {
     this.errorMsg.set(null);
 
     const payload: Record<string, unknown> = {
-      username: this.username(),
-      token: this.token(),
+      code: this.code,
       new_password: this.newPassword,
       confirm_password: this.confirmPassword,
     };
@@ -94,15 +121,21 @@ export class PasswordTokenForm {
     }
 
     this.webService.post(this.endpoint, payload).subscribe({
- next: (res: any) => {
-  this.submitting.set(false);
-  this.successMsg.set(res?.message ?? 'Password updated successfully.');
-  this.commonService.showSuccess('Password', res?.message ?? 'Password updated successfully.');
+      next: (res: any) => {
+        this.submitting.set(false);
+        this.successMsg.set(res?.message ?? 'Password updated successfully.');
+        this.commonService.showSuccess(
+          'Password',
+          res?.message ?? 'Password updated successfully.',
+        );
 
-  if (this.autoRedirect) {
-    setTimeout(() => this.router.navigate([this.successRedirect]), 1500);
-  }
-},
+        this.pendingRedirectUrl = res?.redirectUrl ?? null;
+
+        if (this.pendingRedirectUrl || this.autoRedirect) {
+          this.willRedirect.set(true);
+          this.startRedirectCountdown();
+        }
+      },
       error: (err) => {
         this.submitting.set(false);
         const message = err?.error?.message ?? 'Unable to update password.';
@@ -111,17 +144,57 @@ export class PasswordTokenForm {
     });
   }
 
+  private startRedirectCountdown() {
+    this.countdown.set(this.REDIRECT_SECONDS);
+    this.clearCountdown();
+
+    this.countdownHandle = setInterval(() => {
+      const remaining = this.countdown() - 1;
+
+      if (remaining <= 0) {
+        this.countdown.set(0);
+        this.clearCountdown();
+        this.doRedirect();
+        return;
+      }
+
+      this.countdown.set(remaining);
+    }, 1000);
+  }
+
+  private doRedirect() {
+    if (this.pendingRedirectUrl) {
+      window.location.href = this.pendingRedirectUrl;
+      return;
+    }
+
+    if (this.autoRedirect) {
+      this.router.navigate([this.successRedirect]);
+    }
+  }
+
+  private clearCountdown() {
+    if (this.countdownHandle) {
+      clearInterval(this.countdownHandle);
+      this.countdownHandle = null;
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.clearCountdown();
+  }
+
   toggleOldPassword() {
-  this.showOldPassword.update((v) => !v);
-}
+    this.showOldPassword.update((v) => !v);
+  }
 
-toggleNewPassword() {
-  this.showNewPassword.update((v) => !v);
-}
+  toggleNewPassword() {
+    this.showNewPassword.update((v) => !v);
+  }
 
-toggleConfirmPassword() {
-  this.showConfirmPassword.update((v) => !v);
-}
+  toggleConfirmPassword() {
+    this.showConfirmPassword.update((v) => !v);
+  }
 
   private setError(message: string) {
     this.errorMsg.set(message);

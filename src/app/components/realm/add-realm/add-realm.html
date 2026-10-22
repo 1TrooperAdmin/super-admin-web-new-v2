@@ -1,85 +1,67 @@
 <div class="add-form">
-  <form [formGroup]="form" (ngSubmit)="submitForm()">
-    <div class="grid">
-      <div class="col-6">
-        <div class="input-group mt-4">
-          <span class="p-float-label">
-            <input pInputText formControlName="realmName" />
-            <label>Realm Name*</label>
-          </span>
-          @if ((formSubmitted || formAbsCtrl['realmName'].touched) && formAbsCtrl['realmName'].errors) {
-          <div class="mt-1">
-            @if (formAbsCtrl['realmName'].errors?.['required']) {
-            <small class="invalid">Realm Name is required!</small>
-            }
-          </div>
-          }
-        </div>
-      </div>
+    <form [formGroup]="form" (ngSubmit)="submitForm()">
+        <div class="grid realm-grid">
 
-      <div class="col-6">
-        <div class="input-group mt-4">
-          <span class="p-float-label">
-            <p-datepicker formControlName="startDate" [appendTo]="'body'"></p-datepicker>
-            <label>Start Date*</label>
-          </span>
-          @if ((formSubmitted || form.get('startDate')?.touched || form.get('endDate')?.touched) &&
-          form.hasError('dateRangeError')) {
-          <div class="mt-1">
-            <small class="invalid">End Date must be after Start Date!</small>
-          </div>
-          }
-        </div>
-      </div>
-
-      <div class="col-6">
-        <div class="input-group mt-4">
-          <span class="p-float-label">
-            <p-datepicker formControlName="endDate" [appendTo]="'body'"></p-datepicker>
-            <label>End Date*</label>
-          </span>
-          @if ((formSubmitted || formAbsCtrl['endDate'].touched) && formAbsCtrl['endDate'].errors) {
-          <div class="mt-1">
-            @if (formAbsCtrl['endDate'].errors?.['required']) {
-            <small class="invalid">End Date is required!</small>
-            }
-          </div>
-          }
-        </div>
-      </div>
-
-      <div class="col-6">
-        <div class="input-group mt-4">
-          <p-select formControlName="product" [options]="products" optionValue="_id" optionLabel="name"
-            placeholder="Select Product"></p-select>
-        </div>
-      </div>
-
-      <div class="col-6">
-        <div class="input-group mt-4">
-          <label>Allow Datasource*</label>
-          <div class="flex flex-wrap gap-3 mt-2">
-            @for (list of allowDataSources; track list.key) {
-            <div class="field-checkbox">
-              <p-radio-button [inputId]="list.key" [value]="list.key"
-                formControlName="allowDatasource"></p-radio-button>
-              <label [for]="list.key" class="ml-2">{{ list.name }}</label>
+            <div class="col-6">
+                <div class="field">
+                    <label class="field-label">Realm Name*</label>
+                    <input pInputText formControlName="realmName" class="w-full" />
+                    @if ((formSubmitted || formAbsCtrl['realmName'].touched) && formAbsCtrl['realmName'].errors) {
+                    <small class="invalid">
+                        @if (formAbsCtrl['realmName'].errors?.['required']) { Realm Name is required! }
+                    </small>
+                    }
+                </div>
             </div>
-            }
-          </div>
+
+            <div class="col-6">
+                <div class="field">
+                    <label class="field-label">Select Product*</label>
+                    <p-select formControlName="product" [options]="products" optionValue="_id" optionLabel="name"
+                        placeholder="Select Product" class="w-full" [appendTo]="'body'"></p-select>
+                    @if ((formSubmitted || formAbsCtrl['product'].touched) && formAbsCtrl['product'].errors) {
+                    <small class="invalid">
+                        @if (formAbsCtrl['product'].errors?.['required']) { Product is required! }
+                    </small>
+                    }
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="field">
+                    <label class="field-label">Start Date*</label>
+                    <p-datepicker formControlName="startDate" [appendTo]="'body'" class="w-full"></p-datepicker>
+                    @if ((formSubmitted || formAbsCtrl['startDate'].touched) && formAbsCtrl['startDate'].errors) {
+                    <small class="invalid">
+                        @if (formAbsCtrl['startDate'].errors?.['required']) { Start Date is required! }
+                    </small>
+                    }
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="field">
+                    <label class="field-label">End Date*</label>
+                    <p-datepicker formControlName="endDate" [appendTo]="'body'" class="w-full"></p-datepicker>
+                    @if ((formSubmitted || formAbsCtrl['endDate'].touched) && formAbsCtrl['endDate'].errors) {
+                    <small class="invalid">
+                        @if (formAbsCtrl['endDate'].errors?.['required']) { End Date is required! }
+                    </small>
+                    }
+                    @if ((formSubmitted || form.get('startDate')?.touched || form.get('endDate')?.touched) &&
+                    form.hasError('dateRangeError')) {
+                    <small class="invalid">End Date must be after Start Date!</small>
+                    }
+                </div>
+            </div>
+
         </div>
-      </div>
 
-      <div class="col-6">
-        <div class="input-group mt-4"></div>
-      </div>
-    </div>
-
-    @if (mode !== 'View') {
-    <div class="form-footer flex justify-content-end mt-4">
-      <button pButton type="button" class="m-2" severity="secondary" (click)="cancel()">Cancel</button>
-      <button pButton type="submit" class="m-2">Submit</button>
-    </div>
-    }
-  </form>
+        @if (mode !== 'View') {
+        <div class="form-footer flex justify-content-end mt-4">
+            <button pButton type="button" class="p-button-sm" severity="secondary" (click)="cancel()">Cancel</button>
+            <button pButton type="submit" class="p-button-sm ml-2">Submit</button>
+        </div>
+        }
+    </form>
 </div>

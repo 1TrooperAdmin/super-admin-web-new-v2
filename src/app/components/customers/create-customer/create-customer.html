@@ -1,7 +1,8 @@
 <div class="add-screen">
   <div class="card bg-white p-3">
     <p-toast></p-toast>
-    <p-stepper [value]="activeStep" (valueChange)="onActiveStepChange($event)" [linear]="true">
+    <p-stepper [value]="activeStep" (valueChange)="onActiveStepChange($event)" [linear]="mode() !== 'view'">
+
       <p-step-list>
         @for (step of steps; track step.label; let i = $index) {
         <p-step [value]="i + 1">{{ step.label }}</p-step>
@@ -11,16 +12,23 @@
   </div>
 
   <div class="card bg-white content">
+    @if (ready()) {
     @switch (activeForm) {
     @case ('customer') {
-    <app-add-customer (submitEvent)="goToNext($event)" (cancelEvent)="onCancel()">
-    </app-add-customer>
+    <app-add-customer [initialValue]="customerFormValue" (submitEvent)="onCustomerNext($event)"
+      (cancelEvent)="onCancel()"></app-add-customer>
     }
-    @case ('realm') {
-    <app-realm (submitEvent)="goToNext($event)" (preEvent)="goToPre($event)"></app-realm>
+    @case ('setup') {
+    <app-setup-configurations [families]="selectedFamilies" [customerId]="customerId" [customerName]="customerName"
+      [mode]="mode()" [initialRealms]="realms" [initialIdentity]="identityFormValue" [initialAccess]="accessTree"
+      [availableProducts]="selectedProductObjects()" [sqlguruEnabled]="hasSqlguruSetup" [initialSqlguruMenu]="sqlguruMenu" (submitEvent)="onSetupNext($event)"
+      (preEvent)="goToCustomerStep()"></app-setup-configurations>
     }
     @case ('user') {
-    <app-users (submitEvent)="goToNext($event)" [from]="'customer'" (preEvent)="goToPre($event)"></app-users>
+    <app-users [deferred]="isAdd" [mode]="mode()" [initialPendingUsers]="pendingUsers" [from]="'customer'"
+      [availableRealms]="isAdd ? realms : []" [showRealm]="hasSod" [hasSqlguru]="hasSqlguru"
+      [identityRoleId]="identityRoleId" (submitEvent)="onUsersSubmit($event)" (preEvent)="goToSetupStep()"></app-users>
+    }
     }
     }
   </div>

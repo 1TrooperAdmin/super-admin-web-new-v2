@@ -1,30 +1,12 @@
-// .p-inputgroup {
-//     .p-inputgroup-addon {
-//         background: #fff;
-//         border-right: none;
-//         min-width: 2.5rem;
-//         display: flex;
-//         align-items: center;
-//         justify-content: center;
+.page-name-buttons {
+    display: flex;
+    flex-direction: column;
+}
 
-//         i {
-//             color: #6b7280;
-//             font-size: 0.9rem;
-//         }
-//     }
-
-//     input.p-inputtext {
-//         border-left: none;
-
-//         &:focus {
-//             box-shadow: none;
-//         }
-//     }
-
-//     &:focus-within {
-//         .p-inputgroup-addon,
-//         input.p-inputtext {
-//             border-color: var(--p-primary-color, #6366f1);
-//         }
-//     }
-// }
+.table-name {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    font-weight: bold !important;
+    font-size: 24px;
+}

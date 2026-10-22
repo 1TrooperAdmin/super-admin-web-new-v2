@@ -10,7 +10,6 @@ import { ConfirmationService } from 'primeng/api';
 import { Subscription, debounceTime, finalize } from 'rxjs';
 import { HttpLoaderService } from '../../shared/components/http-loader/http-loader.service';
 
-// PrimeNG Modules
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';

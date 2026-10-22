@@ -55,7 +55,6 @@ export class Reports implements OnDestroy {
       header: `${dialogFor}`,
       width: '50vw',
       modal: true,
-      closable: true,
       maximizable: false,
       data,
     });

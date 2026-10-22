@@ -1,4 +1,3 @@
-// app.ts
 import { Component, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -11,14 +10,21 @@ import { WebService } from './shared/services/web.service';
 import { CommonService } from './shared/services/common.service';
 
 const PROTECTED_CUSTOMER_ROUTES = ['/customers/create', '/customers/update', '/customers/view'];
-const PUBLIC_ROUTES = ['/sign-in', '/set-password', '/reset-password', '/change-password', '/forgot-password'];
+const PUBLIC_ROUTES = [
+  '/sign-in',
+  '/set-password',
+  '/reset-password',
+  '/change-password',
+  '/forgot-password',
+  '/password-expired',
+];
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, ...AppCommonModule, HttpLoader],
   providers: [MessageService, WebService, CommonService],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
 })
 export class App {
   private readonly storageService = inject(StorageService);
@@ -28,7 +34,7 @@ export class App {
   isLoggedIn = signal(this.storageService.isLoggedIn());
 
   private readonly navigationEnd = toSignal(
-    this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+    this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd)),
   );
 
   constructor() {
