@@ -92,6 +92,9 @@ export class User implements OnInit, OnDestroy {
   identityRoleId = input<string | null>(null);
   hasSqlguru = input(false);
 
+  sodProducts = input<any[]>([]);
+  customerSodAccess = input<any[]>([]);
+
   constructor() {
     this.form = this.fb.group({
       username: [''],
@@ -159,7 +162,7 @@ export class User implements OnInit, OnDestroy {
 
     this.subscriptions.push(
       this.form.valueChanges.pipe(debounceTime(300)).subscribe(() => {
-        this.pageChange({ first: 0, rows: 20 });
+        this.pageChange({ first: 0, rows: this.limit });
       }),
     );
 
@@ -286,21 +289,21 @@ export class User implements OnInit, OnDestroy {
     );
   }
 
-statusChange(ev: any, data: any) {
-  if (!ev.checked) {
-    this.updateStatus(data._id, false);
-    return;
-  }
+  statusChange(ev: any, data: any) {
+    if (!ev.checked) {
+      this.updateStatus(data._id, false);
+      return;
+    }
 
-  const expired = data.end_date && new Date(data.end_date).getTime() < Date.now();
-  if (expired) {
-    this.currentRowData = data;
-    this.endDateUpdate = null;
-    this.popup = true;
-  } else {
-    this.updateStatus(data._id, true);
+    const expired = data.end_date && new Date(data.end_date).getTime() < Date.now();
+    if (expired) {
+      this.currentRowData = data;
+      this.endDateUpdate = null;
+      this.popup = true;
+    } else {
+      this.updateStatus(data._id, true);
+    }
   }
-}
 
   saveEndDate() {
     if (this.endDateUpdate && this.currentRowData) {
@@ -325,7 +328,7 @@ statusChange(ev: any, data: any) {
           } else {
             this.commonService.showError('Users', resData.message);
           }
-          this.getList();   
+          this.getList();
         },
         error: (err) => {
           this.commonService.showError(
@@ -418,10 +421,13 @@ statusChange(ev: any, data: any) {
       ...data,
       availableRealms: this.availableRealms(),
       showRealm: this.showRealm(),
+      sodProducts: this.sodProducts(),
+      customerSodAccess: this.customerSodAccess(),
     };
     this.ref = this.dialogService.open(AddUser, {
       header: `${dialogFor} User`,
       width: '50vw',
+      breakpoints: { '1199px': '75vw', '767px': '95vw' }, 
       modal: true,
       closable: true,
       maximizable: false,
@@ -481,6 +487,9 @@ statusChange(ev: any, data: any) {
       identity_properties: this.identityRoleId()
         ? JSON.stringify({ roleId: this.identityRoleId() })
         : null,
+      ...(data.sodAccess !== undefined
+        ? { sod_properties: JSON.stringify({ access: data.sodAccess }) }
+        : {}),
     };
 
     this.loader.show();
@@ -519,6 +528,9 @@ statusChange(ev: any, data: any) {
       permissions: data.permissions,
       superUserId: this.storageService.getUser()?._id,
       _id: data._id,
+      ...(data.sodAccess !== undefined
+        ? { sod_properties: JSON.stringify({ access: data.sodAccess }) }
+        : {}),
     };
 
     this.loader.show();
@@ -547,12 +559,15 @@ statusChange(ev: any, data: any) {
   resetSearch() {
     this.form.reset();
   }
+
   pageChange(ev: any) {
     this.limit = ev.rows;
     this.offset = ev.first;
     this.first.set(ev.first);
+    if (this.deferred()) return;  
     this.getList();
   }
+
   goToNext() {
     if (this.deferred()) {
       if (!this.pendingUsers.length) {

@@ -16,7 +16,9 @@
     <div class="col table-row">
       <div class="col border-0 shadow-none card p-0 table-col">
         <p-table #dt class="list-table" [value]="data()" [scrollable]="true" [loading]="loading()"
-          [scrollHeight]="'calc(100% - 65px)'" [paginator]="true" [rows]="limit()" [showCurrentPageReport]="true"
+          [scrollHeight]="'calc(100% - 65px)'" [paginator]="true" [rows]="limit()" [first]="first()"
+          [lazy]="!deferred()" [totalRecords]="totalRecords()" [showCurrentPageReport]="true"
+          [paginatorDropdownAppendTo]="'body'"
           currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [columns]="tableColumns"
           [rowsPerPageOptions]="rowPerPage" (onPage)="pageChange($event)">
 
@@ -44,9 +46,7 @@
                 <div [pTooltip]="row[col.key]" tooltipPosition="bottom">{{ row[col.key] }}</div>
                 }
                 @if (col.key === 'sno') {
-                <div class="text-center" [pTooltip]="first() + rowIndex + 1" tooltipPosition="bottom">
-                  {{ first() + rowIndex + 1 }}
-                </div>
+                <div class="text-center">{{ rowIndex + 1 }}</div>
                 }
                 @if (col.key === 'start_date' || col.key === 'end_date') {
                 <div>{{ row[col.key] | date: 'dd-MM-yyyy' }}</div>
@@ -69,15 +69,15 @@
               }
             </tr>
           </ng-template>
-          @if (!embedded()) {
-          <ng-template #paginatorleft>
-            <button pButton class="p-button-sm" severity="warn" (click)="goToPre()">Previous</button>
-          </ng-template>
-          <ng-template #paginatorright>
-            <button pButton type="button" (click)="goToNext()" class="p-button-sm"
-              [disabled]="loading() || !data() || data().length === 0">Next</button>
-          </ng-template>
-          }
+                              @if (!embedded()) {
+                    <ng-template #paginatorleft>
+                      <button pButton class="p-button-sm" severity="warn" (click)="goToPre()">Previous</button>
+                    </ng-template>
+                    <ng-template #paginatorright>
+                      <button pButton type="button" (click)="goToNext()" class="p-button-sm"
+                        [disabled]="loading() || !data() || data().length === 0">Next</button>
+                    </ng-template>
+                    }
         </p-table>
       </div>
     </div>

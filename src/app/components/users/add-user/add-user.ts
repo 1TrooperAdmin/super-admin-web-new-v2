@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, DestroyRef, viewChild, signal } from '@angular/core';
 import { AppCommonModule } from '../../../shared/common.module';
 import { CommonService } from '../../../shared/services/common.service';
 import {
@@ -14,9 +14,11 @@ import { ProductService } from '../../products/products.service';
 import { Subscription } from 'rxjs';
 import { RealmService } from '../../realm/realm.service';
 import { RadioButtonModule } from 'primeng/radiobutton';
+import { UserRoles } from '../user-roles/user-roles';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 @Component({
   selector: 'app-add-user',
-  imports: [AppCommonModule, RadioButtonModule],
+  imports: [AppCommonModule, RadioButtonModule, UserRoles],
   templateUrl: './add-user.html',
   styleUrl: './add-user.scss',
 })
@@ -36,8 +38,17 @@ export class AddUser implements OnInit, OnDestroy {
   formSubmitted = false;
 
   products: any;
-  realms: any;
+  realms: any[] = [];
   showRealm = true;
+
+  private destroyRef = inject(DestroyRef);
+  userRoleCmp = viewChild<UserRoles>('userRoleCmp');
+
+  selectedRealms = signal<any[]>([]);
+  sodProducts: any[] = [];
+  customerSodAccess: any[] = [];
+  sodAccess: any[] = [];
+  realmOptional = false;
 
   get formAbsCtrl(): { [key: string]: AbstractControl } {
     return this.form.controls;
@@ -68,6 +79,7 @@ export class AddUser implements OnInit, OnDestroy {
       }),
     );
   }
+
 
   get realmControl() {
     return this.form.get('realm');
@@ -109,19 +121,25 @@ export class AddUser implements OnInit, OnDestroy {
 
     const dataPassed = this.config.data;
     this.showRealm = dataPassed?.showRealm !== false;
+    this.realmOptional = this.showRealm && !!dataPassed?.hasIdentity;
 
-    if (this.showRealm) {
-      if (dataPassed?.availableRealms?.length) {
-        this.realms = dataPassed.availableRealms;
-      } else {
-        this.getRealmList();
+      if (this.showRealm) {
+        if (dataPassed?.availableRealms?.length) {
+          this.realms = dataPassed.availableRealms;
+        } else {
+          this.getRealmList();
+        }
+
+      if (this.realmOptional) {
+        this.form.get('realm')?.clearValidators();
+        this.form.get('realm')?.updateValueAndValidity();
       }
-    } else {
-      this.realms = [];
-      this.form.get('realm')?.clearValidators();
-      this.form.get('realm')?.setValue([]);
-      this.form.get('realm')?.updateValueAndValidity();
-    }
+      } else {
+        this.realms = [];
+        this.form.get('realm')?.clearValidators();
+        this.form.get('realm')?.setValue([]);
+        this.form.get('realm')?.updateValueAndValidity();
+      }
 
     if (dataPassed) {
       this.mode = dataPassed.mode;
@@ -135,6 +153,22 @@ export class AddUser implements OnInit, OnDestroy {
         this.form.patchValue({ mode: this.mode });
       }
     }
+
+    const data = this.config.data ?? {};
+    this.sodProducts = data.sodProducts ?? [];
+    this.customerSodAccess = data.customerSodAccess ?? [];
+    this.sodAccess = data.sod_properties?.access ?? data.sodAccess ?? [];
+
+    this.syncSelectedRealms();
+    this.formAbsCtrl['realm'].valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.syncSelectedRealms());
+  }
+
+  // Realm ids in the form → realm objects (the access component needs each realm's product).
+  private syncSelectedRealms(): void {
+    const ids = (this.form.getRawValue().realm ?? []).map((r: any) => String(r?._id ?? r));
+    this.selectedRealms.set((this.realms ?? []).filter((r: any) => ids.includes(String(r._id))));
   }
 
   setFormReadonly(readonly: boolean) {
@@ -153,12 +187,23 @@ export class AddUser implements OnInit, OnDestroy {
 
   submitForm() {
     this.formSubmitted = true;
-    if (this.form.valid) {
-      this.ref.close(this.form.value);
-    } else {
+
+    if (!this.form.valid) {
       this.markFormGroupTouched(this.form);
       this.commonService.showError('Validation Failed', 'Please enter valid details!');
+      return;
     }
+
+    const sodError = this.userRoleCmp()?.getValidationError() ?? null;
+    if (sodError) {
+      this.commonService.showError('Role Access', sodError);
+      return;
+    }
+
+    this.ref.close({
+      ...this.form.value,
+      sodAccess: this.userRoleCmp()?.getAccess() ?? [],
+    });
   }
 
   cancel() {
@@ -166,7 +211,7 @@ export class AddUser implements OnInit, OnDestroy {
   }
 
   getRealmIds(data: any) {
-    return data.map((realm: any) => realm._id);
+    return (data ?? []).map((realm: any) => realm?._id ?? realm);
   }
 
   markFormGroupTouched(formGroup: FormGroup) {
@@ -218,6 +263,7 @@ export class AddUser implements OnInit, OnDestroy {
         next: (resData) => {
           if (resData.status) {
             this.realms = resData.data;
+            this.syncSelectedRealms();
           } else {
             this.commonService.showError('Realm', resData.message);
           }

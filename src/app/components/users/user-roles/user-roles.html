@@ -1,0 +1,122 @@
+<div class="flex flex-column gap-3">
+    <div class="flex align-items-center justify-content-between gap-2 flex-wrap">
+        <span class="field-label m-0">Role Access*</span>
+        @if (realms().length > 1) {
+        <!-- <p-selectbutton [options]="realms()" optionLabel="name" optionValue="_id" [allowEmpty]="false"
+            [ngModel]="activeId()" (ngModelChange)="activeId.set($event)" [ngModelOptions]="{ standalone: true }"
+            size="small"></p-selectbutton> -->
+
+        <p-select [options]="realms()" optionLabel="name" optionValue="_id" [filter]="true" filterBy="name"
+            [ngModel]="activeId()" (ngModelChange)="activeId.set($event)" [ngModelOptions]="{ standalone: true }"
+            appendTo="body" placeholder="Select realm" class="w-full md:w-20rem">
+            <ng-template let-r #item>
+                <div class="flex align-items-center justify-content-between gap-3 w-full">
+                    <span>{{ r.name }}</span>
+                    <small class="text-color-secondary">{{ viewCount(r._id) }}/{{ rows(r._id).length }}</small>
+                </div>
+            </ng-template>
+        </p-select>
+        }
+    </div>
+
+    @if (!realms().length) {
+    <small class="text-color-secondary">Select a realm to set its role access.</small>
+    } @else if (loading()) {
+    <div class="flex align-items-center gap-2 text-color-secondary">
+        <i class="pi pi-spin pi-spinner"></i><span>Loading roles…</span>
+    </div>
+    } @else {
+
+    @for (realm of realms(); track realm._id) {
+    @if (realm._id === activeId()) {
+
+    <!-- <small class="text-color-secondary">
+        {{ realm.name }} · {{ productOf(realm)?.name }}
+    </small> -->
+
+    <div class="flex align-items-center justify-content-between gap-2 flex-wrap">
+        <small class="text-color-secondary">{{ realm.name }} · {{ productOf(realm)?.name }}</small>
+        @if (!readonly() && sameProductCount(realm._id) > 0) {
+        <p-button size="small" [text]="true" icon="pi pi-copy"
+            [label]="'Apply to ' + sameProductCount(realm._id) + ' other ' + (productOf(realm)?.name ?? '') + ' realms'"
+            (onClick)="applyToSameProduct(realm._id)"></p-button>
+        }
+    </div>
+
+    @if (loadFailed[productIdOf(realm)]) {
+    <div class="flex align-items-center gap-2 text-red-500">
+        <i class="pi pi-exclamation-triangle"></i>
+        <span>Couldn't load roles for {{ realm.name }}.</span>
+        <p-button label="Retry" size="small" [text]="true" (onClick)="retry()"></p-button>
+    </div>
+    } @else if (!rows(realm._id).length) {
+    <small class="text-color-secondary">
+        No roles are enabled for {{ productOf(realm)?.name }} on this customer (SOD Access tab).
+    </small>
+    } @else {
+
+    <div class="border-1 surface-border border-round overflow-hidden">
+        <div class="flex align-items-center px-3 py-2 surface-100 font-semibold text-sm">
+            <span class="flex-1">Role</span>
+            <span class="w-5rem text-center">View</span>
+            <span class="w-5rem text-center">Edit</span>
+        </div>
+
+        @if (!readonly()) {
+        <div class="flex align-items-center px-3 py-2 border-bottom-1 surface-border text-sm">
+            <span class="flex-1 text-color-secondary">All roles</span>
+            <div class="w-5rem flex justify-content-center">
+                <p-toggleswitch [ngModel]="allOn(rows(realm._id), 'view')" [ngModelOptions]="{ standalone: true }"
+                    (ngModelChange)="setAll(rows(realm._id), 'view', $event)"></p-toggleswitch>
+            </div>
+            <div class="w-5rem flex justify-content-center">
+                <p-toggleswitch [ngModel]="allOn(rows(realm._id), 'edit')" [ngModelOptions]="{ standalone: true }"
+                    (ngModelChange)="setAll(rows(realm._id), 'edit', $event)"></p-toggleswitch>
+            </div>
+        </div>
+        }
+
+        @for (s of sections[realm._id]; track s.key) {
+        @if (s.label) {
+        <div class="flex align-items-center px-3 py-2 surface-50 border-bottom-1 surface-border font-semibold">
+            <span class="flex-1"><i class="pi pi-folder-open mr-2 text-color-secondary"></i>{{ s.label }}</span>
+            @if (!readonly()) {
+            <div class="w-5rem flex justify-content-center">
+                <p-toggleswitch [ngModel]="allOn(s.rows, 'view')" [ngModelOptions]="{ standalone: true }"
+                    (ngModelChange)="setAll(s.rows, 'view', $event)"></p-toggleswitch>
+            </div>
+            <div class="w-5rem flex justify-content-center">
+                <p-toggleswitch [ngModel]="allOn(s.rows, 'edit')" [ngModelOptions]="{ standalone: true }"
+                    (ngModelChange)="setAll(s.rows, 'edit', $event)"></p-toggleswitch>
+            </div>
+            } @else {
+            <span class="w-10rem"></span>
+            }
+        </div>
+        }
+
+        @for (r of s.rows; track r.code) {
+        <div class="flex align-items-center px-3 py-2 border-bottom-1 surface-border">
+            <span class="flex-1" [class.pl-4]="s.label">{{ r.name }}</span>
+            <div class="w-5rem flex justify-content-center">
+                <p-toggleswitch [ngModel]="r.view" [ngModelOptions]="{ standalone: true }" [disabled]="readonly()"
+                    (ngModelChange)="setField(r, 'view', $event)"></p-toggleswitch>
+            </div>
+            <div class="w-5rem flex justify-content-center">
+                <p-toggleswitch [ngModel]="r.edit" [ngModelOptions]="{ standalone: true }" [disabled]="readonly()"
+                    (ngModelChange)="setField(r, 'edit', $event)"></p-toggleswitch>
+            </div>
+        </div>
+        }
+        }
+    </div>
+
+    <small [class.text-red-500]="submitted && !readonly() && !viewCount(realm._id)"
+        [class.text-color-secondary]="!(submitted && !readonly() && !viewCount(realm._id))">
+        {{ viewCount(realm._id) }} of {{ rows(realm._id).length }} roles enabled. Edit includes View.
+    </small>
+    }
+    }
+    }
+    }
+</div>

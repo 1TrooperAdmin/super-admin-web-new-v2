@@ -21,13 +21,14 @@
     @case ('setup') {
     <app-setup-configurations [families]="selectedFamilies" [customerId]="customerId" [customerName]="customerName"
       [mode]="mode()" [initialRealms]="realms" [initialIdentity]="identityFormValue" [initialAccess]="accessTree"
-      [availableProducts]="selectedProductObjects()" [sqlguruEnabled]="hasSqlguruSetup" [initialSqlguruMenu]="sqlguruMenu" (submitEvent)="onSetupNext($event)"
+      [initialSodAccess]="sodAccess" [availableProducts]="selectedProducts" [sqlguruEnabled]="hasSqlguruSetup" [initialSqlguruMenu]="sqlguruMenu" (submitEvent)="onSetupNext($event)"
       (preEvent)="goToCustomerStep()"></app-setup-configurations>
     }
     @case ('user') {
     <app-users [deferred]="isAdd" [mode]="mode()" [initialPendingUsers]="pendingUsers" [from]="'customer'"
       [availableRealms]="isAdd ? realms : []" [showRealm]="hasSod" [hasSqlguru]="hasSqlguru"
-      [identityRoleId]="identityRoleId" (submitEvent)="onUsersSubmit($event)" (preEvent)="goToSetupStep()"></app-users>
+      [identityRoleId]="identityRoleId" [sodProducts]="hasSod ? selectedProducts : []" [customerSodAccess]="sodAccess"
+      (submitEvent)="onUsersSubmit($event)" (preEvent)="goToSetupStep()"></app-users>
     }
     }
     }

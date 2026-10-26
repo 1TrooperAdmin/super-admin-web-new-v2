@@ -1,0 +1,19 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.code-input {
+  font-family: monospace;
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color, #64748b);
+}
+
+.invalid {
+  font-size: 0.75rem;
+  color: var(--p-red-500, #ef4444);
+}

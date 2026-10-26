@@ -52,6 +52,10 @@ export const routes: Routes = [
         loadComponent: () => import('./components/realm/realm').then((m) => m.Realm),
       },
       {
+        path: 'roles',
+        loadComponent: () => import('./components/roles/roles').then((m) => m.Roles),
+      },
+      {
         path: 'datasource',
         loadComponent: () => import('./components/datasource/datasource').then((m) => m.Datasource),
       },

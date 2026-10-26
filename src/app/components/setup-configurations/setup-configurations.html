@@ -3,11 +3,15 @@
     @if (hasSod) {
     <button pButton type="button" [severity]="activeTab === 'realm' ? 'primary' : 'secondary'" class="p-button-sm"
       (click)="setTab('realm')">SOD Setup</button>
+
+    <button pButton type="button" [severity]="activeTab === 'sodAccess' ? 'primary' : 'secondary'" class="p-button-sm"
+      (click)="setTab('sodAccess')">SOD Access</button>
     }
     @if (hasSqlguru) {
     <button pButton type="button" [severity]="activeTab === 'sqlguru' ? 'primary' : 'secondary'" class="p-button-sm"
       (click)="setTab('sqlguru')">SQLGuru Setup</button>
     }
+
     @if (hasIdentity) {
     <button pButton type="button" [severity]="activeTab === 'identity' ? 'primary' : 'secondary'" class="p-button-sm"
       (click)="setTab('identity')">Identity Setup</button>
@@ -18,7 +22,12 @@
     @if (hasSod) {
     <app-realm #realmCmp [embedded]="true" [deferred]="mode() === 'add'" [initialRealms]="initialRealms()"
       [availableProducts]="availableProducts()" (realmsChanged)="onRealmsChanged($event)"></app-realm>
+    }
+  </div>
 
+  <div class="px-2" [style.display]="activeTab === 'sodAccess' ? 'block' : 'none'">
+    @if (hasSod) {
+    <app-sod-access #sodAccessCmp [readonly]="mode() === 'view'" [products]="availableProducts()" [initialAccess]="initialSodAccess()"></app-sod-access>
     }
   </div>
 
@@ -28,6 +37,7 @@
       [readonly]="mode() === 'view'"></app-sqlguru-setup>
     }
   </div>
+
 
   <div [style.display]="activeTab === 'identity' ? 'block' : 'none'">
     @if (hasIdentity) {

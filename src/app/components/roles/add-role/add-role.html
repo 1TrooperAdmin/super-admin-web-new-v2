@@ -1,0 +1,163 @@
+<div class="add-form">
+  <form [formGroup]="form" (ngSubmit)="submitForm()">
+    <div class="grid">
+
+      <div class="col-6">
+        <div class="field">
+          <label class="field-label">Role Name*</label>
+          <input pInputText formControlName="name" class="w-full" placeholder="Access Groups" />
+          @if ((formSubmitted || formAbsCtrl['name'].touched) && formAbsCtrl['name'].errors) {
+          <small class="invalid">
+            @if (formAbsCtrl['name'].errors?.['required']) { Role Name is required! }
+            @if (formAbsCtrl['name'].errors?.['maxlength']) { Must not exceed 100 characters! }
+          </small>
+          }
+        </div>
+      </div>
+
+      <div class="col-6">
+        <div class="field">
+          <label class="field-label">Role Code*</label>
+          <input pInputText formControlName="code" class="w-full code-input" placeholder="accessGroups" />
+          @if (mode === 'Add') {
+          <small class="hint">Must match the menu ID in the SOD app. It can't be changed later.</small>
+          } @else if (mode === 'Update') {
+          <small class="hint"><i class="pi pi-lock"></i> Role Code can't be changed.</small>
+          }
+          @if ((formSubmitted || formAbsCtrl['code'].touched) && formAbsCtrl['code'].errors) {
+          <small class="invalid">
+            @if (formAbsCtrl['code'].errors?.['required']) { Role Code is required! }
+            @if (formAbsCtrl['code'].errors?.['pattern']) { Start with a letter; use letters, numbers, _ . or - only (no
+            spaces). }
+            @if (formAbsCtrl['code'].errors?.['maxlength']) { Must not exceed 100 characters! }
+          </small>
+          }
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="field">
+          <label class="field-label">Products*</label>
+
+          <p-select [options]="products" formControlName="products" optionValue="_id" optionLabel="name"
+            [multiple]="true" [showClear]="true" [filter]="true" placeholder="Select Products" appendTo="body"
+            class="w-full">
+
+            <ng-template #header>
+              <div class="p-3 select-all-row">
+                <p-checkbox inputId="selectAllProducts" [ngModel]="allProductsSelected()"
+                  [ngModelOptions]="{ standalone: true }" [binary]="true" [indeterminate]="someProductsSelected()"
+                  (ngModelChange)="onToggleAllProducts($event)" />
+
+                <label for="selectAllProducts" class="cursor-pointer select-none">
+                  Select All
+                </label>
+              </div>
+            </ng-template>
+
+            <ng-template let-product #item>
+              <div class="flex items-center gap-2">
+                <p-checkbox [ngModel]="isProductSelected(product)" [ngModelOptions]="{ standalone: true }"
+                  [binary]="true" [tabindex]="-1" [readonly]="true" />
+
+                <span>{{ product.name }}</span>
+              </div>
+            </ng-template>
+
+            <ng-template #selectedItem>
+              <span>{{ selectedProductsLabel() }}</span>
+            </ng-template>
+
+          </p-select>
+
+          @if ((formSubmitted || formAbsCtrl['products'].touched) &&
+          formAbsCtrl['products'].errors) {
+          <small class="invalid">
+            @if (formAbsCtrl['products'].errors?.['required']) {
+            Products is required!
+            }
+          </small>
+          }
+        </div>
+      </div>
+
+      <!-- Is Parent Menu -->
+      <div class="col-12 mt-3">
+        <div class="field-checkbox flex align-items-center gap-2">
+          <p-checkbox formControlName="isParent" [binary]="true" inputId="isParent">
+          </p-checkbox>
+          <label for="isParent" class="field-label mb-0">
+            Is Parent
+          </label>
+        </div>
+      </div>
+
+      <!-- Parent Menu Grouping -->
+      @if (form.get('isParent')?.value) {
+      <div class="col-12">
+        <div class="grid">
+
+          <!-- Parent Menu Name -->
+          <div class="col-6">
+            <div class="field">
+              <label class="field-label">Parent Name*</label>
+
+              <input pInputText formControlName="parentName" class="w-full" placeholder="e.g. Access Management" />
+
+              @if (
+              (formSubmitted || formAbsCtrl['parentName'].touched) &&
+              formAbsCtrl['parentName'].errors
+              ) {
+              <small class="invalid">
+                @if (formAbsCtrl['parentName'].errors?.['required']) {
+                Parent Menu Name is required!
+                }
+                @if (formAbsCtrl['parentName'].errors?.['maxlength']) {
+                Must not exceed 100 characters!
+                }
+              </small>
+              }
+            </div>
+          </div>
+
+
+          <!-- Child Roles -->
+          <div class="col-6">
+            <div class="field">
+              <label class="field-label">Child Roles*</label>
+
+              <p-select formControlName="childRoleIds" [options]="childRoleOptions" optionLabel="name" optionValue="_id"
+                [multiple]="true" [showClear]="true" [filter]="true" [loading]="loadingChildRoles"
+                placeholder="Select Child Roles" appendTo="body" class="w-full">
+              </p-select>
+
+              @if (
+              (formSubmitted || formAbsCtrl['childRoleIds'].touched) &&
+              formAbsCtrl['childRoleIds'].errors
+              ) {
+              <small class="invalid">Select at least one role!</small>
+              }
+
+              @if (!formAbsCtrl['products'].value?.length) {
+              <small class="hint">Select products first.</small>
+              } @else if (!loadingChildRoles && !childRoleOptions.length && mode !== 'View') {
+              <small class="hint">No available roles for the selected products.</small>
+              }
+            </div>
+          </div>
+
+
+        </div>
+      </div>
+      }
+
+    </div>
+
+    @if (mode !== 'View') {
+    <div class="form-footer flex justify-content-end mt-4">
+      <button pButton type="button" class="p-button-sm" severity="secondary" (click)="cancel()">Cancel</button>
+      <button pButton type="submit" class="p-button-sm ml-2">Submit</button>
+    </div>
+    }
+  </form>
+</div>

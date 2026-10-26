@@ -76,8 +76,15 @@ export class Header implements OnInit {
       {
         label: 'Settings',
         icon: 'pi pi-wrench',
-        items: [{ label: 'Email', routerLink: '/settings/email' }],
+        items: [
+          { label: 'Email', routerLink: '/settings/email' }
+        ]
       },
+      {
+        label: 'Roles',
+        icon: 'pi pi-id-card',
+        routerLink: '/roles'
+      }
     ];
   }
 

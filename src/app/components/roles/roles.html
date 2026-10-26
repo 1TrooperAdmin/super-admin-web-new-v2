@@ -1,0 +1,100 @@
+<div class="view-screen">
+    <div class="header-container">
+        <div class="row flex p-2 justify-content-between align-items-center gap-2 flex-wrap">
+            <div class="flex align-items-center font-bold">ROLES</div>
+
+            <div class="action-container flex align-items-center gap-2 flex-wrap mt-2">
+                <p-select [formControl]="productFilter" [options]="products()" optionValue="_id" optionLabel="name"
+                    placeholder="All products" [showClear]="true" appendTo="body" class="filter-select"></p-select>
+
+                <input pInputText [formControl]="searchStr" placeholder="Search role name" class="search-input" />
+
+                @if (searchStr.value || productFilter.value) {
+                <button pButton type="button" class="p-button-sm" severity="secondary" [text]="true"
+                    icon="pi pi-filter-slash" pTooltip="Clear filters" tooltipPosition="bottom"
+                    (click)="resetFilters()"></button>
+                }
+
+                <button pButton class="p-button-sm" (click)="addDialog()">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-col">
+            <p-table class="list-table" [value]="data()" [columns]="tableColumns" [lazy]="true"
+                (onLazyLoad)="onLazyLoad($event)" [loading]="loading()" [scrollable]="true"
+                scrollHeight="flex" [paginator]="true" [first]="first()" [rows]="limit()"
+                [totalRecords]="totalRecords()" [rowsPerPageOptions]="rowPerPage" [showCurrentPageReport]="true"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+
+                <ng-template #header let-columns>
+                    <tr>
+                        @for (col of columns; track col.key) {
+                        <th [style.width]="col.width" [style.max-width]="col.width"
+                            [class.text-center]="col.key === 'sno'">
+                            {{ col.name }}
+                        </th>
+                        }
+                    </tr>
+                </ng-template>
+
+                <ng-template #body let-row let-rowIndex="rowIndex" let-columns="columns">
+                    <tr>
+                        @for (col of columns; track col.key) {
+                        <td [style.width]="col.width" [style.max-width]="col.width">
+                            @switch (col.key) {
+                            @case ('sno') {
+                            <div class="text-center">{{ rowIndex + 1 }}</div>
+                            }
+                            @case ('code') {
+                            <span class="role-code" [pTooltip]="row.code" tooltipPosition="bottom">{{ row.code
+                                }}</span>
+                            }
+                            @case ('products') {
+                            <div class="product-chips" [pTooltip]="productNames(row)" tooltipPosition="bottom">
+                                @for (p of row.products; track p._id; let i = $index) {
+                                @if (i < 3) { <span class="product-chip">{{ p.name }}</span>
+                                    }
+                                    }
+                                    @if (row.products?.length > 3) {
+                                    <span class="product-chip more">+{{ row.products.length - 3 }}</span>
+                                    }
+                            </div>
+                            }
+                            @case ('action') {
+                            <div class="action-td">
+                                <i class="pi pi-eye" pTooltip="View" tooltipPosition="bottom"
+                                    (click)="viewDialog(row)"></i>
+                                <i class="pi pi-pencil ms-2" pTooltip="Edit" tooltipPosition="bottom"
+                                    (click)="editDialog(row)"></i>
+                                <i class="pi pi-trash ms-2" pTooltip="Delete" tooltipPosition="bottom"
+                                    (click)="deleteConfirm($event, row)"></i>
+                            </div>
+                            }
+                            @default {
+                            <div [pTooltip]="row[col.key]" tooltipPosition="bottom">{{ row[col.key] }}</div>
+                            }
+                            }
+                        </td>
+                        }
+                    </tr>
+                </ng-template>
+
+                <ng-template #emptymessage let-columns>
+                    <tr>
+                        <td [attr.colspan]="columns.length" class="text-center p-4">
+                            @if (searchStr.value || productFilter.value) {
+                            No roles match the filters.
+                            } @else {
+                            No roles yet. Click Create to add the first one.
+                            }
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+</div>
+
+<p-confirm-dialog></p-confirm-dialog>

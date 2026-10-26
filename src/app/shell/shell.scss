@@ -1,33 +1,54 @@
-.toggle-move-body {
-  margin-left: 300px;
-  transition: all 600ms ease-in-out;
+
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .main-content {
-  height: 100vh;
+  height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+.toggle-move-body {
+  margin-left: 300px;
+  transition: margin-left 600ms ease-in-out;
 }
 
 main {
   display: flex;
   flex-direction: column;
+  flex: 1 1 0;
   height: 100%;
   min-height: 0;
+  overflow: hidden;
 }
 
 .page-content {
-  flex: 1 1 auto;
-  min-height: 0;
   display: flex;
   flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
 
-  ::ng-deep {
-    router-outlet + * {
-      flex: 1 1 auto;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
-  }
+/* Give the active routed component the remaining height */
+.page-content > router-outlet + * {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+app-header,
+app-footer {
+  display: block;
+  flex: 0 0 auto;
 }

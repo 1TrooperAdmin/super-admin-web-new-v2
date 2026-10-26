@@ -1,26 +1,29 @@
 p-table.list-table {
-  height: 70vh !important;
   table-layout: fixed;
-  border-spacing: 0 0px;
+  border-spacing: 0;
   border-collapse: separate !important;
   width: 100%;
   max-width: 100%;
-  display: block;
   border-bottom: none;
 
+  // Don't force p-table itself to behave as a block
+  display: block;
+
   .p-datatable {
-    height: 100%;
-    // overflow-y: scroll;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+  }
 
-    .p-datatable-wrapper {
-      height: 100%;
-      max-height: 100%;
-      overflow: auto;
+  .p-datatable-wrapper {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
 
-      .p-datatable-table {
-        height: 100%;
-      }
-    }
+  .p-datatable-table {
+    width: 100%;
+    table-layout: fixed;
   }
 
   tr,
@@ -28,59 +31,30 @@ p-table.list-table {
     font-size: 14px;
   }
 
-  thead {
-    display: table;
-    table-layout: fixed;
-    width: 100%;
-
-    tr th {
-      &:nth-child(n) {
-        background-color: #f2f5f9;
-        // padding: 5px 10px 3px 10px;
-        border: 0.5px solid #0b00001a;
-      }
-
-      p-sorticon {
-        sortalticon {
-          width: 20px;
-        }
-      }
-
-      .p-sortable-column-icon {
-        font-size: 12px !important;
-      }
-    }
+  thead tr th {
+    background-color: #f2f5f9;
+    border: 0.5px solid #0b00001a;
   }
 
   tbody {
-    display: table;
-    table-layout: fixed;
-    width: 100%;
-    // border-spacing: 0 5px;
-    // height: 90%;
     background: #f2f7fe;
-    ;
 
     tr {
-      display: table;
-      width: 100%;
-      float: left;
+      // Restore normal table row behavior
+      display: table-row;
+      float: none;
+      width: auto;
+    }
 
-      td {
-        word-break: break-word;
+    td {
+      word-break: break-word;
+      font-size: 14px;
+      border: 0.5px solid #0b00001a;
+      height: 35px;
+    }
 
-        &:nth-child(n) {
-          font-size: 14px;
-          border: 0.5px solid #0b00001a;
-          height: 35px;
-        }
-
-        div {
-          &.toggle-td {
-            margin-top: -2px;
-          }
-        }
-      }
+    td div.toggle-td {
+      margin-top: -2px;
     }
 
     .no-data-alignment {
@@ -106,28 +80,24 @@ p-table.list-table {
     }
   }
 
-  .p-datatable-tfoot {
-    tbody {
-      tr {
-        background-color: #f2f5f9;
-        font-weight: 600;
+  .p-datatable-tfoot tbody tr {
+    background-color: #f2f5f9;
+    font-weight: 600;
 
-        .total-td {
-          text-align: center;
-        }
-      }
+    .total-td {
+      text-align: center;
     }
+  }
 
-    .p-paginator-page.p-highlight {
-      background: #a6d5fa61;
-      border-color: #e3f2fd;
-      color: #495057;
-      border-radius: 50%;
-    }
+  .p-paginator {
+    background: #f2f5f9ab;
+  }
 
-    .p-paginator {
-      background: #f2f5f9ab;
-    }
+  .p-paginator-page.p-highlight {
+    background: #a6d5fa61;
+    border-color: #e3f2fd;
+    color: #495057;
+    border-radius: 50%;
   }
 
   tfoot tr td {

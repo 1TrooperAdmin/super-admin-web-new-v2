@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AppCommonModule } from '../../../shared/common.module';
 import { MessageService } from 'primeng/api';
@@ -20,6 +20,15 @@ import { HttpLoaderService } from '../../../shared/components/http-loader/http-l
 import { firstValueFrom } from 'rxjs';
 import { StorageService } from '../../../shared/services/storage.service';
 import { IdentityRolesService } from '../../identity-setup/identity-roles.service';
+import { stableStringify } from '../../../shared/utils/stable-stringify';
+
+interface CustomerNextPayload {
+  formValue?: any;
+  reqData?: any;
+  products?: string[];
+  customerId?: string;
+  customerName?: string;
+}
 
 @Component({
   selector: 'app-create-customer',
@@ -45,6 +54,10 @@ export class CreateCustomer implements OnInit {
   ready = signal(false);
   existingCustomer: any = null;
   identityRole: any = null;
+  sodAccess: any[] = [];
+  selectedProducts: any[] = [];
+  private savingSetup = false;
+  private cdr = inject(ChangeDetectorRef);
 
   sqlguruMenu: any[] | null = null;
 
@@ -97,7 +110,7 @@ export class CreateCustomer implements OnInit {
     try {
       const res: any = await firstValueFrom(this.productService.getProductsForDD());
       if (res.status) (res.data.product ?? []).forEach((p: any) => this.productsById.set(p._id, p));
-    } catch {}
+    } catch { }
   }
 
   private async loadExisting() {
@@ -130,8 +143,15 @@ export class CreateCustomer implements OnInit {
       this.customerFormValue = { products: ids, enableSSO: !!c.is_sso };
       this.sqlguruMenu = c.sqlguru_properties?.menuList ?? null;
       this.selectedFamilies = getProductFamilies(ids, this.productsById);
+      this.selectedProducts = this.selectedProductObjects();
 
       this.identityFormValue = c.identity_properties ?? null;
+
+      this.sodAccess = (c.sod_properties?.access ?? []).map((a: any) => ({
+        ...a,
+        product: String(a.product?._id ?? a.product),
+      }));
+
       if (this.hasIdentity && c.identity_properties?.roleId) {
         const roleRes: any = await firstValueFrom(this.identityRolesService.getByClientId(c._id));
         this.identityRole = roleRes?.data ?? null;
@@ -187,12 +207,16 @@ export class CreateCustomer implements OnInit {
       this.goToComplete();
     }
   }
-  onCustomerNext(payload: { formValue: any; reqData: any; products: string[] }) {
-    this.customerFormValue = payload.formValue;
-    this.customerReqData = payload.reqData;
-    this.customerId = payload.formValue.customerID;
-    this.customerName = payload.formValue.customerName;
-    this.selectedFamilies = getProductFamilies(payload.products, this.productsById);
+  onCustomerNext(payload: CustomerNextPayload) {
+    if (!payload || typeof payload !== 'object') return;
+
+    const formValue = payload.formValue ?? this.customerFormValue ?? {};
+    this.customerFormValue = { ...formValue, products: payload.products ?? formValue.products ?? [] };
+    this.customerReqData = payload.reqData ?? this.customerReqData;
+    this.customerId = payload.customerId ?? formValue.customerID ?? this.customerId;
+    this.customerName = payload.customerName ?? formValue.customerName ?? this.customerName;
+    this.selectedFamilies = getProductFamilies(this.customerFormValue.products, this.productsById);
+    this.selectedProducts = this.selectedProductObjects();
 
     const needsSetup = this.hasSod || this.hasIdentity || this.hasSqlguruSetup;
     if (!this.hasSqlguruSetup) this.sqlguruMenu = null;
@@ -217,18 +241,27 @@ export class CreateCustomer implements OnInit {
       .filter((p: any) => classifyProductFamily(p.productCode) === 'SOD');
   }
 
-  async onSetupNext(payload: { realms: any[]; identity: any; accessTree: any[] | null; sqlguruMenu: any[] | null }) {
-    this.realms = payload.realms;
-    this.identityFormValue = payload.identity;
-    this.accessTree = payload.accessTree;
-    this.sqlguruMenu = payload.sqlguruMenu;
+  async onSetupNext(payload: { realms: any[]; identity: any; accessTree: any[] | null; sodAccess: any[]; sqlguruMenu: any[] | null }) {
+    if (this.savingSetup) return;
+    this.savingSetup = true;
 
-    if (this.mode() === 'update') {
-      if (this.hasIdentity && !(await this.persistIdentity())) return;
-      if (this.hasSqlguruSetup && !(await this.persistSqlguru())) return;
+    try {
+      this.realms = payload.realms;
+      this.identityFormValue = payload.identity;
+      this.accessTree = payload.accessTree;
+      this.sodAccess = payload.sodAccess;
+      this.sqlguruMenu = payload.sqlguruMenu;
+
+      if (this.mode() === 'update') {
+        if (this.hasIdentity && this.identityChanged() && !(await this.persistIdentity())) return;
+        if (this.hasSod && this.sodAccessChanged() && !(await this.persistSodAccess())) return;
+        if (this.hasSqlguruSetup && !(await this.persistSqlguru())) return;
+      }
+
+      this.goToStep(3);
+    } finally {
+      this.savingSetup = false;
     }
-    this.activeStep = 3;
-    this.activeForm = 'user';
   }
 
   private async persistSqlguru(): Promise<boolean> {
@@ -308,7 +341,7 @@ export class CreateCustomer implements OnInit {
       }
 
       this.existingCustomer = res.data;
-      this.identityRole = { ...(this.identityRole ?? {}), _id: roleId };
+      this.identityRole = { ...(this.identityRole ?? {}), _id: roleId, access: this.accessTree };
       localStorage.setItem('CustomerDetails', JSON.stringify(res.data));
       this.commonService.showSuccess('Configuration', 'Configuration updated Successfully');
       return true;
@@ -361,6 +394,7 @@ export class CreateCustomer implements OnInit {
       ...this.buildCustomerBase(formValue),
       identity_properties: this.buildIdentityProperties(this.identityFormValue),
       sqlguru_properties: this.buildSqlguruCustomerProperties(),
+      sod_access: this.hasSod ? this.sodAccess : [],
     };
   }
 
@@ -382,7 +416,13 @@ export class CreateCustomer implements OnInit {
     customerId: string,
     realmIds: string[],
     identityRoleId: string | null,
+    realmIdMap: Map<string, string>,
   ) {
+
+    const sodAccess = (user.sodAccess ?? [])
+      .map((a: any) => ({ ...a, realm: realmIdMap.get(a.realm) }))
+      .filter((a: any) => !!a.realm);
+
     return {
       firstname: user.firstName,
       lastname: user.lastName,
@@ -398,6 +438,7 @@ export class CreateCustomer implements OnInit {
         : null,
       identity_properties: identityRoleId ? JSON.stringify({ roleId: identityRoleId }) : null,
       superUserId: this.storageService.getUser()?._id,
+      sod_properties: this.hasSod ? JSON.stringify({ access: sodAccess }) : null,
     };
   }
   async onFinalCreate(pendingUsers: any[]) {
@@ -479,7 +520,8 @@ export class CreateCustomer implements OnInit {
                 user,
                 customerId,
                 mappedRealmIds,
-                identityRoleId
+                identityRoleId,
+                realmIdMap,
               ),
             ),
           );
@@ -505,5 +547,69 @@ export class CreateCustomer implements OnInit {
     } finally {
       this.loader.hide();
     }
+  }
+
+  private async persistSodAccess(): Promise<boolean> {
+    this.loader.show();
+    try {
+      const res: any = await firstValueFrom(
+        this.customerService.update({
+          ...this.buildCustomerBase(this.customerFormValue),
+          sod_access: this.sodAccess,
+          _id: this.existingCustomer._id,
+        } as any),
+      );
+      if (!res.status) {
+        this.commonService.showError('SOD Access', res.message);
+        return false;
+      }
+      this.existingCustomer = res.data;
+      localStorage.setItem('CustomerDetails', JSON.stringify(res.data));
+      return true;
+    } catch (err: any) {
+      this.commonService.showError('SOD Access', err?.error?.message ?? 'Failed to save SOD access');
+      return false;
+    } finally {
+      this.loader.hide();
+    }
+  }
+
+  private goToStep(step: 1 | 2 | 3) {
+    this.activeStep = step;
+    this.activeForm = step === 1 ? 'customer' : step === 2 ? 'setup' : 'user';
+    this.cdr.markForCheck();
+  }
+
+  // SOD access in a comparable form: per product, roles sorted.
+  private sodAccessKey(list: any[] | null | undefined): string {
+    return stableStringify(
+      (list ?? [])
+        .map((a: any) => ({
+          product: String(a.product?._id ?? a.product),
+          roles: [...(a.roles ?? [])].map(String).sort(),
+        }))
+        .sort((a, b) => a.product.localeCompare(b.product)),
+    );
+  }
+
+  private sodAccessChanged(): boolean {
+    return this.sodAccessKey(this.sodAccess) !== this.sodAccessKey(this.existingCustomer?.sod_properties?.access);
+  }
+
+  // Identity: compare only the fields the Identity form produces, plus the access tree.
+  private identityChanged(): boolean {
+    const current = this.identityFormValue ?? {};
+    const saved = this.existingCustomer?.identity_properties ?? {};
+
+    // Saved props also hold adminUser, roleId, … that the form doesn't send → compare same keys only
+    const savedSameKeys = Object.keys(current).reduce((out: any, key) => {
+      out[key] = saved[key];
+      return out;
+    }, {});
+
+    const propsChanged = stableStringify(current) !== stableStringify(savedSameKeys);
+    const treeChanged = stableStringify(this.accessTree ?? null) !== stableStringify(this.identityRole?.access ?? null);
+
+    return propsChanged || treeChanged;
   }
 }
