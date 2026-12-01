@@ -417,8 +417,8 @@ export class User implements OnInit, OnDestroy {
   }
   showDialog(dialogFor: string, data: any = {}) {
     const dataForModal = {
-      mode: dialogFor,
       ...data,
+      mode: dialogFor,
       availableRealms: this.availableRealms(),
       showRealm: this.showRealm(),
       sodProducts: this.sodProducts(),
