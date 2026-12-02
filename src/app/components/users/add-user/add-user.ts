@@ -200,8 +200,10 @@ export class AddUser implements OnInit, OnDestroy {
       return;
     }
 
+    const { mode, ...formValue } = this.form.value;
     this.ref.close({
-      ...this.form.value,
+      ...formValue,
+      mode,
       sodAccess: this.userRoleCmp()?.getAccess() ?? [],
     });
   }
