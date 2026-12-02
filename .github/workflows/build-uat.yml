@@ -1,0 +1,41 @@
+name: Build UAT
+
+on:
+  push:
+    branches: [UAT]
+  # Also run when a PR changes this workflow, so it is tested before merging
+  pull_request:
+    paths: ['.github/workflows/build-uat.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.15.0
+
+      - run: npm ci
+
+      - run: npm run build:uat
+
+      - name: Check the bundle only calls the UAT API
+        run: |
+          hosts=$(grep -rohE --include='*.js' 'https?://(localhost|[A-Za-z0-9.-]+\.troopercloud\.com)(:[0-9]+)?/api' dist/super-admin-web-new/browser | sort -u)
+          echo "API addresses in bundle: $hosts"
+          test "$hosts" = "https://api-sa-uat.troopercloud.com/api"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: superadmin-web-uat
+          path: dist/super-admin-web-new/browser
+          if-no-files-found: error
+          retention-days: 14
